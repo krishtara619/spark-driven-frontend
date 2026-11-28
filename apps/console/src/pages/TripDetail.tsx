@@ -1,0 +1,226 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Check, Copy, Link2, MessageCircle } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+
+import { Button, Card, ErrorNote, LiveDot, Pager, StatusBadge } from "../components/ui";
+import { api, type DriverSession, isStatus, type PathPoint, type Trip, unwrap } from "../lib/api";
+import { useCan } from "../lib/auth";
+import { dateTime, driverMessage, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+
+const TripMap = lazy(() => import("../components/TripMap"));
+const MAP_PAGE = 1000;
+const MAP_MAX_PAGES = 5;
+const TABLE_PAGE = 20;
+
+/** Every stored fix for the map, a thousand per request, capped so a month-long trip cannot stall the tab. */
+async function wholePath(id: number): Promise<PathPoint[]> {
+  const out: PathPoint[] = [];
+  for (let page = 1; page <= MAP_MAX_PAGES; page++) {
+    const res = await unwrap(api.GET("/api/v1/trips/{trip_id}/path", { params: { path: { trip_id: id }, query: { page, page_size: MAP_PAGE } } }));
+    out.push(...res.items);
+    if (out.length >= res.total) break;
+  }
+  return out;
+}
+
+export function TripDetail() {
+  const id = Number(useParams().id);
+  const open = (t?: Trip) => t?.status === "open";
+  const trip = useQuery({
+    queryKey: ["trip", id],
+    queryFn: () => unwrap(api.GET("/api/v1/trips/{trip_id}", { params: { path: { trip_id: id } } })),
+  });
+  const position = useQuery({
+    queryKey: ["trip", id, "position"],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/trips/{trip_id}/position", { params: { path: { trip_id: id } } })).catch((e) => {
+        if (isStatus(e, 404)) return null;
+        throw e;
+      }),
+    refetchInterval: () => (open(trip.data) ? 15_000 : false),
+  });
+  const path = useQuery({
+    queryKey: ["trip", id, "path", "all"],
+    queryFn: () => wholePath(id),
+    refetchInterval: () => (open(trip.data) ? 60_000 : false),
+  });
+
+  if (trip.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (trip.isError) return <ErrorNote error={isStatus(trip.error, 404) ? new Error("Trip not found") : trip.error} />;
+  const t = trip.data;
+  const pos = position.data ?? null;
+
+  return (
+    <div className="space-y-4">
+      <Link to="/trips" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+        <ArrowLeft className="size-4" />
+        Trips
+      </Link>
+      <div className="flex flex-wrap items-center gap-3">
+        <LiveDot live={tripLive({ status: t.status, last_seen_at: pos?.at })} />
+        <h1 className="text-xl font-bold">{t.vehicle_no}</h1>
+        <StatusBadge status={t.status} />
+        <span className="text-sm text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</span>
+        {open(t) && <CloseTrip trip={t} />}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <Suspense fallback={<div className="h-[45vh] min-h-72 animate-pulse rounded-xl bg-panel md:h-[60vh]" />}>
+            <TripMap trip={t} path={path.data ?? []} position={pos} />
+          </Suspense>
+          {path.data && path.data.length >= MAP_PAGE * MAP_MAX_PAGES && (
+            <p className="mt-2 text-xs text-muted">Map shows the first {MAP_PAGE * MAP_MAX_PAGES} fixes; the table has them all.</p>
+          )}
+        </div>
+        <div className="space-y-4">
+          <Card
+            title="Current position"
+            actions={pos?.stale && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">stale</span>}
+          >
+            {pos ? (
+              <dl className="grid grid-cols-2 gap-y-2 text-sm">
+                <dt className="text-muted">Seen</dt>
+                <dd>{timeAgo(pos.at)}</dd>
+                <dt className="text-muted">Source</dt>
+                <dd className="capitalize">{pos.source}</dd>
+                <dt className="text-muted">Accuracy</dt>
+                <dd>{pos.accuracy_m == null ? "–" : `${Math.round(pos.accuracy_m)} m`}</dd>
+                <dt className="text-muted">Lat, lon</dt>
+                <dd>
+                  <a className="text-brand underline-offset-2 hover:underline" target="_blank" rel="noreferrer noopener" href={`https://www.google.com/maps?q=${pos.lat},${pos.lon}`}>
+                    {pos.lat.toFixed(5)}, {pos.lon.toFixed(5)}
+                  </a>
+                </dd>
+              </dl>
+            ) : (
+              <p className="text-sm text-muted">No position yet. Send the driver link below.</p>
+            )}
+          </Card>
+          {open(t) && <DriverLink trip={t} />}
+          <Card title="Trip">
+            <dl className="grid grid-cols-2 gap-y-2 text-sm">
+              <dt className="text-muted">Driver</dt>
+              <dd>{t.driver_number}</dd>
+              <dt className="text-muted">Destination</dt>
+              <dd>{t.destination ? t.destination.label ?? `${t.destination.lat}, ${t.destination.lon}` : "–"}</dd>
+              <dt className="text-muted">Opened</dt>
+              <dd>{dateTime(t.opened_at)}</dd>
+              <dt className="text-muted">Closed</dt>
+              <dd>{dateTime(t.closed_at)}</dd>
+            </dl>
+          </Card>
+        </div>
+      </div>
+      <PathTable tripId={id} />
+    </div>
+  );
+}
+
+function CloseTrip({ trip }: { trip: Trip }) {
+  const can = useCan("trips:write");
+  const qc = useQueryClient();
+  const [armed, setArmed] = useState(false);
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(false), 5_000);
+    return () => clearTimeout(id);
+  }, [armed]);
+  const close = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/trips/{trip_id}/close", { params: { path: { trip_id: trip.id } } })),
+    onSuccess: (t) => {
+      qc.setQueryData(["trip", trip.id], t);
+      void qc.invalidateQueries({ queryKey: ["trips"] });
+    },
+  });
+  if (!can) return null;
+  return (
+    <Button tone={armed ? "danger" : "ghost"} className="ml-auto" disabled={close.isPending} onClick={() => (armed ? close.mutate() : setArmed(true))}>
+      {armed ? "Confirm: close trip" : "Close trip"}
+    </Button>
+  );
+}
+
+function DriverLink({ trip }: { trip: Trip }) {
+  const can = useCan("trips:write");
+  const [session, setSession] = useState<DriverSession | null>(null);
+  const [copied, setCopied] = useState(false);
+  const mint = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/driver/session", { params: { query: { trip_id: trip.id, kind: "link" } } })),
+    onSuccess: setSession,
+  });
+  if (!can) return null;
+  const copy = async () => {
+    if (!session) return;
+    await navigator.clipboard.writeText(session.link);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2_000);
+  };
+  return (
+    <Card title="Driver link">
+      {session ? (
+        <div className="space-y-3">
+          <p className="rounded-lg bg-surface px-3 py-2 text-xs break-all text-muted">{session.link}</p>
+          <p className="text-xs text-muted">Valid until {dateTime(session.expires_at)}. Anyone with this link can post this truck's location — send it only to the driver.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button tone="ghost" onClick={copy}>
+              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? "Copied" : "Copy"}
+            </Button>
+            <a href={whatsappUrl(trip.driver_number, driverMessage(trip.vehicle_no, session.link))} target="_blank" rel="noreferrer noopener">
+              <Button>
+                <MessageCircle className="size-4" />
+                Send on WhatsApp
+              </Button>
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-muted">The driver opens the link and taps Start sharing. Location flows while the page is open.</p>
+          <ErrorNote error={mint.error} />
+          <Button onClick={() => mint.mutate()} disabled={mint.isPending}>
+            <Link2 className="size-4" />
+            Create link
+          </Button>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function PathTable({ tripId }: { tripId: number }) {
+  const [page, setPage] = useState(1);
+  const rows = useQuery({
+    queryKey: ["trip", tripId, "path", page],
+    queryFn: () => unwrap(api.GET("/api/v1/trips/{trip_id}/path", { params: { path: { trip_id: tripId }, query: { page, page_size: TABLE_PAGE } } })),
+    placeholderData: keepPreviousData,
+  });
+  if (!rows.data || rows.data.total === 0) return null;
+  return (
+    <Card title={`Fixes (${rows.data.total})`}>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-md text-sm">
+          <thead className="text-left text-xs text-muted uppercase">
+            <tr className="border-b border-line">
+              <th className="py-2 pr-3 font-medium">Time</th>
+              <th className="py-2 pr-3 font-medium">Source</th>
+              <th className="py-2 font-medium">Lat, lon</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.data.items.map((p) => (
+              <tr key={`${p.at}-${p.source}`} className="border-b border-line last:border-0">
+                <td className="py-2 pr-3">{dateTime(p.at)}</td>
+                <td className="py-2 pr-3 capitalize">{p.source}</td>
+                <td className="py-2 font-mono text-xs">{p.lat.toFixed(5)}, {p.lon.toFixed(5)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Pager page={page} pageSize={TABLE_PAGE} total={rows.data.total} onPage={setPage} />
+    </Card>
+  );
+}

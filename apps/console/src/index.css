@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-brand: #0f766e;
+  --color-brand-strong: #115e59;
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+}
+
+/* data-theme is set by public/theme-init.js before paint; the media query only covers a page whose script never ran. */
+:root { --surface: #f6f7f9; --panel: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; color-scheme: light; }
+:root[data-theme="dark"] { --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; color-scheme: dark; }
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-surface text-ink font-sans antialiased; }

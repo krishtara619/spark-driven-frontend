@@ -1,0 +1,267 @@
+import type { Schemas } from "@spark/api";
+import { next, preference, setPreference, startTheme } from "@spark/theme";
+
+import { FixBuffer, type Fix } from "./buffer";
+import { initialLang, strings, type Strings } from "./i18n";
+import { afterSend, worthKeeping } from "./policy";
+
+type TripInfo = Schemas["DriverTripOut"];
+type View = "loading" | "consent" | "sharing" | "stopped" | "finished" | "expired" | "noLink" | "denied" | "noGps";
+
+const THEME_ICON = { light: "☀", dark: "☾", system: "◐" } as const;
+const TOKEN_KEY = "spark.token";
+const SHARING_KEY = "spark.sharing";
+const FLUSH_AT = 10;
+
+const app = document.getElementById("app") as HTMLElement;
+let lang = initialLang();
+let t: Strings = strings(lang);
+let view: View = "loading";
+let trip: TripInfo | null = null;
+let buffer: FixBuffer | null = null;
+let lastFix: Fix | undefined;
+let lastSentAt = 0;
+let accuracy: number | null = null;
+let offline = false;
+let failures = 0;
+let waitUntil = 0;
+let sending = false;
+let watchId: number | null = null;
+let ticker: number | null = null;
+let wakeLock: WakeLockSentinel | null = null;
+
+/** The token arrives in the fragment, is kept for reloads, and is wiped from the address bar. */
+function readToken(): string | null {
+  const fromLink = location.hash.slice(1);
+  if (fromLink) {
+    localStorage.setItem(TOKEN_KEY, fromLink);
+    history.replaceState(null, "", location.pathname + location.search);
+    return fromLink;
+  }
+  return localStorage.getItem(TOKEN_KEY);
+}
+
+const token = readToken();
+
+async function call(path: string, init: RequestInit = {}): Promise<Response | null> {
+  try {
+    return await fetch(`/api/v1${path}`, {
+      ...init,
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      credentials: "omit",
+      cache: "no-store",
+    });
+  } catch {
+    return null;
+  }
+}
+
+async function load() {
+  if (!token) return show("noLink");
+  const res = await call("/driver/trip");
+  if (!res) {
+    offline = true;
+    render();
+    return void setTimeout(load, 5_000);
+  }
+  if (res.status === 410) return finish("finished");
+  if (!res.ok) return finish("expired");
+  trip = (await res.json()) as TripInfo;
+  buffer = new FixBuffer(localStorage, `spark.buf.${token.slice(0, 16)}`);
+  offline = false;
+  if (localStorage.getItem(SHARING_KEY) === token) start();
+  else show("consent");
+}
+
+function start() {
+  if (!("geolocation" in navigator)) return show("noGps");
+  localStorage.setItem(SHARING_KEY, token as string);
+  watchId = navigator.geolocation.watchPosition(onFix, onGeoError, {
+    enableHighAccuracy: true,
+    maximumAge: 10_000,
+    timeout: 60_000,
+  });
+  ticker = window.setInterval(() => void flush().then(render), (trip?.send_every_s ?? 30) * 1000);
+  void keepAwake();
+  show("sharing");
+}
+
+function onFix(pos: GeolocationPosition) {
+  const { latitude, longitude, accuracy: acc, speed } = pos.coords;
+  const fix: Fix = {
+    lat: latitude,
+    lon: longitude,
+    at: new Date(pos.timestamp).toISOString(),
+    accuracy_m: Math.round(acc),
+    ...(speed != null && speed >= 0 ? { speed_kmh: Math.round(speed * 3.6) } : {}),
+  };
+  accuracy = fix.accuracy_m ?? null;
+  if (worthKeeping(lastFix, fix)) {
+    buffer?.push(fix);
+    lastFix = fix;
+  }
+  if ((buffer?.size ?? 0) >= FLUSH_AT) void flush();
+  render();
+}
+
+function onGeoError(err: GeolocationPositionError) {
+  if (err.code === err.PERMISSION_DENIED) {
+    stopWatching();
+    show("denied");
+  }
+}
+
+async function flush(): Promise<void> {
+  if (!buffer || !trip || sending || buffer.size === 0 || Date.now() < waitUntil) return;
+  sending = true;
+  const batch = buffer.peek(trip.batch_max);
+  const res = await call("/pings", { method: "POST", body: JSON.stringify({ fixes: batch }), keepalive: true });
+  const outcome = afterSend(res?.status ?? 0, res?.headers.get("Retry-After") ?? null, failures);
+  sending = false;
+  offline = res === null;
+  if (outcome.kind === "sent") {
+    buffer.drop(batch.length);
+    failures = 0;
+    lastSentAt = Date.now();
+    if (buffer.size >= trip.batch_max) return flush();
+  } else if (outcome.kind === "wait") {
+    failures += 1;
+    waitUntil = Date.now() + outcome.ms;
+  } else {
+    finish(outcome.reason);
+  }
+}
+
+async function keepAwake() {
+  try {
+    wakeLock = (await navigator.wakeLock?.request("screen")) ?? null;
+  } catch {
+    wakeLock = null;
+  }
+}
+
+function stopWatching() {
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  if (ticker !== null) clearInterval(ticker);
+  watchId = ticker = null;
+  void wakeLock?.release().catch(() => undefined);
+  wakeLock = null;
+}
+
+async function stopByDriver() {
+  stopWatching();
+  localStorage.removeItem(SHARING_KEY);
+  await flush();
+  show("stopped");
+}
+
+/** The server said this trip is over (410) or this link is dead (401): nothing left will ever be accepted. */
+function finish(reason: "finished" | "expired") {
+  stopWatching();
+  buffer?.clear();
+  localStorage.removeItem(SHARING_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  show(reason);
+}
+
+function show(next: View) {
+  view = next;
+  render();
+}
+
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
+
+function ago(ms: number): string {
+  if (!ms) return t.never;
+  const min = Math.floor((Date.now() - ms) / 60_000);
+  return min < 1 ? t.justNow : `${min} ${t.minAgo}`;
+}
+
+function when(iso: string): string {
+  return new Date(iso).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN", { dateStyle: "medium", timeStyle: "short" });
+}
+
+function tripCard(): string {
+  if (!trip) return "";
+  return `<section class="card">
+    <div class="row"><span class="label">${t.vehicle}</span><span class="big">${esc(trip.vehicle_no)}</span></div>
+    ${trip.destination ? `<div class="row"><span class="label">${t.destination}</span><span>${esc(trip.destination)}</span></div>` : ""}
+  </section>`;
+}
+
+function body(): string {
+  switch (view) {
+    case "loading":
+      return `<p class="muted">${t.loading}</p>`;
+    case "consent":
+      return `${tripCard()}<section class="card"><p>${t.consent}</p>
+        <p class="muted">${t.until}: ${esc(when(trip?.expires_at ?? ""))}</p>
+        <button class="primary" data-action="start">${t.start}</button></section>`;
+    case "sharing":
+      return `${tripCard()}<section class="card">
+        <div class="status"><span class="dot"></span>${t.sharing}</div>
+        <p class="muted">${t.keepOpen}</p>
+        <div class="row"><span class="label">${t.lastSent}</span><span>${ago(lastSentAt)}</span></div>
+        <div class="row"><span class="label">${t.waiting}</span><span>${buffer?.size ?? 0}</span></div>
+        <div class="row"><span class="label">${t.accuracy}</span><span>${accuracy === null ? "–" : `${accuracy} m`}</span></div>
+      </section>
+      <button class="secondary" data-action="stop">${t.stop}</button>`;
+    case "stopped":
+      return `${tripCard()}<section class="card"><div class="status"><span class="dot off"></span>${t.stopped}</div></section>
+        <button class="primary" data-action="start">${t.resume}</button>`;
+    case "denied":
+      return `<p class="note bad">${t.denied}</p><button class="primary" data-action="start">${t.resume}</button>`;
+    case "noGps":
+      return `<p class="note bad">${t.noGps}</p>`;
+    case "noLink":
+      return `<p class="note bad">${t.noLink}</p>`;
+    case "finished":
+      return `<section class="card done">✅ ${t.finished}</section>`;
+    case "expired":
+      return `<p class="note bad">${t.expired}</p>`;
+  }
+}
+
+function render() {
+  document.documentElement.lang = lang;
+  const pref = preference();
+  app.innerHTML = `<header><h1>${t.title}</h1>
+    <button class="link" data-action="theme" aria-label="${t.themeLabel}: ${t.theme[pref]}">${THEME_ICON[pref]} ${t.theme[pref]}</button>
+    <button class="link" data-action="lang">${t.lang}</button></header>
+    ${offline ? `<p class="note">${t.offline}</p>` : ""}${body()}`;
+}
+
+app.addEventListener("click", (e) => {
+  const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
+  if (action === "start") start();
+  else if (action === "stop") void stopByDriver();
+  else if (action === "theme") {
+    setPreference(next(preference()));
+    render();
+  }
+  else if (action === "lang") {
+    lang = lang === "hi" ? "en" : "hi";
+    t = strings(lang);
+    render();
+  }
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (view !== "sharing") return;
+  if (document.visibilityState === "visible") void keepAwake();
+  void flush().then(render);
+});
+
+// A second link tapped into an already-open tab only changes the fragment; start over with the new token.
+window.addEventListener("hashchange", () => location.hash.length > 1 && location.reload());
+
+window.addEventListener("online", () => {
+  failures = 0;
+  waitUntil = 0;
+  void flush().then(render);
+});
+
+startTheme();
+render();
+void load();

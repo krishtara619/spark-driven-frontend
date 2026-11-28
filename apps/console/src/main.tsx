@@ -1,0 +1,72 @@
+import "./index.css";
+
+import { startTheme } from "@spark/theme";
+
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { lazy, type ReactNode, StrictMode, Suspense } from "react";
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
+
+import { AppShell } from "./components/AppShell";
+import { isStatus } from "./lib/api";
+import { RequireAuth, RequirePlatformAdmin } from "./lib/auth";
+import { Login } from "./pages/Login";
+import { TripDetail } from "./pages/TripDetail";
+import { TripNew } from "./pages/TripNew";
+import { Trips } from "./pages/Trips";
+
+const AdminTenants = lazy(() => import("./pages/admin/AdminTenants").then((m) => ({ default: m.AdminTenants })));
+const AdminTenant = lazy(() => import("./pages/admin/AdminTenant").then((m) => ({ default: m.AdminTenant })));
+const AdminAudit = lazy(() => import("./pages/admin/AdminAudit").then((m) => ({ default: m.AdminAudit })));
+
+const admin = (page: ReactNode) => (
+  <RequirePlatformAdmin>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>{page}</Suspense>
+  </RequirePlatformAdmin>
+);
+
+/** A 401 anywhere means the session ended (logout elsewhere, deactivation, expiry): forget everything and sign in again. */
+const onError = (e: unknown) => {
+  if (isStatus(e, 401) && location.pathname !== "/login") {
+    queryClient.clear();
+    router.navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
+  }
+};
+
+const queryClient = new QueryClient({
+  queryCache: new QueryCache({ onError }),
+  mutationCache: new MutationCache({ onError }),
+  defaultOptions: { queries: { staleTime: 10_000, refetchOnWindowFocus: true, retry: (n, e) => !isStatus(e, 401) && !isStatus(e, 404) && n < 2 } },
+});
+
+startTheme();
+
+const router = createBrowserRouter([
+  { path: "/login", element: <Login /> },
+  {
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
+    children: [
+      { index: true, element: <Navigate to="/trips" replace /> },
+      { path: "/trips", element: <Trips /> },
+      { path: "/trips/new", element: <TripNew /> },
+      { path: "/trips/:id", element: <TripDetail /> },
+      { path: "/admin", element: <Navigate to="/admin/tenants" replace /> },
+      { path: "/admin/tenants", element: admin(<AdminTenants />) },
+      { path: "/admin/tenants/:id", element: admin(<AdminTenant />) },
+      { path: "/admin/audit", element: admin(<AdminAudit />) },
+      { path: "*", element: <Navigate to="/trips" replace /> },
+    ],
+  },
+]);
+
+createRoot(document.getElementById("root") as HTMLElement).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+);
