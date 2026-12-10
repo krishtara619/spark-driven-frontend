@@ -1,16 +1,20 @@
-import { Building2, LogOut, MapPinned, ScrollText, Truck } from "lucide-react";
+import { Building2, LogOut, MapPinned, ScrollText, Truck, Users } from "lucide-react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 
 import { useIsPlatformAdmin, useLogout, useMe } from "../lib/auth";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { cx } from "./ui";
 
-const TENANT_LINKS = [{ to: "/trips", label: "Trips", Icon: Truck }];
+/** Nav is a convenience; every page is also refused by the API (403) without the scope. */
+const TENANT_LINKS = [
+  { to: "/trips", label: "Trips", Icon: Truck, scope: "trips:read" },
+  { to: "/drivers", label: "Drivers", Icon: Users, scope: "drivers:read" },
+];
 const ADMIN_LINKS = [
   { to: "/admin/tenants", label: "Tenants", Icon: Building2 },
   { to: "/admin/audit", label: "Audit", Icon: ScrollText },
 ];
-const links = (admin: boolean) => (admin ? [...TENANT_LINKS, ...ADMIN_LINKS] : TENANT_LINKS);
+const links = (admin: boolean, scopes: string[]) => [...TENANT_LINKS.filter((l) => scopes.includes(l.scope)), ...(admin ? ADMIN_LINKS : [])];
 
 export function AppShell() {
   const me = useMe().data;
@@ -26,7 +30,7 @@ export function AppShell() {
             Spark
           </span>
           <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-            {links(admin).map(({ to, label, Icon }) => (
+            {links(admin, me?.scopes ?? []).map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
                 to={to}

@@ -4,6 +4,151 @@
  */
 
 export interface paths {
+    "/api/v1/app/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Availability */
+        post: operations["set_availability_api_v1_app_availability_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/consent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give Consent */
+        post: operations["give_consent_api_v1_app_consent_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/consent/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw Consent */
+        post: operations["withdraw_consent_api_v1_app_consent_withdraw_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/enroll/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enrol Start
+         * @description Sends a one-time code to the number the tenant registered; the app never names a number.
+         */
+        post: operations["enrol_start_api_v1_app_enroll_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/enroll/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Enrol Verify */
+        post: operations["enrol_verify_api_v1_app_enroll_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_app_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Me
+         * @description Also the 6-hourly check-in of a phone in `off` mode: the answer carries its next orders.
+         */
+        get: operations["me_api_v1_app_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/app/pings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Pings
+         * @description Queued, never processed here. In `off` mode nothing is queued and the phone is told to stop.
+         */
+        post: operations["app_pings_api_v1_app_pings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit": {
         parameters: {
             query?: never;
@@ -160,6 +305,85 @@ export interface paths {
         get: operations["driver_trip_api_v1_driver_trip_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drivers */
+        get: operations["list_drivers_api_v1_drivers_get"];
+        put?: never;
+        /**
+         * Invite Driver
+         * @description The invite code is in this response only; it is stored as a hash.
+         */
+        post: operations["invite_driver_api_v1_drivers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drivers/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Nearby
+         * @description A bounding box on one row per driver, then the exact distance. Nearest first.
+         */
+        get: operations["nearby_api_v1_drivers_nearby_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/drivers/{driver_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Driver */
+        get: operations["get_driver_api_v1_drivers__driver_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Driver */
+        patch: operations["update_driver_api_v1_drivers__driver_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/drivers/{driver_id}/invite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reinvite Driver
+         * @description A fresh code (new phone); the old one stops working at once.
+         */
+        post: operations["reinvite_driver_api_v1_drivers__driver_id__invite_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -419,6 +643,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{trip_id}/driver-link/sends": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Driver Link Sends */
+        get: operations["list_driver_link_sends_api_v1_trips__trip_id__driver_link_sends_get"];
+        put?: never;
+        /**
+         * Send Driver Link
+         * @description Queue the driver link for the trip's own driver number. The request never calls WhatsApp;
+         *     the dispatcher does, with retries. A send already queued is returned as 200, not queued twice.
+         */
+        post: operations["send_driver_link_api_v1_trips__trip_id__driver_link_sends_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{trip_id}/path": {
         parameters: {
             query?: never;
@@ -543,6 +789,37 @@ export interface components {
             /** Total */
             total: number;
         };
+        /**
+         * AppDriverOut
+         * @description What the driver's own phone may know about him.
+         */
+        AppDriverOut: {
+            /** Available */
+            available: boolean;
+            /** Company */
+            company: string;
+            /** Consent Until */
+            consent_until?: string | null;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Transporter Ref */
+            transporter_ref?: string | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** AppPingsOut */
+        AppPingsOut: {
+            /** Accepted */
+            accepted: number;
+            config: components["schemas"]["ConfigOut"];
+        };
+        /** AppState */
+        AppState: {
+            config: components["schemas"]["ConfigOut"];
+            driver: components["schemas"]["AppDriverOut"];
+        };
         /** AuditOut */
         AuditOut: {
             /** Action */
@@ -577,6 +854,51 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** AvailabilityIn */
+        AvailabilityIn: {
+            /** Available */
+            available: boolean;
+        };
+        /**
+         * ConfigOut
+         * @description What the phone obeys; see HLD §13.2.
+         */
+        ConfigOut: {
+            /** Checkin Every S */
+            checkin_every_s: number;
+            /** Fix Every S */
+            fix_every_s: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "off" | "presence" | "trip";
+            /** Move Every M */
+            move_every_m: number;
+            /** Near Fix Every S */
+            near_fix_every_s: number;
+            /** Near Radius M */
+            near_radius_m: number;
+            /** Near Upload Every S */
+            near_upload_every_s: number;
+            /** Parked Fix Every S */
+            parked_fix_every_s: number;
+            /** Reason */
+            reason: string;
+            trip?: components["schemas"]["TripRef"] | null;
+            /** Upload Every S */
+            upload_every_s: number;
+        };
+        /** ConsentIn */
+        ConsentIn: {
+            /**
+             * Accepted
+             * @constant
+             */
+            accepted: true;
+            /** Text Version */
+            text_version: string;
         };
         /** ConsentOut */
         ConsentOut: {
@@ -652,6 +974,145 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** DeviceIn */
+        DeviceIn: {
+            /** App Version */
+            app_version?: string | null;
+            /** Model */
+            model?: string | null;
+            /**
+             * Platform
+             * @default android
+             * @constant
+             */
+            platform: "android";
+        };
+        /** DriverCreate */
+        DriverCreate: {
+            /** Name */
+            name: string;
+            /** Number */
+            number: string;
+            /** Transporter Ref */
+            transporter_ref?: string | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** DriverInvited */
+        DriverInvited: {
+            /** Available */
+            available: boolean;
+            /** Consent Until */
+            consent_until?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /** Invite Code */
+            invite_code: string;
+            /**
+             * Invite Expires At
+             * Format: date-time
+             */
+            invite_expires_at: string;
+            last_location?: components["schemas"]["LocationOut"] | null;
+            /** Last Seen At */
+            last_seen_at?: string | null;
+            /** Name */
+            name: string;
+            /** Number */
+            number: string;
+            /** Status */
+            status: string;
+            /** Tracking */
+            tracking: string;
+            /** Transporter Ref */
+            transporter_ref?: string | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /**
+         * DriverLinkSendOut
+         * @description What a tenant may know about a send. Never the token, the link or the phone number.
+         */
+        DriverLinkSendOut: {
+            /** Attempts */
+            attempts: number;
+            /** Channel */
+            channel: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error */
+            error?: string | null;
+            /** Id */
+            id: number;
+            /** Sent At */
+            sent_at?: string | null;
+            /** Status */
+            status: string;
+            /** Trip Id */
+            trip_id: number;
+        };
+        /** DriverLinkSendPage */
+        DriverLinkSendPage: {
+            /** Items */
+            items: components["schemas"]["DriverLinkSendOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /**
+         * DriverOut
+         * @description Never a code, a hash or a token.
+         */
+        DriverOut: {
+            /** Available */
+            available: boolean;
+            /** Consent Until */
+            consent_until?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            last_location?: components["schemas"]["LocationOut"] | null;
+            /** Last Seen At */
+            last_seen_at?: string | null;
+            /** Name */
+            name: string;
+            /** Number */
+            number: string;
+            /** Status */
+            status: string;
+            /** Tracking */
+            tracking: string;
+            /** Transporter Ref */
+            transporter_ref?: string | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** DriverPage */
+        DriverPage: {
+            /** Items */
+            items: components["schemas"]["DriverOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** DriverSessionOut */
         DriverSessionOut: {
             /**
@@ -687,6 +1148,51 @@ export interface components {
             /** Vehicle No */
             vehicle_no: string;
         };
+        /**
+         * DriverUpdate
+         * @description Only the fields sent change.
+         */
+        DriverUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Status */
+            status?: ("active" | "disabled") | null;
+            /** Tracking */
+            tracking?: ("auto" | "always" | "off") | null;
+            /** Transporter Ref */
+            transporter_ref?: string | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** EnrolStartIn */
+        EnrolStartIn: {
+            /** Code */
+            code: string;
+        };
+        /** EnrolStartOut */
+        EnrolStartOut: {
+            /** Company */
+            company: string;
+            /** Number Masked */
+            number_masked: string;
+            /** Resend After S */
+            resend_after_s: number;
+        };
+        /** EnrolVerifyIn */
+        EnrolVerifyIn: {
+            /** Code */
+            code: string;
+            device?: components["schemas"]["DeviceIn"];
+            /** Otp */
+            otp: string;
+        };
+        /** EnrolVerifyOut */
+        EnrolVerifyOut: {
+            config: components["schemas"]["ConfigOut"];
+            /** Device Token */
+            device_token: string;
+            driver: components["schemas"]["AppDriverOut"];
+        };
         /** GeofenceIn */
         GeofenceIn: {
             /** Label */
@@ -720,6 +1226,30 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** InviteOut */
+        InviteOut: {
+            /** Invite Code */
+            invite_code: string;
+            /**
+             * Invite Expires At
+             * Format: date-time
+             */
+            invite_expires_at: string;
+        };
+        /** LocationOut */
+        LocationOut: {
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
         /** LoginIn */
         LoginIn: {
             /** Email */
@@ -748,6 +1278,25 @@ export interface components {
             tenant_name: string;
             /** User Id */
             user_id: number;
+        };
+        /** NearbyItem */
+        NearbyItem: {
+            /** Distance Km */
+            distance_km: number;
+            driver: components["schemas"]["DriverOut"];
+        };
+        /** NearbyPage */
+        NearbyPage: {
+            /** Items */
+            items: components["schemas"]["NearbyItem"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            /** Truncated */
+            truncated: boolean;
         };
         /** PathPage */
         PathPage: {
@@ -894,6 +1443,8 @@ export interface components {
             /** Closed At */
             closed_at?: string | null;
             destination?: components["schemas"]["GeofenceOut"] | null;
+            /** Driver Id */
+            driver_id?: number | null;
             /** Driver Number */
             driver_number: string;
             /** External Ref */
@@ -925,6 +1476,19 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** TripRef */
+        TripRef: {
+            /** Destination */
+            destination?: {
+                [key: string]: unknown;
+            } | null;
+            /** Id */
+            id: number;
+            /** Origin */
+            origin?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** UsageOut */
         UsageOut: {
@@ -982,6 +1546,268 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    set_availability_api_v1_app_availability_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_consent_api_v1_app_consent_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    withdraw_consent_api_v1_app_consent_withdraw_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enrol_start_api_v1_app_enroll_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolStartIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolStartOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enrol_verify_api_v1_app_enroll_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrolVerifyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolVerifyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_app_logout_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    me_api_v1_app_me_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppState"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_pings_api_v1_app_pings_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PingBatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppPingsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     audit_log_api_v1_audit_get: {
         parameters: {
             query?: {
@@ -1243,6 +2069,220 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverTripOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drivers_api_v1_drivers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                status?: string | null;
+                available?: boolean | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invite_driver_api_v1_drivers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverInvited"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    nearby_api_v1_drivers_nearby_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+                radius_km: number;
+                available_only?: boolean;
+                fresh_min?: number;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearbyPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_driver_api_v1_drivers__driver_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                driver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_driver_api_v1_drivers__driver_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                driver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reinvite_driver_api_v1_drivers__driver_id__invite_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                driver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InviteOut"];
                 };
             };
             /** @description Validation Error */
@@ -1884,6 +2924,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TripOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_driver_link_sends_api_v1_trips__trip_id__driver_link_sends_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverLinkSendPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_driver_link_api_v1_trips__trip_id__driver_link_sends_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverLinkSendOut"];
                 };
             };
             /** @description Validation Error */

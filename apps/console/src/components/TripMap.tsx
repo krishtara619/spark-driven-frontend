@@ -1,31 +1,12 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import maplibregl, { type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
+import maplibregl, { type GeoJSONSource } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
 import type { PathPoint, Position, Trip } from "../lib/api";
 import { bounds, circle, type LngLat } from "../lib/geo";
+import { applyTheme, EMPTY, INDIA, STYLE } from "./mapStyle";
 import { useTheme } from "./ThemeSwitch";
-
-const OSM: StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: "© OpenStreetMap contributors",
-    },
-  },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
-};
-const STYLE: string | StyleSpecification = import.meta.env.VITE_MAP_STYLE || OSM;
-const INDIA: LngLat = [82.8, 22.6];
-const EMPTY = { type: "FeatureCollection" as const, features: [] };
-/** Inverts lightness and turns hues back round, so OSM's light tiles read as a dark map with familiar colours. */
-const DARK_TILES = { "raster-brightness-min": 1, "raster-brightness-max": 0.18, "raster-hue-rotate": 180, "raster-saturation": -0.35, "raster-contrast": 0.1 };
-const LIGHT_TILES = { "raster-brightness-min": 0, "raster-brightness-max": 1, "raster-hue-rotate": 0, "raster-saturation": 0, "raster-contrast": 0 };
 
 type Props = { trip: Trip; path: PathPoint[]; position: Position | null };
 
@@ -92,8 +73,7 @@ export default function TripMap(props: Props) {
 
   useEffect(() => {
     const m = map.current;
-    if (!m || !ready || !m.getLayer("osm")) return;
-    for (const [prop, value] of Object.entries(theme === "dark" ? DARK_TILES : LIGHT_TILES)) m.setPaintProperty("osm", prop, value);
+    if (m && ready) applyTheme(m, theme);
   }, [theme, ready]);
 
   const { trip, path, position } = props;

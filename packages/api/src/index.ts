@@ -25,6 +25,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly detail: string,
+    /** The parsed error body, for answers whose detail is an object (e.g. a 409 naming the existing row). */
+    readonly body?: unknown,
   ) {
     super(detail);
   }
@@ -37,5 +39,5 @@ export async function unwrap<T>(call: Promise<Result<T>>): Promise<T> {
   const { data, error, response } = await call;
   if (response.ok) return data as T;
   const detail = (error as { detail?: unknown } | undefined)?.detail;
-  throw new ApiError(response.status, typeof detail === "string" ? detail : response.statusText || "Request failed");
+  throw new ApiError(response.status, typeof detail === "string" ? detail : response.statusText || "Request failed", error);
 }

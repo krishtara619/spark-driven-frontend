@@ -13,5 +13,9 @@ export type ApiKeyInfo = Schemas["ApiKeyInfo"];
 export type NewApiKey = Schemas["ApiKeyOut"];
 export type ConsoleUser = Schemas["ConsoleUserOut"];
 export type AuditRow = Schemas["AuditOut"];
+export type Driver = Schemas["DriverOut"];
+export type DriverInvited = Schemas["DriverInvited"];
+export type Invite = Schemas["InviteOut"];
+export type NearbyItem = Schemas["NearbyItem"];
 
 export const isStatus = (e: unknown, status: number) => e instanceof ApiError && e.status === status;

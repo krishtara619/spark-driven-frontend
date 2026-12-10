@@ -10,6 +10,8 @@ import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { AppShell } from "./components/AppShell";
 import { isStatus } from "./lib/api";
 import { RequireAuth, RequirePlatformAdmin } from "./lib/auth";
+import { DriverDetail } from "./pages/drivers/DriverDetail";
+import { Drivers } from "./pages/drivers/Drivers";
 import { Login } from "./pages/Login";
 import { TripDetail } from "./pages/TripDetail";
 import { TripNew } from "./pages/TripNew";
@@ -18,6 +20,7 @@ import { Trips } from "./pages/Trips";
 const AdminTenants = lazy(() => import("./pages/admin/AdminTenants").then((m) => ({ default: m.AdminTenants })));
 const AdminTenant = lazy(() => import("./pages/admin/AdminTenant").then((m) => ({ default: m.AdminTenant })));
 const AdminAudit = lazy(() => import("./pages/admin/AdminAudit").then((m) => ({ default: m.AdminAudit })));
+const Nearby = lazy(() => import("./pages/drivers/Nearby"));
 
 const admin = (page: ReactNode) => (
   <RequirePlatformAdmin>
@@ -54,6 +57,16 @@ const router = createBrowserRouter([
       { path: "/trips", element: <Trips /> },
       { path: "/trips/new", element: <TripNew /> },
       { path: "/trips/:id", element: <TripDetail /> },
+      { path: "/drivers", element: <Drivers /> },
+      {
+        path: "/drivers/nearby",
+        element: (
+          <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+            <Nearby />
+          </Suspense>
+        ),
+      },
+      { path: "/drivers/:id", element: <DriverDetail /> },
       { path: "/admin", element: <Navigate to="/admin/tenants" replace /> },
       { path: "/admin/tenants", element: admin(<AdminTenants />) },
       { path: "/admin/tenants/:id", element: admin(<AdminTenant />) },

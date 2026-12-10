@@ -32,3 +32,27 @@ export function driverMessage(vehicle: string, link: string): string {
   return `Spark: please open this link and tap "Start sharing" for vehicle ${vehicle}.\n` +
     `कृपया यह लिंक खोलें और गाड़ी ${vehicle} के लिए "शेयर करना शुरू करें" दबाएँ।\n${link}`;
 }
+
+const SEND_REFUSED: Record<string, string> = {
+  whatsapp_not_configured: "Automatic WhatsApp is not set up on this server. Create a link and send it yourself.",
+  link_cooldown: "The link was sent a moment ago. Wait two minutes before sending again.",
+  link_daily_cap: "This driver has been sent the link too many times today.",
+  link_number_cap: "This phone has been sent too many links today, across all trips.",
+  link_tenant_cap: "Your account has reached its daily limit for WhatsApp links.",
+  bad_number: "The driver number on this trip is not a valid mobile number.",
+  "Open trip not found": "This trip is closed.",
+};
+
+/** Plain words for a send the server refused; its own text for anything unknown. */
+export const sendRefused = (detail: string): string => SEND_REFUSED[detail] ?? detail;
+
+const SEND_FAILED: Record<string, string> = {
+  trip_closed: "the trip was closed first",
+  tenant_inactive: "this account is switched off",
+  bad_number: "the driver number is not a valid mobile number",
+  expired: "it waited too long in the queue",
+};
+
+/** Why a queued send ended as failed. Provider codes are shown as they are, for support. */
+export const sendFailure = (code: string | null | undefined): string =>
+  code ? (SEND_FAILED[code] ?? `WhatsApp did not accept it (${code})`) : "unknown reason";

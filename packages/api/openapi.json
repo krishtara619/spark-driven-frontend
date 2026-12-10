@@ -145,6 +145,102 @@
     "title": "ApiKeyPage",
     "type": "object"
    },
+   "AppDriverOut": {
+    "description": "What the driver's own phone may know about him.",
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "company": {
+      "title": "Company",
+      "type": "string"
+     },
+     "consent_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consent Until"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "transporter_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Ref"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "company",
+     "available"
+    ],
+    "title": "AppDriverOut",
+    "type": "object"
+   },
+   "AppPingsOut": {
+    "properties": {
+     "accepted": {
+      "title": "Accepted",
+      "type": "integer"
+     },
+     "config": {
+      "$ref": "#/components/schemas/ConfigOut"
+     }
+    },
+    "required": [
+     "accepted",
+     "config"
+    ],
+    "title": "AppPingsOut",
+    "type": "object"
+   },
+   "AppState": {
+    "properties": {
+     "config": {
+      "$ref": "#/components/schemas/ConfigOut"
+     },
+     "driver": {
+      "$ref": "#/components/schemas/AppDriverOut"
+     }
+    },
+    "required": [
+     "driver",
+     "config"
+    ],
+    "title": "AppState",
+    "type": "object"
+   },
    "AuditOut": {
     "properties": {
      "action": {
@@ -248,6 +344,116 @@
      "page_size"
     ],
     "title": "AuditPage",
+    "type": "object"
+   },
+   "AvailabilityIn": {
+    "additionalProperties": false,
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "available"
+    ],
+    "title": "AvailabilityIn",
+    "type": "object"
+   },
+   "ConfigOut": {
+    "description": "What the phone obeys; see HLD \u00a713.2.",
+    "properties": {
+     "checkin_every_s": {
+      "title": "Checkin Every S",
+      "type": "integer"
+     },
+     "fix_every_s": {
+      "title": "Fix Every S",
+      "type": "integer"
+     },
+     "mode": {
+      "enum": [
+       "off",
+       "presence",
+       "trip"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "move_every_m": {
+      "title": "Move Every M",
+      "type": "integer"
+     },
+     "near_fix_every_s": {
+      "title": "Near Fix Every S",
+      "type": "integer"
+     },
+     "near_radius_m": {
+      "title": "Near Radius M",
+      "type": "integer"
+     },
+     "near_upload_every_s": {
+      "title": "Near Upload Every S",
+      "type": "integer"
+     },
+     "parked_fix_every_s": {
+      "title": "Parked Fix Every S",
+      "type": "integer"
+     },
+     "reason": {
+      "title": "Reason",
+      "type": "string"
+     },
+     "trip": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "upload_every_s": {
+      "title": "Upload Every S",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "mode",
+     "reason",
+     "fix_every_s",
+     "move_every_m",
+     "upload_every_s",
+     "near_radius_m",
+     "near_fix_every_s",
+     "near_upload_every_s",
+     "parked_fix_every_s",
+     "checkin_every_s"
+    ],
+    "title": "ConfigOut",
+    "type": "object"
+   },
+   "ConsentIn": {
+    "additionalProperties": false,
+    "properties": {
+     "accepted": {
+      "const": true,
+      "title": "Accepted",
+      "type": "boolean"
+     },
+     "text_version": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Text Version",
+      "type": "string"
+     }
+    },
+    "required": [
+     "accepted",
+     "text_version"
+    ],
+    "title": "ConsentIn",
     "type": "object"
    },
    "ConsentOut": {
@@ -461,6 +667,427 @@
     "title": "ConsoleUserPage",
     "type": "object"
    },
+   "DeviceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "app_version": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "App Version"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "platform": {
+      "const": "android",
+      "default": "android",
+      "title": "Platform",
+      "type": "string"
+     }
+    },
+    "title": "DeviceIn",
+    "type": "object"
+   },
+   "DriverCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "transporter_ref": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Ref"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "number",
+     "name"
+    ],
+    "title": "DriverCreate",
+    "type": "object"
+   },
+   "DriverInvited": {
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "consent_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consent Until"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "invite_code": {
+      "title": "Invite Code",
+      "type": "string"
+     },
+     "invite_expires_at": {
+      "format": "date-time",
+      "title": "Invite Expires At",
+      "type": "string"
+     },
+     "last_location": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LocationOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tracking": {
+      "title": "Tracking",
+      "type": "string"
+     },
+     "transporter_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Ref"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "number",
+     "status",
+     "tracking",
+     "available",
+     "created_at",
+     "invite_code",
+     "invite_expires_at"
+    ],
+    "title": "DriverInvited",
+    "type": "object"
+   },
+   "DriverLinkSendOut": {
+    "description": "What a tenant may know about a send. Never the token, the link or the phone number.",
+    "properties": {
+     "attempts": {
+      "title": "Attempts",
+      "type": "integer"
+     },
+     "channel": {
+      "title": "Channel",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "sent_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sent At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "trip_id": {
+      "title": "Trip Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "trip_id",
+     "channel",
+     "status",
+     "attempts",
+     "created_at"
+    ],
+    "title": "DriverLinkSendOut",
+    "type": "object"
+   },
+   "DriverLinkSendPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DriverLinkSendOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "DriverLinkSendPage",
+    "type": "object"
+   },
+   "DriverOut": {
+    "description": "Never a code, a hash or a token.",
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "consent_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Consent Until"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "last_location": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LocationOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_seen_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Seen At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "tracking": {
+      "title": "Tracking",
+      "type": "string"
+     },
+     "transporter_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Ref"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "number",
+     "status",
+     "tracking",
+     "available",
+     "created_at"
+    ],
+    "title": "DriverOut",
+    "type": "object"
+   },
+   "DriverPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DriverOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "DriverPage",
+    "type": "object"
+   },
    "DriverSessionOut": {
     "properties": {
      "expires_at": {
@@ -534,6 +1161,167 @@
      "batch_max"
     ],
     "title": "DriverTripOut",
+    "type": "object"
+   },
+   "DriverUpdate": {
+    "additionalProperties": false,
+    "description": "Only the fields sent change.",
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "active",
+         "disabled"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     },
+     "tracking": {
+      "anyOf": [
+       {
+        "enum": [
+         "auto",
+         "always",
+         "off"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tracking"
+     },
+     "transporter_ref": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Ref"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "title": "DriverUpdate",
+    "type": "object"
+   },
+   "EnrolStartIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code"
+    ],
+    "title": "EnrolStartIn",
+    "type": "object"
+   },
+   "EnrolStartOut": {
+    "properties": {
+     "company": {
+      "title": "Company",
+      "type": "string"
+     },
+     "number_masked": {
+      "title": "Number Masked",
+      "type": "string"
+     },
+     "resend_after_s": {
+      "title": "Resend After S",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "company",
+     "number_masked",
+     "resend_after_s"
+    ],
+    "title": "EnrolStartOut",
+    "type": "object"
+   },
+   "EnrolVerifyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Code",
+      "type": "string"
+     },
+     "device": {
+      "$ref": "#/components/schemas/DeviceIn"
+     },
+     "otp": {
+      "pattern": "^\\d{6}$",
+      "title": "Otp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "otp"
+    ],
+    "title": "EnrolVerifyIn",
+    "type": "object"
+   },
+   "EnrolVerifyOut": {
+    "properties": {
+     "config": {
+      "$ref": "#/components/schemas/ConfigOut"
+     },
+     "device_token": {
+      "title": "Device Token",
+      "type": "string"
+     },
+     "driver": {
+      "$ref": "#/components/schemas/AppDriverOut"
+     }
+    },
+    "required": [
+     "driver",
+     "config",
+     "device_token"
+    ],
+    "title": "EnrolVerifyOut",
     "type": "object"
    },
    "GeofenceIn": {
@@ -619,6 +1407,60 @@
     "title": "HTTPValidationError",
     "type": "object"
    },
+   "InviteOut": {
+    "properties": {
+     "invite_code": {
+      "title": "Invite Code",
+      "type": "string"
+     },
+     "invite_expires_at": {
+      "format": "date-time",
+      "title": "Invite Expires At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "invite_code",
+     "invite_expires_at"
+    ],
+    "title": "InviteOut",
+    "type": "object"
+   },
+   "LocationOut": {
+    "properties": {
+     "accuracy_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy M"
+     },
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "at"
+    ],
+    "title": "LocationOut",
+    "type": "object"
+   },
    "LoginIn": {
     "properties": {
      "email": {
@@ -688,6 +1530,59 @@
      "scopes"
     ],
     "title": "MeOut",
+    "type": "object"
+   },
+   "NearbyItem": {
+    "properties": {
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "driver": {
+      "$ref": "#/components/schemas/DriverOut"
+     }
+    },
+    "required": [
+     "driver",
+     "distance_km"
+    ],
+    "title": "NearbyItem",
+    "type": "object"
+   },
+   "NearbyPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NearbyItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     },
+     "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size",
+     "truncated"
+    ],
+    "title": "NearbyPage",
     "type": "object"
    },
    "PathPage": {
@@ -1105,6 +2000,17 @@
        }
       ]
      },
+     "driver_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Id"
+     },
      "driver_number": {
       "title": "Driver Number",
       "type": "string"
@@ -1204,6 +2110,43 @@
      "page_size"
     ],
     "title": "TripPage",
+    "type": "object"
+   },
+   "TripRef": {
+    "properties": {
+     "destination": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Destination"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "origin": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origin"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "title": "TripRef",
     "type": "object"
    },
    "UsageOut": {
@@ -1346,6 +2289,372 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/v1/app/availability": {
+   "post": {
+    "operationId": "set_availability_api_v1_app_availability_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AvailabilityIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Availability",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/consent": {
+   "post": {
+    "operationId": "give_consent_api_v1_app_consent_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Give Consent",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/consent/withdraw": {
+   "post": {
+    "operationId": "withdraw_consent_api_v1_app_consent_withdraw_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Withdraw Consent",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/enroll/start": {
+   "post": {
+    "description": "Sends a one-time code to the number the tenant registered; the app never names a number.",
+    "operationId": "enrol_start_api_v1_app_enroll_start_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnrolStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrolStartOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Enrol Start",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/enroll/verify": {
+   "post": {
+    "operationId": "enrol_verify_api_v1_app_enroll_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EnrolVerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrolVerifyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Enrol Verify",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/logout": {
+   "post": {
+    "operationId": "logout_api_v1_app_logout_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Logout",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/me": {
+   "get": {
+    "description": "Also the 6-hourly check-in of a phone in `off` mode: the answer carries its next orders.",
+    "operationId": "me_api_v1_app_me_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppState"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/pings": {
+   "post": {
+    "description": "Queued, never processed here. In `off` mode nothing is queued and the phone is told to stop.",
+    "operationId": "app_pings_api_v1_app_pings_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PingBatch"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppPingsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "App Pings",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
   "/api/v1/audit": {
    "get": {
     "operationId": "audit_log_api_v1_audit_get",
@@ -1799,6 +3108,461 @@
     "summary": "Driver Trip",
     "tags": [
      "Driver"
+    ]
+   }
+  },
+  "/api/v1/drivers": {
+   "get": {
+    "operationId": "list_drivers_api_v1_drivers_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(invited|active|disabled)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "available",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Available"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Drivers",
+    "tags": [
+     "Drivers"
+    ]
+   },
+   "post": {
+    "description": "The invite code is in this response only; it is stored as a hash.",
+    "operationId": "invite_driver_api_v1_drivers_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DriverCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverInvited"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invite Driver",
+    "tags": [
+     "Drivers"
+    ]
+   }
+  },
+  "/api/v1/drivers/nearby": {
+   "get": {
+    "description": "A bounding box on one row per driver, then the exact distance. Nearest first.",
+    "operationId": "nearby_api_v1_drivers_nearby_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "radius_km",
+      "required": true,
+      "schema": {
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Radius Km",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "available_only",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Available Only",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fresh_min",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 1440,
+       "minimum": 1,
+       "title": "Fresh Min",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NearbyPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Nearby",
+    "tags": [
+     "Drivers"
+    ]
+   }
+  },
+  "/api/v1/drivers/{driver_id}": {
+   "get": {
+    "operationId": "get_driver_api_v1_drivers__driver_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Driver",
+    "tags": [
+     "Drivers"
+    ]
+   },
+   "patch": {
+    "operationId": "update_driver_api_v1_drivers__driver_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DriverUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Driver",
+    "tags": [
+     "Drivers"
+    ]
+   }
+  },
+  "/api/v1/drivers/{driver_id}/invite": {
+   "post": {
+    "description": "A fresh code (new phone); the old one stops working at once.",
+    "operationId": "reinvite_driver_api_v1_drivers__driver_id__invite_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InviteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reinvite Driver",
+    "tags": [
+     "Drivers"
     ]
    }
   },
@@ -2902,6 +4666,132 @@
     "summary": "Close Trip",
     "tags": [
      "Trips"
+    ]
+   }
+  },
+  "/api/v1/trips/{trip_id}/driver-link/sends": {
+   "get": {
+    "operationId": "list_driver_link_sends_api_v1_trips__trip_id__driver_link_sends_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverLinkSendPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Driver Link Sends",
+    "tags": [
+     "Driver link"
+    ]
+   },
+   "post": {
+    "description": "Queue the driver link for the trip's own driver number. The request never calls WhatsApp;\nthe dispatcher does, with retries. A send already queued is returned as 200, not queued twice.",
+    "operationId": "send_driver_link_api_v1_trips__trip_id__driver_link_sends_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverLinkSendOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send Driver Link",
+    "tags": [
+     "Driver link"
     ]
    }
   },

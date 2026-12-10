@@ -1,12 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, Link2, MessageCircle } from "lucide-react";
+import { ArrowLeft, Check, Copy, Link2, MessageCircle, Send } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, ErrorNote, LiveDot, Pager, StatusBadge } from "../components/ui";
+import { Button, Card, cx, ErrorNote, LiveDot, Pager, StatusBadge } from "../components/ui";
 import { api, type DriverSession, isStatus, type PathPoint, type Trip, unwrap } from "../lib/api";
 import { useCan } from "../lib/auth";
-import { dateTime, driverMessage, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, whatsappUrl } from "../lib/format";
 
 const TripMap = lazy(() => import("../components/TripMap"));
 const MAP_PAGE = 1000;
@@ -142,6 +142,41 @@ function CloseTrip({ trip }: { trip: Trip }) {
   );
 }
 
+function AutoSend({ trip }: { trip: Trip }) {
+  const qc = useQueryClient();
+  const key = ["trip", trip.id, "link-sends"];
+  const sends = useQuery({
+    queryKey: key,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/trips/{trip_id}/driver-link/sends", { params: { path: { trip_id: trip.id }, query: { page: 1, page_size: 1 } } })),
+    refetchInterval: (q) => (q.state.data?.items[0]?.status === "queued" ? 2_000 : false),
+  });
+  const send = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/trips/{trip_id}/driver-link/sends", { params: { path: { trip_id: trip.id } } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  });
+  const last = sends.data?.items[0];
+  const queued = last?.status === "queued";
+  const off = isStatus(send.error, 503);
+  const refused = send.error ? new Error(sendRefused(send.error instanceof Error ? send.error.message : "Something went wrong")) : null;
+  return (
+    <div className="space-y-2">
+      <Button className="w-full sm:w-auto" onClick={() => send.mutate()} disabled={send.isPending || queued || off}>
+        <Send className="size-4" />
+        {queued ? "Sending…" : last ? "Send again on WhatsApp" : "Send to driver on WhatsApp"}
+      </Button>
+      <ErrorNote error={refused} />
+      {last && (
+        <p className={cx("text-xs", last.status === "failed" ? "text-red-700 dark:text-red-400" : "text-muted")} aria-live="polite">
+          {last.status === "queued" && "Queued. It goes out within a few seconds."}
+          {last.status === "sent" && `Sent ${timeAgo(last.sent_at)} (${dateTime(last.sent_at)}). WhatsApp accepted it; delivery is not confirmed.`}
+          {last.status === "failed" && `Last send failed: ${sendFailure(last.error)}.`}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function DriverLink({ trip }: { trip: Trip }) {
   const can = useCan("trips:write");
   const [session, setSession] = useState<DriverSession | null>(null);
@@ -159,6 +194,8 @@ function DriverLink({ trip }: { trip: Trip }) {
   };
   return (
     <Card title="Driver link">
+      <AutoSend trip={trip} />
+      <p className="mt-4 mb-2 border-t border-line pt-3 text-xs font-medium text-muted uppercase">Or send it yourself</p>
       {session ? (
         <div className="space-y-3">
           <p className="rounded-lg bg-surface px-3 py-2 text-xs break-all text-muted">{session.link}</p>
@@ -180,7 +217,7 @@ function DriverLink({ trip }: { trip: Trip }) {
         <div className="space-y-3">
           <p className="text-sm text-muted">The driver opens the link and taps Start sharing. Location flows while the page is open.</p>
           <ErrorNote error={mint.error} />
-          <Button onClick={() => mint.mutate()} disabled={mint.isPending}>
+          <Button tone="ghost" onClick={() => mint.mutate()} disabled={mint.isPending}>
             <Link2 className="size-4" />
             Create link
           </Button>
