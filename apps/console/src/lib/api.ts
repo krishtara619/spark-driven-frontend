@@ -15,6 +15,7 @@ export type ApiKeyInfo = Schemas["ApiKeyInfo"];
 export type NewApiKey = Schemas["ApiKeyOut"];
 export type ConsoleUser = Schemas["ConsoleUserOut"];
 export type AuditRow = Schemas["AuditOut"];
+export type Release = Schemas["ReleaseOut"];
 export type Driver = Schemas["DriverOut"];
 export type DriverInvited = Schemas["DriverInvited"];
 export type Invite = Schemas["InviteOut"];

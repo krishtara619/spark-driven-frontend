@@ -1970,6 +1970,111 @@
     "title": "ProgressOut",
     "type": "object"
    },
+   "ReleaseOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "package": {
+      "title": "Package",
+      "type": "string"
+     },
+     "published_by": {
+      "title": "Published By",
+      "type": "string"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "version_code": {
+      "title": "Version Code",
+      "type": "integer"
+     },
+     "version_name": {
+      "title": "Version Name",
+      "type": "string"
+     },
+     "withdrawn_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Withdrawn At"
+     }
+    },
+    "required": [
+     "id",
+     "package",
+     "version_code",
+     "version_name",
+     "size_bytes",
+     "sha256",
+     "notes",
+     "published_by",
+     "created_at",
+     "withdrawn_at"
+    ],
+    "title": "ReleaseOut",
+    "type": "object"
+   },
+   "ReleasePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/ReleaseOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "page",
+     "page_size",
+     "total",
+     "items"
+    ],
+    "title": "ReleasePage",
+    "type": "object"
+   },
    "TeamUserCreate": {
     "additionalProperties": false,
     "properties": {
@@ -2440,6 +2545,82 @@
      "id"
     ],
     "title": "TripRef",
+    "type": "object"
+   },
+   "TripUpdate": {
+    "additionalProperties": false,
+    "description": "The ERP opens a trip under a placeholder plate and sends the real one later.",
+    "properties": {
+     "vehicle_no": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Vehicle No",
+      "type": "string"
+     }
+    },
+    "required": [
+     "vehicle_no"
+    ],
+    "title": "TripUpdate",
+    "type": "object"
+   },
+   "UpdateOffer": {
+    "properties": {
+     "notes": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "sha256": {
+      "title": "Sha256",
+      "type": "string"
+     },
+     "size_bytes": {
+      "title": "Size Bytes",
+      "type": "integer"
+     },
+     "version_code": {
+      "title": "Version Code",
+      "type": "integer"
+     },
+     "version_name": {
+      "title": "Version Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "version_code",
+     "version_name",
+     "size_bytes",
+     "sha256",
+     "notes"
+    ],
+    "title": "UpdateOffer",
+    "type": "object"
+   },
+   "UpdateOut": {
+    "properties": {
+     "update": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UpdateOffer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "update"
+    ],
+    "title": "UpdateOut",
     "type": "object"
    },
    "UsageOut": {
@@ -2960,6 +3141,313 @@
      }
     },
     "summary": "App Pings",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/releases": {
+   "get": {
+    "operationId": "list_releases_api_v1_app_releases_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReleasePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Releases",
+    "tags": [
+     "Driver app"
+    ]
+   },
+   "post": {
+    "description": "The body is the APK. Package and version are read from it, never taken from the caller.",
+    "operationId": "publish_api_v1_app_releases_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "notes",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 300,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Notes"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/vnd.android.package-archive": {
+       "schema": {
+        "default": "",
+        "format": "binary",
+        "title": "Content",
+        "type": "string"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReleaseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Publish",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/releases/{release_id}": {
+   "delete": {
+    "description": "Takes a release out of offer. Phones that installed it keep it; the file and the row stay.",
+    "operationId": "withdraw_api_v1_app_releases__release_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "release_id",
+      "required": true,
+      "schema": {
+       "title": "Release Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Withdraw",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/update": {
+   "get": {
+    "operationId": "check_update_api_v1_app_update_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "package",
+      "required": true,
+      "schema": {
+       "pattern": "^[A-Za-z0-9_.]{3,120}$",
+       "title": "Package",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "version_code",
+      "required": true,
+      "schema": {
+       "maximum": 2100000000,
+       "minimum": 0,
+       "title": "Version Code",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UpdateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Update",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/update/apk": {
+   "get": {
+    "operationId": "download_api_v1_app_update_apk_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "package",
+      "required": true,
+      "schema": {
+       "pattern": "^[A-Za-z0-9_.]{3,120}$",
+       "title": "Package",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "version_code",
+      "required": true,
+      "schema": {
+       "maximum": 2100000000,
+       "minimum": 0,
+       "title": "Version Code",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/vnd.android.package-archive": {}
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Download",
     "tags": [
      "Driver app"
     ]
@@ -5186,6 +5674,66 @@
      }
     },
     "summary": "Get Trip",
+    "tags": [
+     "Trips"
+    ]
+   },
+   "patch": {
+    "operationId": "update_trip_api_v1_trips__trip_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TripUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TripOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Trip",
     "tags": [
      "Trips"
     ]

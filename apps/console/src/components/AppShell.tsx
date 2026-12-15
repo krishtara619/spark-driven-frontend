@@ -1,4 +1,4 @@
-import { Building2, CircleUser, LogOut, MapPinned, ScrollText, Truck, UserCog, Users } from "lucide-react";
+import { Building2, CircleUser, LogOut, MapPinned, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
@@ -15,6 +15,7 @@ const OWNER_LINKS = [{ to: "/team", label: "Team", Icon: UserCog }];
 const ADMIN_LINKS = [
   { to: "/admin/tenants", label: "Tenants", Icon: Building2 },
   { to: "/admin/audit", label: "Audit", Icon: ScrollText },
+  { to: "/admin/app", label: "App", Icon: Smartphone },
 ];
 const links = (admin: boolean, owner: boolean, scopes: string[]) => [
   ...TENANT_LINKS.filter((l) => scopes.includes(l.scope)),

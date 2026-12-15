@@ -23,6 +23,7 @@ import { Trips } from "./pages/Trips";
 
 const AdminTenants = lazy(() => import("./pages/admin/AdminTenants").then((m) => ({ default: m.AdminTenants })));
 const AdminTenant = lazy(() => import("./pages/admin/AdminTenant").then((m) => ({ default: m.AdminTenant })));
+const AdminApp = lazy(() => import("./pages/admin/AdminApp").then((m) => ({ default: m.AdminApp })));
 const AdminAudit = lazy(() => import("./pages/admin/AdminAudit").then((m) => ({ default: m.AdminAudit })));
 const Nearby = lazy(() => import("./pages/drivers/Nearby"));
 
@@ -84,6 +85,7 @@ const router = createBrowserRouter([
       { path: "/admin/tenants", element: admin(<AdminTenants />) },
       { path: "/admin/tenants/:id", element: admin(<AdminTenant />) },
       { path: "/admin/audit", element: admin(<AdminAudit />) },
+      { path: "/admin/app", element: admin(<AdminApp />) },
       { path: "*", element: <Navigate to="/trips" replace /> },
     ],
   },
