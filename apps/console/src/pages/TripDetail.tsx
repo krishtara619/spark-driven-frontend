@@ -5,8 +5,8 @@ import { Link, useParams } from "react-router";
 
 import { Button, Card, cx, EmptyState, ErrorNote, LiveDot, Pager, Skeleton, SkeletonLines, StatusBadge } from "../components/ui";
 import { api, type DriverSession, isStatus, type PathPoint, type Position, type Trip, unwrap } from "../lib/api";
-import { useCan } from "../lib/auth";
 import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+import { type TripSource, useTripSource } from "../lib/tripSource";
 import { HaltsTable, MAP_HALTS, ProgressCard, useMapHalts, useProgress } from "./TripProgress";
 
 const TripMap = lazy(() => import("../components/TripMap"));
@@ -15,10 +15,10 @@ const MAP_MAX_PAGES = 5;
 const TABLE_PAGE = 20;
 
 /** Every stored fix for the map, a thousand per request, capped so a month-long trip cannot stall the tab. */
-async function wholePath(id: number): Promise<PathPoint[]> {
+async function wholePath(src: TripSource, id: number): Promise<PathPoint[]> {
   const out: PathPoint[] = [];
   for (let page = 1; page <= MAP_MAX_PAGES; page++) {
-    const res = await unwrap(api.GET("/api/v1/trips/{trip_id}/path", { params: { path: { trip_id: id }, query: { page, page_size: MAP_PAGE } } }));
+    const res = await src.path(id, page, MAP_PAGE);
     out.push(...res.items);
     if (out.length >= res.total) break;
   }
@@ -27,23 +27,21 @@ async function wholePath(id: number): Promise<PathPoint[]> {
 
 export function TripDetail() {
   const id = Number(useParams().id);
+  const src = useTripSource();
   const open = (t?: Trip) => t?.status === "open";
-  const trip = useQuery({
-    queryKey: ["trip", id],
-    queryFn: () => unwrap(api.GET("/api/v1/trips/{trip_id}", { params: { path: { trip_id: id } } })),
-  });
+  const trip = useQuery({ queryKey: [src.key, id], queryFn: () => src.trip(id) });
   const position = useQuery({
-    queryKey: ["trip", id, "position"],
+    queryKey: [src.key, id, "position"],
     queryFn: () =>
-      unwrap(api.GET("/api/v1/trips/{trip_id}/position", { params: { path: { trip_id: id } } })).catch((e) => {
+      src.position(id).catch((e) => {
         if (isStatus(e, 404)) return null;
         throw e;
       }),
     refetchInterval: () => (open(trip.data) ? 15_000 : false),
   });
   const path = useQuery({
-    queryKey: ["trip", id, "path", "all"],
-    queryFn: () => wholePath(id),
+    queryKey: [src.key, id, "path", "all"],
+    queryFn: () => wholePath(src, id),
     refetchInterval: () => (open(trip.data) ? 60_000 : false),
   });
 
@@ -72,12 +70,14 @@ export function TripDetail() {
 function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Position | null; path: PathPoint[] | undefined }) {
   const open = (x: Trip) => x.status === "open";
   const id = t.id;
+  const src = useTripSource();
+  const manage = src.useCanWrite();
   const progress = useProgress(t);
   const halts = useMapHalts(t);
 
   return (
     <div className="stagger space-y-4">
-      <Link to="/trips" className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
+      <Link to={src.home} className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
         <ArrowLeft className="size-4" />
         Trips
       </Link>
@@ -86,7 +86,7 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
         <h1 className="text-xl font-bold">{t.vehicle_no}</h1>
         <StatusBadge status={t.status} />
         <span className="text-sm text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</span>
-        {open(t) && <CloseTrip trip={t} />}
+        {manage && open(t) && <CloseTrip trip={t} />}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -122,11 +122,11 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
                 </dd>
               </dl>
             ) : (
-              <EmptyState animation="radar" title="No position yet" hint={open(t) ? "Send the driver link below. The truck appears once the driver starts sharing." : "This trip closed without a location."} />
+              <EmptyState animation="radar" title="No position yet" hint={!open(t) ? "This trip closed without a location." : manage ? "Send the driver link below. The truck appears once the driver starts sharing." : "The truck appears once the driver starts sharing."} />
             )}
           </Card>
           <ProgressCard trip={t} progress={progress.data} error={progress.error} stale={!!pos?.stale} />
-          {open(t) && <DriverLink trip={t} />}
+          {manage && open(t) && <DriverLink trip={t} />}
           <Card title="Trip">
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
               <dt className="text-muted">Driver</dt>
@@ -148,7 +148,6 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
 }
 
 function CloseTrip({ trip }: { trip: Trip }) {
-  const can = useCan("trips:write");
   const qc = useQueryClient();
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -163,7 +162,6 @@ function CloseTrip({ trip }: { trip: Trip }) {
       void qc.invalidateQueries({ queryKey: ["trips"] });
     },
   });
-  if (!can) return null;
   return (
     <Button tone={armed ? "danger" : "ghost"} className="ml-auto" disabled={close.isPending} onClick={() => (armed ? close.mutate() : setArmed(true))}>
       {armed ? "Confirm: close trip" : "Close trip"}
@@ -207,14 +205,12 @@ function AutoSend({ trip }: { trip: Trip }) {
 }
 
 function DriverLink({ trip }: { trip: Trip }) {
-  const can = useCan("trips:write");
   const [session, setSession] = useState<DriverSession | null>(null);
   const [copied, setCopied] = useState(false);
   const mint = useMutation({
     mutationFn: () => unwrap(api.POST("/api/v1/driver/session", { params: { query: { trip_id: trip.id, kind: "link" } } })),
     onSuccess: setSession,
   });
-  if (!can) return null;
   const copy = async () => {
     if (!session) return;
     await navigator.clipboard.writeText(session.link);
@@ -258,9 +254,10 @@ function DriverLink({ trip }: { trip: Trip }) {
 
 function PathTable({ tripId }: { tripId: number }) {
   const [page, setPage] = useState(1);
+  const src = useTripSource();
   const rows = useQuery({
-    queryKey: ["trip", tripId, "path", page],
-    queryFn: () => unwrap(api.GET("/api/v1/trips/{trip_id}/path", { params: { path: { trip_id: tripId }, query: { page, page_size: TABLE_PAGE } } })),
+    queryKey: [src.key, tripId, "path", page],
+    queryFn: () => src.path(tripId, page, TABLE_PAGE),
     placeholderData: keepPreviousData,
   });
   if (!rows.data || rows.data.total === 0) return null;

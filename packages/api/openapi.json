@@ -145,6 +145,25 @@
     "title": "ApiKeyPage",
     "type": "object"
    },
+   "AppDownloadOut": {
+    "properties": {
+     "release": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/UpdateOffer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "release"
+    ],
+    "title": "AppDownloadOut",
+    "type": "object"
+   },
    "AppDriverOut": {
     "description": "What the driver's own phone may know about him.",
     "properties": {
@@ -624,6 +643,17 @@
      "role": {
       "title": "Role",
       "type": "string"
+     },
+     "transporter_nearby": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Nearby"
      }
     },
     "required": [
@@ -718,6 +748,18 @@
       "minLength": 1,
       "title": "Number",
       "type": "string"
+     },
+     "transporter_id": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Id"
      },
      "transporter_ref": {
       "anyOf": [
@@ -824,6 +866,17 @@
      "tracking": {
       "title": "Tracking",
       "type": "string"
+     },
+     "transporter_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Id"
      },
      "transporter_ref": {
       "anyOf": [
@@ -1022,6 +1075,17 @@
       "title": "Tracking",
       "type": "string"
      },
+     "transporter_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Id"
+     },
      "transporter_ref": {
       "anyOf": [
        {
@@ -1210,6 +1274,18 @@
        }
       ],
       "title": "Tracking"
+     },
+     "transporter_id": {
+      "anyOf": [
+       {
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Id"
      },
      "transporter_ref": {
       "anyOf": [
@@ -1608,6 +1684,16 @@
       "title": "Tenant Name",
       "type": "string"
      },
+     "transporter_nearby": {
+      "default": false,
+      "title": "Transporter Nearby",
+      "type": "boolean"
+     },
+     "transporter_nearby_grant": {
+      "default": false,
+      "title": "Transporter Nearby Grant",
+      "type": "boolean"
+     },
      "user_id": {
       "title": "User Id",
       "type": "integer"
@@ -1623,6 +1709,20 @@
      "scopes"
     ],
     "title": "MeOut",
+    "type": "object"
+   },
+   "NearbyGrant": {
+    "additionalProperties": false,
+    "properties": {
+     "allowed": {
+      "title": "Allowed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "allowed"
+    ],
+    "title": "NearbyGrant",
     "type": "object"
    },
    "NearbyItem": {
@@ -1676,6 +1776,239 @@
      "truncated"
     ],
     "title": "NearbyPage",
+    "type": "object"
+   },
+   "NearbyTransporter": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "number"
+    ],
+    "title": "NearbyTransporter",
+    "type": "object"
+   },
+   "NearbyTruck": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "lat",
+     "lon",
+     "at",
+     "distance_km",
+     "available"
+    ],
+    "title": "NearbyTruck",
+    "type": "object"
+   },
+   "OtpStartIn": {
+    "additionalProperties": false,
+    "properties": {
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "OtpStartIn",
+    "type": "object"
+   },
+   "OtpStartOut": {
+    "properties": {
+     "resend_after_s": {
+      "title": "Resend After S",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "resend_after_s"
+    ],
+    "title": "OtpStartOut",
+    "type": "object"
+   },
+   "OtpVerifyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "company": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Company"
+     },
+     "mode": {
+      "default": "cookie",
+      "enum": [
+       "cookie",
+       "token"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "otp": {
+      "pattern": "^\\d{6}$",
+      "title": "Otp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "otp"
+    ],
+    "title": "OtpVerifyIn",
+    "type": "object"
+   },
+   "OwnDriverCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "number",
+     "name"
+    ],
+    "title": "OwnDriverCreate",
+    "type": "object"
+   },
+   "OwnDriverUpdate": {
+    "additionalProperties": false,
+    "description": "He may switch tracking between the trip-only default and off; `always` is the tenant's to set.",
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "tracking": {
+      "anyOf": [
+       {
+        "enum": [
+         "auto",
+         "off"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tracking"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "title": "OwnDriverUpdate",
     "type": "object"
    },
    "PasswordChange": {
@@ -2229,6 +2562,11 @@
      "slug": {
       "title": "Slug",
       "type": "string"
+     },
+     "transporter_nearby": {
+      "default": false,
+      "title": "Transporter Nearby",
+      "type": "boolean"
      }
     },
     "required": [
@@ -2310,9 +2648,410 @@
        }
       ],
       "title": "Rate Limit Per Min"
+     },
+     "transporter_nearby": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Transporter Nearby"
      }
     },
     "title": "TenantUpdate",
+    "type": "object"
+   },
+   "TrackingIn": {
+    "additionalProperties": false,
+    "properties": {
+     "tracking": {
+      "enum": [
+       "auto",
+       "off"
+      ],
+      "title": "Tracking",
+      "type": "string"
+     }
+    },
+    "required": [
+     "tracking"
+    ],
+    "title": "TrackingIn",
+    "type": "object"
+   },
+   "TransporterCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     }
+    },
+    "required": [
+     "number",
+     "name"
+    ],
+    "title": "TransporterCreate",
+    "type": "object"
+   },
+   "TransporterLoginIn": {
+    "additionalProperties": false,
+    "properties": {
+     "company": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Company"
+     },
+     "mode": {
+      "default": "cookie",
+      "enum": [
+       "cookie",
+       "token"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "number": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Number",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number",
+     "password"
+    ],
+    "title": "TransporterLoginIn",
+    "type": "object"
+   },
+   "TransporterLoginOut": {
+    "description": "`token` only in token mode (the phone app); a browser gets a cookie instead.",
+    "properties": {
+     "token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Token"
+     },
+     "transporter": {
+      "$ref": "#/components/schemas/TransporterMe"
+     }
+    },
+    "required": [
+     "transporter"
+    ],
+    "title": "TransporterLoginOut",
+    "type": "object"
+   },
+   "TransporterMe": {
+    "properties": {
+     "company": {
+      "title": "Company",
+      "type": "string"
+     },
+     "has_password": {
+      "title": "Has Password",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "number",
+     "company",
+     "has_password"
+    ],
+    "title": "TransporterMe",
+    "type": "object"
+   },
+   "TransporterNearbyItem": {
+    "properties": {
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "drivers": {
+      "items": {
+       "$ref": "#/components/schemas/NearbyTruck"
+      },
+      "title": "Drivers",
+      "type": "array"
+     },
+     "drivers_nearby": {
+      "title": "Drivers Nearby",
+      "type": "integer"
+     },
+     "free": {
+      "title": "Free",
+      "type": "integer"
+     },
+     "transporter": {
+      "$ref": "#/components/schemas/NearbyTransporter"
+     }
+    },
+    "required": [
+     "transporter",
+     "distance_km",
+     "drivers_nearby",
+     "free",
+     "drivers"
+    ],
+    "title": "TransporterNearbyItem",
+    "type": "object"
+   },
+   "TransporterNearbyPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/TransporterNearbyItem"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     },
+     "truncated": {
+      "title": "Truncated",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size",
+     "truncated"
+    ],
+    "title": "TransporterNearbyPage",
+    "type": "object"
+   },
+   "TransporterOut": {
+    "description": "Never a hash.",
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "drivers": {
+      "default": 0,
+      "title": "Drivers",
+      "type": "integer"
+     },
+     "has_password": {
+      "title": "Has Password",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "last_login_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Login At"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "number",
+     "status",
+     "has_password",
+     "created_at"
+    ],
+    "title": "TransporterOut",
+    "type": "object"
+   },
+   "TransporterPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/TransporterOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "TransporterPage",
+    "type": "object"
+   },
+   "TransporterPasswordIn": {
+    "additionalProperties": false,
+    "properties": {
+     "current_password": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Password"
+     },
+     "new_password": {
+      "maxLength": 200,
+      "minLength": 12,
+      "title": "New Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "new_password"
+    ],
+    "title": "TransporterPasswordIn",
+    "type": "object"
+   },
+   "TransporterUpdate": {
+    "additionalProperties": false,
+    "description": "Only the fields sent change. A password or `disabled` signs him out everywhere.",
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "password": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "minLength": 12,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     },
+     "status": {
+      "anyOf": [
+       {
+        "enum": [
+         "active",
+         "disabled"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Status"
+     }
+    },
+    "title": "TransporterUpdate",
     "type": "object"
    },
    "TripCreate": {
@@ -2924,6 +3663,93 @@
      }
     },
     "summary": "Withdraw Consent",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/download": {
+   "get": {
+    "description": "What the site offers to install: the newest release build, a debug build only when there is no other.",
+    "operationId": "site_offer_api_v1_app_download_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppDownloadOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Site Offer",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/download/apk": {
+   "get": {
+    "description": "Counted per person and for the whole site before anything is read: each download holds the file in memory.",
+    "operationId": "site_download_api_v1_app_download_apk_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/vnd.android.package-archive": {}
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "Not Modified"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Site Download",
     "tags": [
      "Driver app"
     ]
@@ -4020,6 +4846,59 @@
      }
     },
     "summary": "Reset Password",
+    "tags": [
+     "Team"
+    ]
+   }
+  },
+  "/api/v1/console/users/{user_id}/transporter-nearby": {
+   "put": {
+    "description": "An owner lets one of his users find transporters nearby, when the company itself may (HLD \u00a721.2).",
+    "operationId": "grant_nearby_api_v1_console_users__user_id__transporter_nearby_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NearbyGrant"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grant Nearby",
     "tags": [
      "Team"
     ]
@@ -5474,6 +6353,1488 @@
     "summary": "Deactivate User",
     "tags": [
      "Admin"
+    ]
+   }
+  },
+  "/api/v1/tenants/{tenant_id}/users/{user_id}/transporter-nearby": {
+   "put": {
+    "description": "The platform lets one named user find transporters nearby, whatever his company has (HLD \u00a721.2).",
+    "operationId": "grant_nearby_api_v1_tenants__tenant_id__users__user_id__transporter_nearby_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NearbyGrant"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grant Nearby",
+    "tags": [
+     "Admin"
+    ]
+   }
+  },
+  "/api/v1/transporter/drivers": {
+   "get": {
+    "operationId": "list_drivers_api_v1_transporter_drivers_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(invited|active|disabled)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Drivers",
+    "tags": [
+     "Transporter portal"
+    ]
+   },
+   "post": {
+    "description": "The driver he invites is his. The invite code is in this response only.",
+    "operationId": "invite_driver_api_v1_transporter_drivers_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OwnDriverCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverInvited"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invite Driver",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/drivers/{driver_id}": {
+   "get": {
+    "operationId": "get_driver_api_v1_transporter_drivers__driver_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Driver",
+    "tags": [
+     "Transporter portal"
+    ]
+   },
+   "patch": {
+    "operationId": "update_driver_api_v1_transporter_drivers__driver_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OwnDriverUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Driver",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/drivers/{driver_id}/invite": {
+   "post": {
+    "operationId": "reinvite_driver_api_v1_transporter_drivers__driver_id__invite_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InviteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reinvite Driver",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/drivers/{driver_id}/tracking": {
+   "post": {
+    "description": "The same switch as the PATCH, for the phone app: Android's built-in HTTP client may refuse to send a PATCH.",
+    "operationId": "set_tracking_api_v1_transporter_drivers__driver_id__tracking_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "driver_id",
+      "required": true,
+      "schema": {
+       "title": "Driver Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TrackingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DriverOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Set Tracking",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/login": {
+   "post": {
+    "operationId": "login_api_v1_transporter_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransporterLoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterLoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Login",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/logout": {
+   "post": {
+    "operationId": "logout_api_v1_transporter_logout_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Logout",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/me": {
+   "get": {
+    "operationId": "me_api_v1_transporter_me_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterMe"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/otp/start": {
+   "post": {
+    "description": "The same answer whether or not the number is registered.",
+    "operationId": "otp_start_api_v1_transporter_otp_start_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OtpStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OtpStartOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Otp Start",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/otp/verify": {
+   "post": {
+    "operationId": "otp_verify_api_v1_transporter_otp_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OtpVerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterLoginOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Otp Verify",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/password": {
+   "post": {
+    "operationId": "change_password_api_v1_transporter_password_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransporterPasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Password",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips": {
+   "get": {
+    "operationId": "list_trips_api_v1_transporter_trips_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(open|closed)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TripPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Trips",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}": {
+   "get": {
+    "operationId": "get_trip_api_v1_transporter_trips__trip_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TripOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Trip",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}/halts": {
+   "get": {
+    "operationId": "halts_api_v1_transporter_trips__trip_id__halts_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HaltPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Halts",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}/path": {
+   "get": {
+    "operationId": "path_api_v1_transporter_trips__trip_id__path_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 1000,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PathPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Path",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}/position": {
+   "get": {
+    "operationId": "position_api_v1_transporter_trips__trip_id__position_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PositionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Position",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}/progress": {
+   "get": {
+    "operationId": "progress_api_v1_transporter_trips__trip_id__progress_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProgressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Progress",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporters": {
+   "get": {
+    "operationId": "list_transporters_api_v1_transporters_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(active|disabled)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Transporters",
+    "tags": [
+     "Transporters"
+    ]
+   },
+   "post": {
+    "description": "Registers a transporter by phone number; he then signs in himself (HLD \u00a720).",
+    "operationId": "create_transporter_api_v1_transporters_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransporterCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Transporter",
+    "tags": [
+     "Transporters"
+    ]
+   }
+  },
+  "/api/v1/transporters/nearby": {
+   "get": {
+    "description": "Transporters of this tenant with a truck near the point, nearest first (HLD \u00a721.3).",
+    "operationId": "nearby_api_v1_transporters_nearby_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "radius_km",
+      "required": true,
+      "schema": {
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Radius Km",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fresh_min",
+      "required": false,
+      "schema": {
+       "default": 60,
+       "maximum": 1440,
+       "minimum": 1,
+       "title": "Fresh Min",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "include_busy",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Include Busy",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterNearbyPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Nearby",
+    "tags": [
+     "Transporters"
+    ]
+   }
+  },
+  "/api/v1/transporters/{transporter_id}": {
+   "get": {
+    "operationId": "get_transporter_api_v1_transporters__transporter_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transporter_id",
+      "required": true,
+      "schema": {
+       "title": "Transporter Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Transporter",
+    "tags": [
+     "Transporters"
+    ]
+   },
+   "patch": {
+    "operationId": "update_transporter_api_v1_transporters__transporter_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "transporter_id",
+      "required": true,
+      "schema": {
+       "title": "Transporter Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TransporterUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransporterOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Transporter",
+    "tags": [
+     "Transporters"
     ]
    }
   },

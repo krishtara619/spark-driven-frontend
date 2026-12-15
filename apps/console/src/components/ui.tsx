@@ -211,6 +211,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
       {options.map((o) => (
         <button
           key={o.label}
+          type="button"
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
@@ -309,6 +310,17 @@ export function ConfirmButton({ label, confirm, onConfirm, pending, className }:
     >
       {armed ? confirm : label}
     </Button>
+  );
+}
+
+export function Switch({ on, label, disabled, onChange }: { on: boolean; label: ReactNode; disabled?: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} disabled={disabled} onClick={() => onChange(!on)} className="inline-flex min-h-10 items-center gap-2 text-left text-sm disabled:opacity-50">
+      <span className={cx("relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200", on ? "bg-brand" : "bg-line")}>
+        <span className={cx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform duration-200", on && "translate-x-4")} />
+      </span>
+      {label}
+    </button>
   );
 }
 

@@ -4,9 +4,8 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { Button, Card, cx, EmptyState, ErrorNote, Input, LiveDot, Pager, rowIn, Segmented, SkeletonRows, StatusBadge } from "../components/ui";
-import { api, unwrap } from "../lib/api";
-import { useCan } from "../lib/auth";
 import { dateTime, timeAgo, tripLive } from "../lib/format";
+import { useTripSource } from "../lib/tripSource";
 
 const PAGE_SIZE = 25;
 const STATUSES = [
@@ -22,7 +21,8 @@ export function Trips() {
   const q = params.get("q") ?? "";
   const page = Number(params.get("page") ?? 1) || 1;
   const [text, setText] = useState(q);
-  const canWrite = useCan("trips:write");
+  const src = useTripSource();
+  const canWrite = src.useCanWrite();
   const nav = useNavigate();
 
   const set = (next: Record<string, string | number>) => {
@@ -41,9 +41,8 @@ export function Trips() {
   });
 
   const trips = useQuery({
-    queryKey: ["trips", { status, q, page }],
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/trips", { params: { query: { status: status === "all" ? undefined : status, q: q || undefined, page, page_size: PAGE_SIZE } } })),
+    queryKey: [`${src.key}s`, { status, q, page }],
+    queryFn: () => src.list({ status: status === "all" ? undefined : status, q: q || undefined, page, page_size: PAGE_SIZE }),
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
@@ -80,7 +79,7 @@ export function Trips() {
             q || status !== "open" ? (
               <EmptyState animation="radar" title="No trips match" hint="Try another search or status." />
             ) : (
-              <EmptyState animation="truck" title="No open trips" hint="Open a trip and send the driver the link. The truck shows up here as soon as it shares its location.">
+              <EmptyState animation="truck" title="No open trips" hint={canWrite ? "Open a trip and send the driver the link. The truck shows up here as soon as it shares its location." : "A trip shows up here when one is opened for a driver you can see."}>
                 {canWrite && (
                   <Link to="/trips/new">
                     <Button>
@@ -105,11 +104,11 @@ export function Trips() {
                 </thead>
                 <tbody className={cx(trips.isPlaceholderData && "opacity-60")}>
                   {rows.map((t, i) => (
-                    <tr key={t.id} style={rowIn(i)} className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface" onClick={() => nav(`/trips/${t.id}`)}>
+                    <tr key={t.id} style={rowIn(i)} className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface" onClick={() => nav(`${src.home}/${t.id}`)}>
                       <td className="py-2.5 pr-3 font-semibold">
                         <span className="flex items-center gap-2">
                           <LiveDot live={tripLive(t)} />
-                          <Link to={`/trips/${t.id}`} onClick={(e) => e.stopPropagation()}>{t.vehicle_no}</Link>
+                          <Link to={`${src.home}/${t.id}`} onClick={(e) => e.stopPropagation()}>{t.vehicle_no}</Link>
                         </span>
                       </td>
                       <td className="py-2.5 pr-3 text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</td>
@@ -124,7 +123,7 @@ export function Trips() {
               <ul className={cx("divide-y divide-line md:hidden", trips.isPlaceholderData && "opacity-60")}>
                 {rows.map((t, i) => (
                   <li key={t.id} style={rowIn(i)} className="row-in">
-                    <Link to={`/trips/${t.id}`} className="flex items-center gap-3 py-3 transition-colors active:bg-surface">
+                    <Link to={`${src.home}/${t.id}`} className="flex items-center gap-3 py-3 transition-colors active:bg-surface">
                       <LiveDot live={tripLive(t)} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{t.vehicle_no}</span>

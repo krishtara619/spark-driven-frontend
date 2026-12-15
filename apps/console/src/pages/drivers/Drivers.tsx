@@ -3,6 +3,7 @@ import { MapPin, Search, UserPlus, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
+import { type Picked, TransporterPicker } from "../../components/TransporterPicker";
 import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Pager, Reveal, rowIn, Segmented, SkeletonRows } from "../../components/ui";
 import { api, type DriverInvited, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
@@ -173,10 +174,11 @@ export function Drivers() {
   );
 }
 
-const EMPTY = { number: "", name: "", vehicle_no: "", transporter_ref: "" };
+const EMPTY = { number: "", name: "", vehicle_no: "" };
 
 function InviteDriver({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState(EMPTY);
+  const [owner, setOwner] = useState<Picked>(null);
   const [done, setDone] = useState<DriverInvited | null>(null);
   const qc = useQueryClient();
   const on = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
@@ -188,7 +190,7 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
             number: cleanNumber(f.number),
             name: f.name.trim(),
             vehicle_no: f.vehicle_no.trim().toUpperCase().replace(/\s+/g, "") || null,
-            transporter_ref: f.transporter_ref.trim() || null,
+            transporter_id: owner?.id ?? null,
           },
         }),
       ),
@@ -222,6 +224,7 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 setDone(null);
                 setF(EMPTY);
+                setOwner(null);
                 invite.reset();
               }}
             >
@@ -246,8 +249,8 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
           <Field label="Vehicle number" hint="Optional: the truck the driver usually drives">
             <Input maxLength={40} placeholder="HR55AB1234" value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
-          <Field label="Transporter" hint="Optional: name or your code">
-            <Input maxLength={80} value={f.transporter_ref} onChange={on("transporter_ref")} />
+          <Field label="Transporter" hint="Optional: he then sees this driver when he signs in">
+            <TransporterPicker value={owner} onChange={setOwner} />
           </Field>
         </div>
         <div className="mt-4 space-y-3">

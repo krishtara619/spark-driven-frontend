@@ -9,14 +9,21 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 
 import { AppShell } from "./components/AppShell";
+import { RouteError } from "./components/RouteError";
 import { SkeletonRows } from "./components/ui";
 import { isStatus } from "./lib/api";
 import { RequireAuth, RequireOwner, RequirePlatformAdmin } from "./lib/auth";
+import { watchForNewBuild } from "./lib/staleBuild";
+import { RequireTransporter, TRANSPORTER_HOME, TRANSPORTER_LOGIN } from "./lib/transporterAuth";
 import { Account } from "./pages/Account";
 import { DriverDetail } from "./pages/drivers/DriverDetail";
 import { Drivers } from "./pages/drivers/Drivers";
 import { Login } from "./pages/Login";
 import { Team } from "./pages/Team";
+import { TransporterAccount } from "./pages/transporter/TransporterAccount";
+import { TransporterDrivers } from "./pages/transporter/TransporterDrivers";
+import { TransporterShell } from "./pages/transporter/TransporterShell";
+import { Transporters } from "./pages/Transporters";
 import { TripDetail } from "./pages/TripDetail";
 import { TripNew } from "./pages/TripNew";
 import { Trips } from "./pages/Trips";
@@ -26,6 +33,7 @@ const AdminTenant = lazy(() => import("./pages/admin/AdminTenant").then((m) => (
 const AdminApp = lazy(() => import("./pages/admin/AdminApp").then((m) => ({ default: m.AdminApp })));
 const AdminAudit = lazy(() => import("./pages/admin/AdminAudit").then((m) => ({ default: m.AdminAudit })));
 const Nearby = lazy(() => import("./pages/drivers/Nearby"));
+const TransportersNearby = lazy(() => import("./pages/TransportersNearby"));
 
 const admin = (page: ReactNode) => (
   <RequirePlatformAdmin>
@@ -37,7 +45,8 @@ const admin = (page: ReactNode) => (
 const onError = (e: unknown) => {
   if (isStatus(e, 401) && location.pathname !== "/login") {
     queryClient.clear();
-    router.navigate("/login", { replace: true, state: { from: location.pathname + location.search } });
+    const login = location.pathname.startsWith("/transporter/") ? TRANSPORTER_LOGIN : "/login";
+    router.navigate(login, { replace: true, state: { from: location.pathname + location.search } });
   }
 };
 
@@ -48,10 +57,29 @@ const queryClient = new QueryClient({
 });
 
 startTheme();
+watchForNewBuild();
 
 const router = createBrowserRouter([
-  { path: "/login", element: <Login /> },
+  { path: "/login", element: <Login />, errorElement: <RouteError /> },
   {
+    path: "/transporter",
+    errorElement: <RouteError />,
+    element: (
+      <RequireTransporter>
+        <TransporterShell />
+      </RequireTransporter>
+    ),
+    children: [
+      { index: true, element: <Navigate to={TRANSPORTER_HOME} replace /> },
+      { path: "drivers", element: <TransporterDrivers /> },
+      { path: "trips", element: <Trips /> },
+      { path: "trips/:id", element: <TripDetail /> },
+      { path: "account", element: <TransporterAccount /> },
+      { path: "*", element: <Navigate to={TRANSPORTER_HOME} replace /> },
+    ],
+  },
+  {
+    errorElement: <RouteError />,
     element: (
       <RequireAuth>
         <AppShell />
@@ -72,6 +100,15 @@ const router = createBrowserRouter([
         ),
       },
       { path: "/drivers/:id", element: <DriverDetail /> },
+      { path: "/transporters", element: <Transporters /> },
+      {
+        path: "/transporters/nearby",
+        element: (
+          <Suspense fallback={<SkeletonRows />}>
+            <TransportersNearby />
+          </Suspense>
+        ),
+      },
       {
         path: "/team",
         element: (

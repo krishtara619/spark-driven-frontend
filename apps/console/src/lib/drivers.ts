@@ -38,6 +38,7 @@ export function existingDriverId(e: unknown): number | null {
 const REFUSED: Record<string, string> = {
   bad_number: "That is not a valid mobile number.",
   driver_disabled: "This driver is disabled. Enable the driver first.",
+  bad_transporter: "That transporter no longer exists. Pick another.",
 };
 
 /** Plain words for a refusal; the server's own text for anything unknown. */

@@ -2,9 +2,10 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
 import { Card, ErrorNote, Pager, SkeletonLines } from "../components/ui";
-import { api, type Halt, type Progress, type Trip, unwrap } from "../lib/api";
+import type { Halt, Progress, Trip } from "../lib/api";
 import { dateTime } from "../lib/format";
 import { etaState, etaText, haltPlace, haltSpan, km, spanText } from "../lib/progress";
+import { useTripSource } from "../lib/tripSource";
 
 const REFRESH_MS = 60_000;
 const TABLE_PAGE = 10;
@@ -13,19 +14,20 @@ export const MAP_HALTS = 200;
 const every = (trip: Trip) => (trip.status === "open" ? REFRESH_MS : false);
 
 export function useProgress(trip: Trip) {
+  const src = useTripSource();
   return useQuery({
-    queryKey: ["trip", trip.id, "progress"],
-    queryFn: () => unwrap(api.GET("/api/v1/trips/{trip_id}/progress", { params: { path: { trip_id: trip.id } } })),
+    queryKey: [src.key, trip.id, "progress"],
+    queryFn: () => src.progress(trip.id),
     refetchInterval: every(trip),
   });
 }
 
 /** The newest halts for the map; the table pages through all of them. */
 export function useMapHalts(trip: Trip) {
+  const src = useTripSource();
   return useQuery({
-    queryKey: ["trip", trip.id, "halts", "map"],
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/trips/{trip_id}/halts", { params: { path: { trip_id: trip.id }, query: { page: 1, page_size: MAP_HALTS } } })),
+    queryKey: [src.key, trip.id, "halts", "map"],
+    queryFn: () => src.halts(trip.id, 1, MAP_HALTS),
     refetchInterval: every(trip),
   });
 }
@@ -95,10 +97,10 @@ export function ProgressCard({ trip, progress, error, stale }: CardProps) {
 
 export function HaltsTable({ trip, lastAt, stale }: { trip: Trip; lastAt: string | null | undefined; stale: boolean }) {
   const [page, setPage] = useState(1);
+  const src = useTripSource();
   const rows = useQuery({
-    queryKey: ["trip", trip.id, "halts", page],
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/trips/{trip_id}/halts", { params: { path: { trip_id: trip.id }, query: { page, page_size: TABLE_PAGE } } })),
+    queryKey: [src.key, trip.id, "halts", page],
+    queryFn: () => src.halts(trip.id, page, TABLE_PAGE),
     placeholderData: keepPreviousData,
     refetchInterval: every(trip),
   });

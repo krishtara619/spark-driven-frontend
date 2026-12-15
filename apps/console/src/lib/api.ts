@@ -20,5 +20,7 @@ export type Driver = Schemas["DriverOut"];
 export type DriverInvited = Schemas["DriverInvited"];
 export type Invite = Schemas["InviteOut"];
 export type NearbyItem = Schemas["NearbyItem"];
+export type Transporter = Schemas["TransporterOut"];
+export type TransporterMe = Schemas["TransporterMe"];
 
 export const isStatus = (e: unknown, status: number) => e instanceof ApiError && e.status === status;

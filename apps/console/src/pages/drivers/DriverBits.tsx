@@ -1,6 +1,7 @@
 import { Check, Copy, MessageCircle } from "lucide-react";
 import { useState } from "react";
 
+import { AppDownloadLink } from "../../components/AppDownload";
 import { Button, cx } from "../../components/ui";
 import type { Driver } from "../../lib/api";
 import { useMe } from "../../lib/auth";
@@ -34,9 +35,14 @@ export function PresenceDot({ driver }: { driver: Driver }) {
   return <span role="img" aria-label={DOT_LABEL[p]} title={DOT_LABEL[p]} className={cx("inline-block size-2.5 shrink-0 rounded-full", DOT[p])} />;
 }
 
+type InviteProps = { number: string; code: string; expiresAt: string };
+
+export function InviteCode(props: InviteProps) {
+  return <InviteCodeCard {...props} company={useMe().data?.tenant_name ?? "Your transporter"} />;
+}
+
 /** The invite code exists only in this response; it is shown once and never again. */
-export function InviteCode({ number, code, expiresAt }: { number: string; code: string; expiresAt: string }) {
-  const company = useMe().data?.tenant_name ?? "Your transporter";
+export function InviteCodeCard({ number, code, expiresAt, company }: InviteProps & { company: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     await navigator.clipboard.writeText(code);
@@ -62,6 +68,7 @@ export function InviteCode({ number, code, expiresAt }: { number: string; code: 
           </Button>
         </a>
       </div>
+      <AppDownloadLink className="inline-block text-xs font-medium text-brand underline-offset-2 hover:underline" />
     </div>
   );
 }

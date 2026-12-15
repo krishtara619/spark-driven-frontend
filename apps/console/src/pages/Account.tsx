@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
+import { AppDownloadCard } from "../components/AppDownload";
 import { Button, Card, ErrorNote, Field, PasswordInput, SuccessNote } from "../components/ui";
 import { api, unwrap } from "../lib/api";
 import { useMe } from "../lib/auth";
@@ -42,6 +43,7 @@ export function Account() {
           <dd className="col-span-2 capitalize">{me?.role}</dd>
         </dl>
       </Card>
+      <AppDownloadCard />
       <Card title="Change password">
         <form onSubmit={submit} className="space-y-3">
           <Field label="Current password">

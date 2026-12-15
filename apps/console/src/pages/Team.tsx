@@ -2,10 +2,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { KeyRound, Search, UserPlus } from "lucide-react";
 import { type FormEvent, useDeferredValue, useState } from "react";
 
-import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, PasswordInput, Pager, Reveal, Select, SkeletonRows, SuccessNote } from "../components/ui";
+import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, PasswordInput, Pager, Reveal, Select, SkeletonRows, SuccessNote, Switch } from "../components/ui";
 import { api, type ConsoleUser, unwrap } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { timeAgo } from "../lib/format";
+import { grantState, nearbyError } from "../lib/nearbyGrant";
 import { canEditAccess, MIN_PASSWORD, passwordProblem, type Role, roleHint, ROLES, teamError } from "../lib/team";
 
 const PAGE_SIZE = 20;
@@ -21,7 +22,9 @@ export function Team() {
     queryFn: () => unwrap(api.GET("/api/v1/console/users", { params: { query: { q: search || undefined, page, page_size: PAGE_SIZE } } })),
     placeholderData: keepPreviousData,
   });
-  const myId = useMe().data?.user_id;
+  const me = useMe().data;
+  const myId = me?.user_id;
+  const canGrant = me?.transporter_nearby_grant ?? false;
   return (
     <div className="stagger space-y-4">
       <h1 className="text-xl font-bold">Team</h1>
@@ -50,7 +53,7 @@ export function Team() {
         {users.data?.total === 0 && <p className="text-sm text-muted">{search ? "Nobody matches that search." : "No users yet."}</p>}
         <ul className="divide-y divide-line">
           {users.data?.items.map((u) => (
-            <UserRow key={u.id} user={u} editable={canEditAccess(u, myId)} mine={u.id === myId} />
+            <UserRow key={u.id} user={u} editable={canEditAccess(u, myId)} mine={u.id === myId} canGrant={canGrant} />
           ))}
         </ul>
         {users.data && users.data.total > PAGE_SIZE && <Pager page={page} pageSize={PAGE_SIZE} total={users.data.total} onPage={setPage} />}
@@ -112,7 +115,7 @@ function AddUser() {
   );
 }
 
-function UserRow({ user, editable, mine }: { user: ConsoleUser; editable: boolean; mine: boolean }) {
+function UserRow({ user, editable, mine, canGrant }: { user: ConsoleUser; editable: boolean; mine: boolean; canGrant: boolean }) {
   const qc = useQueryClient();
   const [setting, setSetting] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -121,6 +124,11 @@ function UserRow({ user, editable, mine }: { user: ConsoleUser; editable: boolea
       unwrap(api.PATCH("/api/v1/console/users/{user_id}", { params: { path: { user_id: user.id } }, body })),
     onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
   });
+  const grant = useMutation({
+    mutationFn: (allowed: boolean) => unwrap(api.PUT("/api/v1/console/users/{user_id}/transporter-nearby", { params: { path: { user_id: user.id } }, body: { allowed } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+  const finds = grantState(user);
   return (
     <li className="space-y-2 py-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -168,7 +176,19 @@ function UserRow({ user, editable, mine }: { user: ConsoleUser; editable: boolea
           <span className="text-sm text-muted capitalize">{user.role}</span>
         )}
       </div>
+      {canGrant && user.is_active && (
+        <div className="text-sm">
+          {finds === "owner" ? (
+            <span className="text-xs text-muted">Finds transporters nearby, as an owner</span>
+          ) : finds === "platform" ? (
+            <span className="text-xs text-muted">Finds transporters nearby, given by Spark</span>
+          ) : (
+            <Switch on={finds === "company"} disabled={grant.isPending} label="May find transporters nearby" onChange={(on) => grant.mutate(on)} />
+          )}
+        </div>
+      )}
       <ErrorNote error={teamError(update.error)} />
+      <ErrorNote error={nearbyError(grant.error)} />
       {saved && <SuccessNote>New password saved. {user.name} has been signed out everywhere.</SuccessNote>}
       <Reveal open={setting}>
         <SetPassword

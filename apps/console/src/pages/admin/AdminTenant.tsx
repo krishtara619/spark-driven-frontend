@@ -1,19 +1,31 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, KeyRound, ScrollText, UserPlus } from "lucide-react";
-import { type FormEvent, useState } from "react";
+import { Activity, ArrowLeft, Check, Copy, KeyRound, ScrollText, ShieldCheck, Truck, UserPlus, Users as UsersIcon } from "lucide-react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, ConfirmButton, ErrorNote, Field, Input, PasswordInput, Pager, Select, SkeletonLines, Stat } from "../../components/ui";
+import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, PasswordInput, Pager, Select, SkeletonLines, Switch } from "../../components/ui";
 import { api, isStatus, type NewApiKey, type Tenant, unwrap } from "../../lib/api";
 import { useMe } from "../../lib/auth";
-import { teamError } from "../../lib/team";
 import { dateTime, timeAgo } from "../../lib/format";
-import { ActiveBadge } from "./AdminTenants";
+import { teamError } from "../../lib/team";
+import { initials, type PingMood, pingPulse, share } from "../../lib/tenantView";
 
 const SCOPES = ["trips:read", "trips:write", "consent:read", "consent:write", "webhooks:manage"] as const;
 const ROLES = ["owner", "operator", "viewer"] as const;
 const PAGE_SIZE = 10;
 const n = (v: number) => v.toLocaleString();
+const since = (iso: string) => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+const MOOD: Record<PingMood, string> = {
+  none: "No pings yet",
+  busier: "Busier than usual",
+  quieter: "Quieter than usual",
+  usual: "About as usual",
+};
+const ROLE_TONE: Record<string, string> = {
+  owner: "bg-brand/10 text-brand",
+  operator: "bg-sky-500/10 text-sky-700 dark:text-sky-300",
+  viewer: "bg-surface text-muted",
+};
 
 export function AdminTenant() {
   const id = Number(useParams().id);
@@ -44,27 +56,18 @@ export function AdminTenant() {
         <ArrowLeft className="size-4" />
         Tenants
       </Link>
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold">{t.name}</h1>
-        <ActiveBadge active={t.is_active} />
-        <span className="text-sm text-muted">
-          {t.slug} · #{t.id}
-        </span>
-        <Link to={`/admin/audit?tenant_id=${t.id}`} className="ml-auto">
-          <Button tone="ghost">
-            <ScrollText className="size-4" />
-            Audit log
-          </Button>
-        </Link>
-      </div>
+      <Hero tenant={t} />
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
-        <Stat label="Open trips" value={u ? n(u.trips_open) : "–"} />
-        <Stat label="All trips" value={u ? n(u.trips_total) : "–"} />
-        <Stat label="Pings 24 h" value={u ? n(u.pings_24h) : "–"} />
-        <Stat label="Pings 30 d" value={u ? n(u.pings_30d) : "–"} />
-        <Stat label="Active keys" value={u ? n(u.active_keys) : "–"} />
-        <Stat label="Console users" value={u ? n(u.console_users) : "–"} />
+      <div className="grid gap-3 md:grid-cols-3">
+        <Tile icon={<Truck className="size-4" />} title="Trips">
+          {u ? <TripsFigure open={u.trips_open} total={u.trips_total} /> : <SkeletonLines lines={2} />}
+        </Tile>
+        <Tile icon={<Activity className="size-4" />} title="Location pings">
+          {u ? <PingsFigure last24h={u.pings_24h} last30d={u.pings_30d} /> : <SkeletonLines lines={2} />}
+        </Tile>
+        <Tile icon={<ShieldCheck className="size-4" />} title="Access">
+          {u ? <AccessFigure keys={u.active_keys} users={u.console_users} /> : <SkeletonLines lines={2} />}
+        </Tile>
       </div>
 
       <Settings tenant={t} />
@@ -76,13 +79,141 @@ export function AdminTenant() {
   );
 }
 
+/** The tenant's name card: teal while it is live, grey once it is switched off, so the state is seen before it is read. */
+function Hero({ tenant: t }: { tenant: Tenant }) {
+  return (
+    <section
+      className={cx(
+        "relative overflow-hidden rounded-2xl bg-linear-to-br p-5 text-white shadow-card sm:p-6",
+        t.is_active ? "from-teal-600 to-brand-strong" : "from-slate-500 to-slate-700",
+      )}
+    >
+      <svg aria-hidden viewBox="0 0 600 160" preserveAspectRatio="xMaxYMid slice" className="pointer-events-none absolute inset-0 size-full opacity-25">
+        <path d="M-20 130 C 120 130, 150 40, 290 60 S 470 150, 620 30" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2 10" strokeLinecap="round" />
+        <circle cx="290" cy="60" r="5" fill="currentColor" />
+        <circle cx="290" cy="60" r="13" fill="none" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="520" cy="92" r="4" fill="currentColor" />
+      </svg>
+      <div className="relative flex flex-wrap items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-xl font-bold tracking-wide ring-1 ring-white/30">{initials(t.name)}</span>
+        <div className="min-w-0 flex-1 basis-56">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight break-words">{t.name}</h1>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-white/25">
+              <span className={cx("size-1.5 rounded-full", t.is_active ? "animate-pulse bg-emerald-300" : "bg-white/60")} />
+              {t.is_active ? "Live" : "Switched off"}
+            </span>
+          </div>
+          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-white/80">
+            <span className="font-mono">{t.slug}</span>
+            <span>Tenant #{t.id}</span>
+            <span>Since {since(t.created_at)}</span>
+          </p>
+        </div>
+        <Link
+          to={`/admin/audit?tenant_id=${t.id}`}
+          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          <ScrollText className="size-4" />
+          Audit log
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function Tile({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
+  return (
+    <section className="rounded-2xl border border-line bg-panel p-4 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift">
+      <h2 className="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted uppercase">
+        <span className="grid size-7 place-items-center rounded-lg bg-brand/10 text-brand">{icon}</span>
+        {title}
+      </h2>
+      <div className="mt-3">{children}</div>
+    </section>
+  );
+}
+
+const RING = 2 * Math.PI * 26;
+
+function TripsFigure({ open, total }: { open: number; total: number }) {
+  return (
+    <div className="flex items-center gap-4">
+      <svg viewBox="0 0 64 64" className="size-16 shrink-0 -rotate-90" role="img" aria-label={`${n(open)} of ${n(total)} trips are open`}>
+        <circle cx="32" cy="32" r="26" fill="none" strokeWidth="7" className="stroke-line" />
+        <circle cx="32" cy="32" r="26" fill="none" strokeWidth="7" strokeLinecap="round" className="stroke-brand transition-[stroke-dashoffset] duration-700 ease-out-soft" strokeDasharray={RING} strokeDashoffset={RING * (1 - share(open, total))} />
+      </svg>
+      <div className="min-w-0">
+        <p className="text-3xl leading-none font-bold tabular-nums">
+          {n(open)} <span className="text-sm font-medium text-muted">open now</span>
+        </p>
+        <p className="mt-1.5 text-sm text-muted tabular-nums">
+          {n(total)} in all · {n(Math.max(0, total - open))} closed
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Bar({ label, value, length, strong }: { label: string; value: string; length: number; strong?: boolean }) {
+  return (
+    <div className="grid grid-cols-[6.5rem_1fr_auto] items-center gap-2 text-xs">
+      <span className="text-muted">{label}</span>
+      <span className="h-1.5 overflow-hidden rounded-full bg-surface">
+        <span className={cx("block h-full rounded-full transition-[width] duration-700 ease-out-soft", strong ? "bg-brand" : "bg-muted/50")} style={{ width: `${Math.round(length * 100)}%` }} />
+      </span>
+      <span className="font-semibold tabular-nums">{value}</span>
+    </div>
+  );
+}
+
+function PingsFigure({ last24h, last30d }: { last24h: number; last30d: number }) {
+  const pulse = pingPulse(last24h, last30d);
+  return (
+    <div>
+      <p className="text-3xl leading-none font-bold tabular-nums">
+        {n(last24h)} <span className="text-sm font-medium text-muted">in 24 h · {MOOD[pulse.mood]}</span>
+      </p>
+      <div className="mt-3 space-y-1.5">
+        <Bar label="Last 24 hours" value={n(last24h)} length={pulse.today} strong />
+        <Bar label="Daily average" value={n(pulse.average)} length={pulse.usual} />
+      </div>
+      <p className="mt-2 text-xs text-muted tabular-nums">{n(last30d)} in the last 30 days</p>
+    </div>
+  );
+}
+
+function AccessFigure({ keys, users }: { keys: number; users: number }) {
+  return (
+    <div>
+      <dl className="grid grid-cols-2 gap-3">
+        <div>
+          <dd className="text-3xl leading-none font-bold tabular-nums">{n(keys)}</dd>
+          <dt className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+            <KeyRound className="size-3.5" />
+            Active API keys
+          </dt>
+        </div>
+        <div>
+          <dd className="text-3xl leading-none font-bold tabular-nums">{n(users)}</dd>
+          <dt className="mt-1.5 flex items-center gap-1.5 text-sm text-muted">
+            <UsersIcon className="size-3.5" />
+            Console users
+          </dt>
+        </div>
+      </dl>
+      {keys === 0 && <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">No active key: no backend can call the API for this tenant.</p>}
+    </div>
+  );
+}
+
 function Settings({ tenant }: { tenant: Tenant }) {
   const qc = useQueryClient();
   const mine = useMe().data?.tenant_id === tenant.id;
   const [name, setName] = useState(tenant.name);
   const [limit, setLimit] = useState(tenant.rate_limit_per_min == null ? "" : String(tenant.rate_limit_per_min));
   const update = useMutation({
-    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean }) =>
+    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean; transporter_nearby?: boolean }) =>
       unwrap(api.PATCH("/api/v1/tenants/{tenant_id}", { params: { path: { tenant_id: tenant.id } }, body })),
     onSuccess: (t) => {
       qc.setQueryData(["admin", "tenant", tenant.id], t);
@@ -123,6 +254,10 @@ function Settings({ tenant }: { tenant: Tenant }) {
           Save
         </Button>
       </form>
+      <div className="mt-4 border-t border-line pt-3">
+        <Switch on={tenant.transporter_nearby ?? false} disabled={update.isPending} label="May find transporters nearby" onChange={(on) => update.mutate({ transporter_nearby: on })} />
+        <p className="text-xs text-muted">Its owners can search for their own transporters near a point, and can let their own users do the same.</p>
+      </div>
       <div className="mt-3">
         <ErrorNote error={update.error} />
       </div>
@@ -192,14 +327,26 @@ function ApiKeys({ tenantId }: { tenantId: number }) {
         <Field label="New key label">
           <Input required maxLength={80} placeholder="erp-production" value={label} onChange={(e) => setLabel(e.target.value)} />
         </Field>
-        <fieldset className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-          <legend className="sr-only">Scopes</legend>
-          {SCOPES.map((s) => (
-            <label key={s} className="flex items-center gap-1.5">
-              <input type="checkbox" className="accent-brand" checked={scopes.includes(s)} onChange={() => toggle(s)} />
-              {s}
-            </label>
-          ))}
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className="mb-1.5 text-sm font-medium">What the key may do</legend>
+          {SCOPES.map((s) => {
+            const on = scopes.includes(s);
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={on}
+                onClick={() => toggle(s)}
+                className={cx(
+                  "inline-flex min-h-8 items-center gap-1 rounded-full border px-3 font-mono text-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                  on ? "border-brand/40 bg-brand/10 text-brand" : "border-line text-muted line-through hover:text-ink",
+                )}
+              >
+                {on && <Check className="size-3" aria-hidden />}
+                {s}
+              </button>
+            );
+          })}
         </fieldset>
         <ErrorNote error={issue.error} />
         <Button type="submit" disabled={issue.isPending || scopes.length === 0}>
@@ -210,14 +357,22 @@ function ApiKeys({ tenantId }: { tenantId: number }) {
       <ErrorNote error={keys.error ?? revoke.error} />
       <ul className="divide-y divide-line">
         {keys.data?.items.map((k) => (
-          <li key={k.id} className="flex flex-wrap items-center gap-2 py-3">
+          <li key={k.id} className={cx("flex flex-wrap items-center gap-3 py-3", k.revoked_at && "opacity-60")}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
+              <KeyRound className="size-4" />
+            </span>
             <span className="min-w-0 flex-1">
-              <span className="block font-semibold">
+              <span className="block font-semibold break-words">
                 {k.label} <span className="font-mono text-xs font-normal text-muted">{k.prefix}…</span>
               </span>
-              <span className="block text-xs text-muted">
-                {k.scopes.join(", ")} · used {timeAgo(k.last_used_at)}
+              <span className="mt-1 flex flex-wrap gap-1">
+                {k.scopes.map((s) => (
+                  <span key={s} className="rounded-full bg-surface px-2 py-0.5 font-mono text-[11px] text-muted">
+                    {s}
+                  </span>
+                ))}
               </span>
+              <span className="mt-1 block text-xs text-muted">used {timeAgo(k.last_used_at)}</span>
             </span>
             {k.revoked_at ? (
               <span className="text-xs text-muted">revoked {dateTime(k.revoked_at)}</span>
@@ -227,6 +382,7 @@ function ApiKeys({ tenantId }: { tenantId: number }) {
           </li>
         ))}
       </ul>
+      {keys.data?.total === 0 && <p className="py-4 text-sm text-muted">No keys yet. A backend, such as the ERP, connects with a key issued here.</p>}
       {keys.data && keys.data.total > PAGE_SIZE && <Pager page={page} pageSize={PAGE_SIZE} total={keys.data.total} onPage={setPage} />}
     </Card>
   );
@@ -255,6 +411,11 @@ function Users({ tenantId }: { tenantId: number }) {
       setF(EMPTY_USER);
       refresh();
     },
+  });
+  const grant = useMutation({
+    mutationFn: (v: { userId: number; allowed: boolean }) =>
+      unwrap(api.PUT("/api/v1/tenants/{tenant_id}/users/{user_id}/transporter-nearby", { params: { path: { tenant_id: tenantId, user_id: v.userId } }, body: { allowed: v.allowed } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
   });
   const deactivate = useMutation({
     mutationFn: (userId: number) => unwrap(api.DELETE("/api/v1/tenants/{tenant_id}/users/{user_id}", { params: { path: { tenant_id: tenantId, user_id: userId } } })),
@@ -294,18 +455,28 @@ function Users({ tenantId }: { tenantId: number }) {
           </Button>
         </div>
       </form>
-      <ErrorNote error={users.error ?? teamError(deactivate.error)} />
+      <ErrorNote error={users.error ?? teamError(deactivate.error) ?? grant.error} />
       <ul className="divide-y divide-line">
         {users.data?.items.map((u) => (
-          <li key={u.id} className="flex flex-wrap items-center gap-2 py-3">
+          <li key={u.id} className={cx("flex flex-wrap items-center gap-3 py-3", !u.is_active && "opacity-60")}>
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-teal-500 to-brand-strong text-xs font-bold text-white">{initials(u.name)}</span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-semibold">
-                {u.name} <span className="text-xs font-normal text-muted">· {u.role}</span>
+              <span className="flex flex-wrap items-center gap-2 font-semibold">
+                <span className="truncate">{u.name}</span>
+                <span className={cx("rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize", ROLE_TONE[u.role] ?? ROLE_TONE.viewer)}>{u.role}</span>
               </span>
               <span className="block truncate text-xs text-muted">
                 {u.email} · last sign-in {timeAgo(u.last_login_at)}
               </span>
             </span>
+            {u.is_active && (
+              <Switch
+                on={u.transporter_nearby === "platform"}
+                disabled={grant.isPending}
+                label={<span className="text-xs">Find transporters{u.transporter_nearby === "company" && <span className="text-muted"> · on by company</span>}</span>}
+                onChange={(allowed) => grant.mutate({ userId: u.id, allowed })}
+              />
+            )}
             {!u.is_active ? (
               <span className="text-xs text-muted">deactivated</span>
             ) : u.id === myId ? (
