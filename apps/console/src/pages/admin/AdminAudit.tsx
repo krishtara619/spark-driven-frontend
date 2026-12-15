@@ -28,7 +28,7 @@ export function AdminAudit() {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <h1 className="text-xl font-bold">Audit log</h1>
       <Card>
         <div className="grid gap-3 sm:grid-cols-[10rem_14rem]">

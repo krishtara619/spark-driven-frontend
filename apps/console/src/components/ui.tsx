@@ -1,6 +1,12 @@
-import { type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useState } from "react";
+
+import { Lottie, type LottieName } from "./Lottie";
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
+
+/** Goes with the `row-in` class: the row's place in the list sets how long it waits to appear. */
+export const rowIn = (i: number) => ({ "--i": i }) as CSSProperties;
 
 type Tone = "primary" | "ghost" | "danger";
 
@@ -9,11 +15,12 @@ export function Button({ tone = "primary", className, ...rest }: ButtonHTMLAttri
     <button
       {...rest}
       className={cx(
-        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition duration-200 ease-out-soft",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
-        tone === "primary" && "bg-brand text-white hover:bg-brand-strong",
-        tone === "ghost" && "border border-line bg-panel hover:bg-surface",
-        tone === "danger" && "bg-red-700 text-white hover:bg-red-800",
+        "enabled:active:scale-[0.97]",
+        tone === "primary" && "bg-brand text-white shadow-sm shadow-brand/30 enabled:hover:-translate-y-px enabled:hover:bg-brand-strong enabled:hover:shadow-md enabled:hover:shadow-brand/30",
+        tone === "ghost" && "border border-line bg-panel enabled:hover:border-brand/40 enabled:hover:bg-surface",
+        tone === "danger" && "bg-red-700 text-white shadow-sm shadow-red-700/30 enabled:hover:bg-red-800",
         className,
       )}
     />
@@ -25,8 +32,8 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
     <input
       {...rest}
       className={cx(
-        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none",
-        "placeholder:text-muted focus:border-brand focus:ring-2 focus:ring-brand/20",
+        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none transition duration-200",
+        "placeholder:text-muted hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-brand/15",
         className,
       )}
     />
@@ -45,7 +52,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-xl border border-line bg-panel", className)}>
+    <section className={cx("rounded-2xl border border-line bg-panel shadow-card", className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
           <h2 className="text-sm font-semibold">{title}</h2>
@@ -61,12 +68,13 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold",
         status === "open"
           ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
           : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
       )}
     >
+      <span className={cx("size-1.5 rounded-full", status === "open" ? "bg-emerald-500" : "bg-slate-400")} aria-hidden />
       {status}
     </span>
   );
@@ -74,11 +82,10 @@ export function StatusBadge({ status }: { status: string }) {
 
 export function LiveDot({ live }: { live: boolean }) {
   return (
-    <span
-      role="img"
-      aria-label={live ? "live" : "not live"}
-      className={cx("inline-block size-2.5 shrink-0 rounded-full", live ? "bg-emerald-500 ring-4 ring-emerald-500/20" : "bg-slate-400")}
-    />
+    <span role="img" aria-label={live ? "live" : "not live"} className="relative inline-flex size-2.5 shrink-0">
+      {live && <span className="absolute inset-0 animate-beacon rounded-full bg-emerald-500" />}
+      <span className={cx("relative size-2.5 rounded-full", live ? "bg-emerald-500" : "bg-slate-400")} />
+    </span>
   );
 }
 
@@ -86,9 +93,139 @@ export function ErrorNote({ error }: { error: unknown }) {
   if (!error) return null;
   const msg = error instanceof Error ? error.message : "Something went wrong";
   return (
-    <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-300">
+    <motion.p
+      role="alert"
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0, x: [0, -5, 5, -3, 3, 0] }}
+      transition={{ duration: 0.4 }}
+      className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+    >
       {msg}
-    </p>
+    </motion.p>
+  );
+}
+
+/** A finished action, said once with a drawn tick. */
+export function SuccessNote({ children }: { children: ReactNode }) {
+  return (
+    <motion.p
+      role="status"
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950 dark:text-emerald-300"
+    >
+      <Lottie name="success" loop={false} className="size-7 shrink-0" />
+      <span>{children}</span>
+    </motion.p>
+  );
+}
+
+/** Shown while the session is being checked, before any page can draw. */
+export function Splash() {
+  return (
+    <div role="status" aria-label="Loading" className="grid min-h-full place-items-center">
+      <span className="relative grid size-12 place-items-center">
+        <span className="absolute inset-0 animate-beacon rounded-full bg-brand" />
+        <span className="relative size-12 rounded-full bg-linear-to-br from-teal-500 to-brand-strong shadow-lift" />
+      </span>
+    </div>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cx("skeleton", className)} />;
+}
+
+/** Stands in for a list while its first page loads. */
+export function SkeletonRows({ rows = 6 }: { rows?: number }) {
+  return (
+    <div role="status" aria-label="Loading" className="divide-y divide-line">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3 py-3.5">
+          <Skeleton className="size-2.5 rounded-full" />
+          <Skeleton className="h-4 w-1/4 min-w-24" />
+          <Skeleton className="hidden h-4 w-1/5 sm:block" />
+          <Skeleton className="ml-auto h-4 w-16" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Stands in for a card of label and value pairs. */
+export function SkeletonLines({ lines = 4 }: { lines?: number }) {
+  return (
+    <div role="status" aria-label="Loading" className="space-y-3">
+      {Array.from({ length: lines }, (_, i) => (
+        <div key={i} className="flex gap-4">
+          <Skeleton className="h-4 w-1/4" />
+          <Skeleton className="h-4 w-2/5" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function EmptyState({ animation, title, hint, children }: { animation: LottieName; title: string; hint?: string; children?: ReactNode }) {
+  return (
+    <div className="flex animate-fade flex-col items-center gap-1 px-4 py-8 text-center">
+      <Lottie name={animation} className={animation === "truck" ? "w-56 max-w-full" : "size-32"} />
+      <p className="font-semibold">{title}</p>
+      {hint && <p className="max-w-sm text-sm text-muted">{hint}</p>}
+      {children && <div className="mt-3">{children}</div>}
+    </div>
+  );
+}
+
+/** A row of choices where the highlight slides to the one picked. `role` is tablist for filters. */
+export function Segmented<T extends string>({ value, options, onChange, label, size = "md" }: {
+  value: T;
+  options: { value: T; label: string }[];
+  onChange: (value: T) => void;
+  label: string;
+  size?: "sm" | "md";
+}) {
+  const id = useId();
+  return (
+    <div className="flex rounded-lg border border-line bg-panel p-0.5" role="tablist" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.label}
+          role="tab"
+          aria-selected={value === o.value}
+          onClick={() => onChange(o.value)}
+          className={cx(
+            "relative rounded-md py-1.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-brand",
+            size === "sm" ? "px-2.5 sm:px-3" : "px-3",
+            value === o.value ? "text-ink" : "text-muted hover:text-ink",
+          )}
+        >
+          {value === o.value && <motion.span layoutId={id} className="absolute inset-0 rounded-md bg-surface shadow-sm" transition={SPRING} />}
+          <span className="relative">{o.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export const SPRING = { type: "spring", stiffness: 500, damping: 38 } as const;
+
+/** Opens and closes its child with a height animation, so the page below slides instead of jumping. */
+export function Reveal({ open, children }: { open: boolean; children: ReactNode }) {
+  return (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          initial={{ height: 0, opacity: 0 }}
+          animate={{ height: "auto", opacity: 1 }}
+          exit={{ height: 0, opacity: 0 }}
+          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          className="overflow-hidden"
+        >
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
@@ -116,7 +253,11 @@ export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectEl
   return (
     <select
       {...rest}
-      className={cx("min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20", className)}
+      className={cx(
+        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none transition duration-200",
+        "hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-brand/15",
+        className,
+      )}
     />
   );
 }
@@ -153,7 +294,7 @@ export function ConfirmButton({ label, confirm, onConfirm, pending, className }:
 
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-panel p-4">
+    <div className="rounded-2xl border border-line bg-panel p-4 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift">
       <div className="text-xs text-muted">{label}</div>
       <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
     </div>

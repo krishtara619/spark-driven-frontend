@@ -3,7 +3,7 @@ import { Plus, Search, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
-import { Button, Card, cx, ErrorNote, Field, Input, Pager } from "../../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Pager, Reveal, rowIn, SkeletonRows } from "../../components/ui";
 import { api, unwrap } from "../../lib/api";
 import { dateTime } from "../../lib/format";
 
@@ -34,7 +34,7 @@ export function AdminTenants() {
   const rows = tenants.data?.items ?? [];
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-xl font-bold">Tenants</h1>
         <Button onClick={() => setAdding((a) => !a)} tone={adding ? "ghost" : "primary"}>
@@ -42,7 +42,9 @@ export function AdminTenants() {
           {adding ? "Cancel" : "New tenant"}
         </Button>
       </div>
-      {adding && <NewTenant onDone={(id) => nav(`/admin/tenants/${id}`)} />}
+      <Reveal open={adding}>
+        <NewTenant onDone={(id) => nav(`/admin/tenants/${id}`)} />
+      </Reveal>
       <Card>
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
@@ -51,14 +53,14 @@ export function AdminTenants() {
         <div className="mt-4">
           <ErrorNote error={tenants.error} />
           {tenants.isPending ? (
-            <p className="py-8 text-center text-sm text-muted">Loading…</p>
+            <SkeletonRows />
           ) : rows.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted">No tenants match.</p>
+            <EmptyState animation="radar" title="No tenants match" hint="Try another name or slug." />
           ) : (
             <ul className={cx("divide-y divide-line", tenants.isPlaceholderData && "opacity-60")}>
-              {rows.map((t) => (
-                <li key={t.id}>
-                  <Link to={`/admin/tenants/${t.id}`} className="flex items-center gap-3 py-3 hover:bg-surface sm:px-2">
+              {rows.map((t, i) => (
+                <li key={t.id} style={rowIn(i)} className="row-in">
+                  <Link to={`/admin/tenants/${t.id}`} className="flex items-center gap-3 rounded-lg py-3 transition-colors hover:bg-surface sm:px-2">
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{t.name}</span>
                       <span className="block truncate text-xs text-muted">

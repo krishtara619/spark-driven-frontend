@@ -11,6 +11,29 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 36px -18px rgb(15 23 42 / 0.28);
+  --animate-rise: rise 0.45s var(--ease-out-soft) both;
+  --animate-fade: fade 0.3s ease-out both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-beacon: beacon 1.8s var(--ease-out-soft) infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes shimmer {
+    to { background-position: -200% 0; }
+  }
+  @keyframes beacon {
+    from { transform: scale(1); opacity: 0.55; }
+    to { transform: scale(2.8); opacity: 0; }
+  }
 }
 
 /* data-theme is set by public/theme-init.js before paint; the media query only covers a page whose script never ran. */
@@ -22,3 +45,42 @@
 
 html, body, #root { height: 100%; }
 body { @apply bg-surface text-ink font-sans antialiased; }
+
+/* A soft brand glow behind every page; fixed, so long pages do not repaint it while scrolling. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 30rem at 110% -10%, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 0%, color-mix(in srgb, #2563eb 7%, transparent), transparent 70%);
+}
+
+/* Children of a page come in one after another. Past the eighth they arrive together. */
+.stagger > * { animation: var(--animate-rise); }
+.stagger > :nth-child(2) { animation-delay: 60ms; }
+.stagger > :nth-child(3) { animation-delay: 120ms; }
+.stagger > :nth-child(4) { animation-delay: 180ms; }
+.stagger > :nth-child(5) { animation-delay: 240ms; }
+.stagger > :nth-child(6) { animation-delay: 300ms; }
+.stagger > :nth-child(7) { animation-delay: 360ms; }
+.stagger > :nth-child(n + 8) { animation-delay: 420ms; }
+
+/* Rows of a freshly loaded list; --i is the row number, capped so row 25 does not wait a second. */
+.row-in { animation: var(--animate-rise); animation-delay: calc(min(var(--i, 0), 10) * 28ms); }
+
+.skeleton {
+  border-radius: 0.5rem;
+  background: linear-gradient(100deg, var(--line) 30%, color-mix(in srgb, var(--line) 45%, var(--panel)) 50%, var(--line) 70%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Set for a moment by the theme switch, so light and dark cross-fade instead of snapping. */
+.theme-fade, .theme-fade * { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, fill 0.3s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

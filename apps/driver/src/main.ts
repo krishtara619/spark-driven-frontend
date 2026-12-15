@@ -4,6 +4,7 @@ import { next, preference, setPreference, startTheme } from "@spark/theme";
 import { FixBuffer, type Fix } from "./buffer";
 import { initialLang, strings, type Strings } from "./i18n";
 import { afterSend, worthKeeping } from "./policy";
+import { BEACON, ICON, screenKey, TICK, TRUCK } from "./screen";
 
 type TripInfo = Schemas["DriverTripOut"];
 type View = "loading" | "consent" | "sharing" | "stopped" | "finished" | "expired" | "noLink" | "denied" | "noGps";
@@ -29,6 +30,7 @@ let sending = false;
 let watchId: number | null = null;
 let ticker: number | null = null;
 let wakeLock: WakeLockSentinel | null = null;
+let drawn = "";
 
 /** The token arrives in the fragment, is kept for reloads, and is wiped from the address bar. */
 function readToken(): string | null {
@@ -190,46 +192,63 @@ function tripCard(): string {
   </section>`;
 }
 
+/** The numbers that move while sharing. Each is written into the element carrying the same data-live name. */
+const live = (): Record<string, string> => ({
+  lastSent: ago(lastSentAt),
+  waiting: String(buffer?.size ?? 0),
+  accuracy: accuracy === null ? "–" : `${accuracy} m`,
+});
+
+const tile = (name: string, label: string) => `<div class="tile"><b data-live="${name}">${live()[name]}</b><span>${label}</span></div>`;
+const bad = (text: string) => `<p class="note bad" role="alert">${ICON.alert}<span>${text}</span></p>`;
+
 function body(): string {
   switch (view) {
     case "loading":
-      return `<p class="muted">${t.loading}</p>`;
+      return `<div class="skeleton" role="status" aria-label="${t.loading}"></div><div class="skeleton short"></div>`;
     case "consent":
-      return `${tripCard()}<section class="card"><p>${t.consent}</p>
+      return `<section class="card hero">${TRUCK}</section>${tripCard()}<section class="card"><p>${t.consent}</p>
+        <p class="promise">${ICON.shield}<span>${t.promise}</span></p>
         <p class="muted">${t.until}: ${esc(when(trip?.expires_at ?? ""))}</p>
         <button class="primary" data-action="start">${t.start}</button></section>`;
     case "sharing":
       return `${tripCard()}<section class="card">
-        <div class="status"><span class="dot"></span>${t.sharing}</div>
+        <div class="status">${BEACON}${t.sharing}</div>
         <p class="muted">${t.keepOpen}</p>
-        <div class="row"><span class="label">${t.lastSent}</span><span>${ago(lastSentAt)}</span></div>
-        <div class="row"><span class="label">${t.waiting}</span><span>${buffer?.size ?? 0}</span></div>
-        <div class="row"><span class="label">${t.accuracy}</span><span>${accuracy === null ? "–" : `${accuracy} m`}</span></div>
+        <div class="tiles">${tile("lastSent", t.lastSent)}${tile("waiting", t.waiting)}${tile("accuracy", t.accuracy)}</div>
       </section>
       <button class="secondary" data-action="stop">${t.stop}</button>`;
     case "stopped":
-      return `${tripCard()}<section class="card"><div class="status"><span class="dot off"></span>${t.stopped}</div></section>
+      return `${tripCard()}<section class="card"><div class="status">${BEACON.replace('class="beacon"', 'class="beacon off"')}${t.stopped}</div></section>
         <button class="primary" data-action="start">${t.resume}</button>`;
     case "denied":
-      return `<p class="note bad">${t.denied}</p><button class="primary" data-action="start">${t.resume}</button>`;
+      return `${bad(t.denied)}<button class="primary" data-action="start">${t.resume}</button>`;
     case "noGps":
-      return `<p class="note bad">${t.noGps}</p>`;
+      return bad(t.noGps);
     case "noLink":
-      return `<p class="note bad">${t.noLink}</p>`;
+      return bad(t.noLink);
     case "finished":
-      return `<section class="card done">✅ ${t.finished}</section>`;
+      return `<section class="card done">${TICK}${t.finished}</section>`;
     case "expired":
-      return `<p class="note bad">${t.expired}</p>`;
+      return bad(t.expired);
   }
 }
 
+/** Redraws only when the screen itself changes; otherwise it rewrites the live numbers, so nothing flickers or restarts. */
 function render() {
-  document.documentElement.lang = lang;
   const pref = preference();
-  app.innerHTML = `<header><h1>${t.title}</h1>
-    <button class="link" data-action="theme" aria-label="${t.themeLabel}: ${t.theme[pref]}">${THEME_ICON[pref]} ${t.theme[pref]}</button>
-    <button class="link" data-action="lang">${t.lang}</button></header>
-    ${offline ? `<p class="note">${t.offline}</p>` : ""}${body()}`;
+  const key = screenKey({ view, lang, theme: pref, offline, vehicle: trip?.vehicle_no });
+  if (key === drawn) {
+    const now = live();
+    app.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => (el.textContent = now[el.dataset.live as string] ?? ""));
+    return;
+  }
+  drawn = key;
+  document.documentElement.lang = lang;
+  app.innerHTML = `<header><span class="logo">${ICON.pin}</span><h1>${t.title}</h1>
+    <button class="chip" data-action="theme" aria-label="${t.themeLabel}: ${t.theme[pref]}">${THEME_ICON[pref]} ${t.theme[pref]}</button>
+    <button class="chip" data-action="lang">${t.lang}</button></header>
+    ${offline ? `<p class="note">${ICON.offline}<span>${t.offline}</span></p>` : ""}${body()}`;
 }
 
 app.addEventListener("click", (e) => {

@@ -83,7 +83,7 @@ export default function Nearby() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <Link to="/drivers" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft className="size-4" />
         Drivers

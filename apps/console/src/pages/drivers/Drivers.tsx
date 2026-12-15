@@ -3,7 +3,7 @@ import { MapPin, Search, UserPlus, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
-import { Button, Card, cx, ErrorNote, Field, Input, Pager } from "../../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Pager, Reveal, rowIn, Segmented, SkeletonRows } from "../../components/ui";
 import { api, type DriverInvited, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
 import { cleanNumber, driverRefused, existingDriverId } from "../../lib/drivers";
@@ -59,7 +59,7 @@ export function Drivers() {
   const rows = drivers.data?.items ?? [];
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-xl font-bold">Drivers</h1>
         <Link to="/drivers/nearby">
@@ -76,7 +76,9 @@ export function Drivers() {
         )}
       </div>
 
-      {inviting && <InviteDriver onClose={() => setInviting(false)} />}
+      <Reveal open={inviting}>
+        <InviteDriver onClose={() => setInviting(false)} />
+      </Reveal>
 
       <Card>
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -85,19 +87,7 @@ export function Drivers() {
             <Input className="pl-9" placeholder="Name, number, vehicle or transporter" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search drivers" />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <div className="flex rounded-lg border border-line p-0.5" role="tablist" aria-label="Status">
-              {STATUSES.map((s) => (
-                <button
-                  key={s.label}
-                  role="tab"
-                  aria-selected={status === s.value}
-                  onClick={() => set({ status: s.value })}
-                  className={cx("rounded-md px-2.5 py-1.5 text-sm font-medium sm:px-3", status === s.value ? "bg-surface" : "text-muted")}
-                >
-                  {s.label}
-                </button>
-              ))}
-            </div>
+            <Segmented label="Status" size="sm" value={status} options={STATUSES} onChange={(v) => set({ status: v })} />
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" className="size-4 accent-brand" checked={free} onChange={(e) => set({ free: e.target.checked ? "1" : "" })} />
               Free for load
@@ -108,9 +98,13 @@ export function Drivers() {
         <div className="mt-4">
           <ErrorNote error={drivers.error} />
           {drivers.isPending ? (
-            <p className="py-8 text-center text-sm text-muted">Loading…</p>
+            <SkeletonRows />
           ) : rows.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted">{q || status || free ? "No drivers match." : "No drivers yet. Invite your first driver."}</p>
+            q || status || free ? (
+              <EmptyState animation="radar" title="No drivers match" hint="Try another search or filter." />
+            ) : (
+              <EmptyState animation="truck" title="No drivers yet" hint="Invite your first driver. They join with a code in the Spark app." />
+            )
           ) : (
             <>
               <table className="hidden w-full text-sm md:table">
@@ -124,8 +118,8 @@ export function Drivers() {
                   </tr>
                 </thead>
                 <tbody className={cx(drivers.isPlaceholderData && "opacity-60")}>
-                  {rows.map((d) => (
-                    <tr key={d.id} className="cursor-pointer border-b border-line last:border-0 hover:bg-surface" onClick={() => nav(`/drivers/${d.id}`)}>
+                  {rows.map((d, i) => (
+                    <tr key={d.id} style={rowIn(i)} className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface" onClick={() => nav(`/drivers/${d.id}`)}>
                       <td className="py-2.5 pr-3">
                         <span className="flex items-center gap-2">
                           <PresenceDot driver={d} />
@@ -152,9 +146,9 @@ export function Drivers() {
               </table>
 
               <ul className={cx("divide-y divide-line md:hidden", drivers.isPlaceholderData && "opacity-60")}>
-                {rows.map((d) => (
-                  <li key={d.id}>
-                    <Link to={`/drivers/${d.id}`} className="flex items-center gap-3 py-3">
+                {rows.map((d, i) => (
+                  <li key={d.id} style={rowIn(i)} className="row-in">
+                    <Link to={`/drivers/${d.id}`} className="flex items-center gap-3 py-3 transition-colors active:bg-surface">
                       <PresenceDot driver={d} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{d.name}</span>

@@ -3,7 +3,7 @@ import { Plus, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
-import { Button, Card, cx, ErrorNote, Input, LiveDot, Pager, StatusBadge } from "../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Input, LiveDot, Pager, rowIn, Segmented, SkeletonRows, StatusBadge } from "../components/ui";
 import { api, unwrap } from "../lib/api";
 import { useCan } from "../lib/auth";
 import { dateTime, timeAgo, tripLive } from "../lib/format";
@@ -50,7 +50,7 @@ export function Trips() {
   const rows = trips.data?.items ?? [];
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-xl font-bold">Trips</h1>
         {canWrite && (
@@ -69,27 +69,28 @@ export function Trips() {
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
             <Input className="pl-9" placeholder="Vehicle, truck or reference" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search trips" />
           </div>
-          <div className="flex rounded-lg border border-line p-0.5" role="tablist" aria-label="Status">
-            {STATUSES.map((s) => (
-              <button
-                key={s.label}
-                role="tab"
-                aria-selected={status === s.value}
-                onClick={() => set({ status: s.value === "open" ? "" : s.value })}
-                className={cx("rounded-md px-3 py-1.5 text-sm font-medium", status === s.value ? "bg-surface" : "text-muted")}
-              >
-                {s.label}
-              </button>
-            ))}
-          </div>
+          <Segmented label="Status" value={status} options={STATUSES} onChange={(v) => set({ status: v === "open" ? "" : v })} />
         </div>
 
         <div className="mt-4">
           <ErrorNote error={trips.error} />
           {trips.isPending ? (
-            <p className="py-8 text-center text-sm text-muted">Loading…</p>
+            <SkeletonRows />
           ) : rows.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted">No trips match.</p>
+            q || status !== "open" ? (
+              <EmptyState animation="radar" title="No trips match" hint="Try another search or status." />
+            ) : (
+              <EmptyState animation="truck" title="No open trips" hint="Open a trip and send the driver the link. The truck shows up here as soon as it shares its location.">
+                {canWrite && (
+                  <Link to="/trips/new">
+                    <Button>
+                      <Plus className="size-4" />
+                      New trip
+                    </Button>
+                  </Link>
+                )}
+              </EmptyState>
+            )
           ) : (
             <>
               <table className="hidden w-full text-sm md:table">
@@ -103,8 +104,8 @@ export function Trips() {
                   </tr>
                 </thead>
                 <tbody className={cx(trips.isPlaceholderData && "opacity-60")}>
-                  {rows.map((t) => (
-                    <tr key={t.id} className="cursor-pointer border-b border-line last:border-0 hover:bg-surface" onClick={() => nav(`/trips/${t.id}`)}>
+                  {rows.map((t, i) => (
+                    <tr key={t.id} style={rowIn(i)} className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface" onClick={() => nav(`/trips/${t.id}`)}>
                       <td className="py-2.5 pr-3 font-semibold">
                         <span className="flex items-center gap-2">
                           <LiveDot live={tripLive(t)} />
@@ -121,9 +122,9 @@ export function Trips() {
               </table>
 
               <ul className={cx("divide-y divide-line md:hidden", trips.isPlaceholderData && "opacity-60")}>
-                {rows.map((t) => (
-                  <li key={t.id}>
-                    <Link to={`/trips/${t.id}`} className="flex items-center gap-3 py-3">
+                {rows.map((t, i) => (
+                  <li key={t.id} style={rowIn(i)} className="row-in">
+                    <Link to={`/trips/${t.id}`} className="flex items-center gap-3 py-3 transition-colors active:bg-surface">
                       <LiveDot live={tripLive(t)} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{t.vehicle_no}</span>

@@ -13,8 +13,10 @@
     "@spark/api": "*",
     "@spark/theme": "*",
     "@tanstack/react-query": "^5.80.0",
+    "lottie-web": "^5.13.0",
     "lucide-react": "^0.511.0",
     "maplibre-gl": "^5.6.0",
+    "motion": "^15.0.2",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router": "^7.6.0"

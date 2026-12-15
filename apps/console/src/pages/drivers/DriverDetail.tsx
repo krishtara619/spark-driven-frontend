@@ -3,7 +3,7 @@ import { ArrowLeft, KeyRound } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input } from "../../components/ui";
+import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, Skeleton, SkeletonLines } from "../../components/ui";
 import { api, type Driver, type Invite, isStatus, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
 import { driverRefused, presence } from "../../lib/drivers";
@@ -40,13 +40,22 @@ export function DriverDetail() {
     onSuccess: setInvite,
   });
 
-  if (driver.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (driver.isPending) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-4">
+        <Skeleton className="h-7 w-56" />
+        <Card>
+          <SkeletonLines lines={5} />
+        </Card>
+      </div>
+    );
+  }
   if (driver.isError) return <ErrorNote error={isStatus(driver.error, 404) ? new Error("Driver not found") : driver.error} />;
   const d = driver.data;
   const loc = d.last_location;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
+    <div className="stagger mx-auto max-w-4xl space-y-4">
       <Link to="/drivers" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft className="size-4" />
         Drivers

@@ -3,16 +3,20 @@ import "./index.css";
 import { startTheme } from "@spark/theme";
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { lazy, type ReactNode, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 
 import { AppShell } from "./components/AppShell";
+import { SkeletonRows } from "./components/ui";
 import { isStatus } from "./lib/api";
-import { RequireAuth, RequirePlatformAdmin } from "./lib/auth";
+import { RequireAuth, RequireOwner, RequirePlatformAdmin } from "./lib/auth";
+import { Account } from "./pages/Account";
 import { DriverDetail } from "./pages/drivers/DriverDetail";
 import { Drivers } from "./pages/drivers/Drivers";
 import { Login } from "./pages/Login";
+import { Team } from "./pages/Team";
 import { TripDetail } from "./pages/TripDetail";
 import { TripNew } from "./pages/TripNew";
 import { Trips } from "./pages/Trips";
@@ -24,7 +28,7 @@ const Nearby = lazy(() => import("./pages/drivers/Nearby"));
 
 const admin = (page: ReactNode) => (
   <RequirePlatformAdmin>
-    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>{page}</Suspense>
+    <Suspense fallback={<SkeletonRows />}>{page}</Suspense>
   </RequirePlatformAdmin>
 );
 
@@ -61,12 +65,21 @@ const router = createBrowserRouter([
       {
         path: "/drivers/nearby",
         element: (
-          <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+          <Suspense fallback={<SkeletonRows />}>
             <Nearby />
           </Suspense>
         ),
       },
       { path: "/drivers/:id", element: <DriverDetail /> },
+      {
+        path: "/team",
+        element: (
+          <RequireOwner>
+            <Team />
+          </RequireOwner>
+        ),
+      },
+      { path: "/account", element: <Account /> },
       { path: "/admin", element: <Navigate to="/admin/tenants" replace /> },
       { path: "/admin/tenants", element: admin(<AdminTenants />) },
       { path: "/admin/tenants/:id", element: admin(<AdminTenant />) },
@@ -78,8 +91,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById("root") as HTMLElement).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </MotionConfig>
   </StrictMode>,
 );

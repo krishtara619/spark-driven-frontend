@@ -3,9 +3,10 @@ import { ArrowLeft, Check, Copy, KeyRound, ScrollText, UserPlus } from "lucide-r
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, ConfirmButton, ErrorNote, Field, Input, Pager, Select, Stat } from "../../components/ui";
+import { Button, Card, ConfirmButton, ErrorNote, Field, Input, Pager, Select, SkeletonLines, Stat } from "../../components/ui";
 import { api, isStatus, type NewApiKey, type Tenant, unwrap } from "../../lib/api";
 import { useMe } from "../../lib/auth";
+import { teamError } from "../../lib/team";
 import { dateTime, timeAgo } from "../../lib/format";
 import { ActiveBadge } from "./AdminTenants";
 
@@ -26,13 +27,19 @@ export function AdminTenant() {
     refetchInterval: 60_000,
   });
 
-  if (tenant.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (tenant.isPending) {
+    return (
+      <Card>
+        <SkeletonLines lines={5} />
+      </Card>
+    );
+  }
   if (tenant.isError) return <ErrorNote error={isStatus(tenant.error, 404) ? new Error("Tenant not found") : tenant.error} />;
   const t = tenant.data;
   const u = usage.data;
 
   return (
-    <div className="space-y-4">
+    <div className="stagger space-y-4">
       <Link to="/admin/tenants" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
         <ArrowLeft className="size-4" />
         Tenants
@@ -287,7 +294,7 @@ function Users({ tenantId }: { tenantId: number }) {
           </Button>
         </div>
       </form>
-      <ErrorNote error={users.error ?? deactivate.error} />
+      <ErrorNote error={users.error ?? teamError(deactivate.error)} />
       <ul className="divide-y divide-line">
         {users.data?.items.map((u) => (
           <li key={u.id} className="flex flex-wrap items-center gap-2 py-3">

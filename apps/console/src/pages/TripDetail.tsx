@@ -3,10 +3,11 @@ import { ArrowLeft, Check, Copy, Link2, MessageCircle, Send } from "lucide-react
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, cx, ErrorNote, LiveDot, Pager, StatusBadge } from "../components/ui";
-import { api, type DriverSession, isStatus, type PathPoint, type Trip, unwrap } from "../lib/api";
+import { Button, Card, cx, EmptyState, ErrorNote, LiveDot, Pager, Skeleton, SkeletonLines, StatusBadge } from "../components/ui";
+import { api, type DriverSession, isStatus, type PathPoint, type Position, type Trip, unwrap } from "../lib/api";
 import { useCan } from "../lib/auth";
 import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+import { HaltsTable, MAP_HALTS, ProgressCard, useMapHalts, useProgress } from "./TripProgress";
 
 const TripMap = lazy(() => import("../components/TripMap"));
 const MAP_PAGE = 1000;
@@ -46,14 +47,37 @@ export function TripDetail() {
     refetchInterval: () => (open(trip.data) ? 60_000 : false),
   });
 
-  if (trip.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (trip.isPending) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-7 w-56" />
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Skeleton className="h-[45vh] min-h-72 rounded-2xl md:h-[60vh] lg:col-span-2" />
+          <div className="space-y-4">
+            <Card title="Current position">
+              <SkeletonLines />
+            </Card>
+            <Card title="Progress">
+              <SkeletonLines />
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (trip.isError) return <ErrorNote error={isStatus(trip.error, 404) ? new Error("Trip not found") : trip.error} />;
-  const t = trip.data;
-  const pos = position.data ?? null;
+  return <TripView trip={trip.data} position={position.data ?? null} path={path.data} />;
+}
+
+function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Position | null; path: PathPoint[] | undefined }) {
+  const open = (x: Trip) => x.status === "open";
+  const id = t.id;
+  const progress = useProgress(t);
+  const halts = useMapHalts(t);
 
   return (
-    <div className="space-y-4">
-      <Link to="/trips" className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+    <div className="stagger space-y-4">
+      <Link to="/trips" className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-ink">
         <ArrowLeft className="size-4" />
         Trips
       </Link>
@@ -67,14 +91,17 @@ export function TripDetail() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
-          <Suspense fallback={<div className="h-[45vh] min-h-72 animate-pulse rounded-xl bg-panel md:h-[60vh]" />}>
-            <TripMap trip={t} path={path.data ?? []} position={pos} />
+          <Suspense fallback={<Skeleton className="h-[45vh] min-h-72 rounded-2xl md:h-[60vh]" />}>
+            <TripMap trip={t} path={path ?? []} position={pos} halts={halts.data?.items} />
           </Suspense>
-          {path.data && path.data.length >= MAP_PAGE * MAP_MAX_PAGES && (
+          {path && path.length >= MAP_PAGE * MAP_MAX_PAGES && (
             <p className="mt-2 text-xs text-muted">Map shows the first {MAP_PAGE * MAP_MAX_PAGES} fixes; the table has them all.</p>
           )}
+          {halts.data && halts.data.total > MAP_HALTS && (
+            <p className="mt-2 text-xs text-muted">Map shows the newest {MAP_HALTS} halts; the table has them all.</p>
+          )}
         </div>
-        <div className="space-y-4">
+        <div className="stagger space-y-4">
           <Card
             title="Current position"
             actions={pos?.stale && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:bg-amber-950 dark:text-amber-300">stale</span>}
@@ -95,9 +122,10 @@ export function TripDetail() {
                 </dd>
               </dl>
             ) : (
-              <p className="text-sm text-muted">No position yet. Send the driver link below.</p>
+              <EmptyState animation="radar" title="No position yet" hint={open(t) ? "Send the driver link below. The truck appears once the driver starts sharing." : "This trip closed without a location."} />
             )}
           </Card>
+          <ProgressCard trip={t} progress={progress.data} error={progress.error} stale={!!pos?.stale} />
           {open(t) && <DriverLink trip={t} />}
           <Card title="Trip">
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
@@ -113,6 +141,7 @@ export function TripDetail() {
           </Card>
         </div>
       </div>
+      <HaltsTable trip={t} lastAt={progress.data?.last_at} stale={!!pos?.stale} />
       <PathTable tripId={id} />
     </div>
   );

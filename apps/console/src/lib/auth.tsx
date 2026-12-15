@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 
+import { Splash } from "../components/ui";
 import { api, isStatus, type Me, unwrap } from "./api";
 
 const ME = ["me"] as const;
@@ -36,6 +37,14 @@ export function useLogout() {
 }
 
 export const useIsPlatformAdmin = () => useMe().data?.is_platform_admin ?? false;
+export const useIsOwner = () => useMe().data?.role === "owner";
+
+/** UI guard only; the team routes are also refused by the API (403) for anyone but an owner. */
+export function RequireOwner({ children }: { children: ReactNode }) {
+  const me = useMe();
+  if (me.isPending) return null;
+  return me.data?.role === "owner" ? children : <Navigate to="/trips" replace />;
+}
 
 /** UI guard only; every admin route is also refused by the API (403) for anyone else. */
 export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
@@ -47,7 +56,7 @@ export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
 export function RequireAuth({ children }: { children: ReactNode }) {
   const me = useMe();
   const where = useLocation();
-  if (me.isPending) return <div className="p-6 text-muted">Loading…</div>;
+  if (me.isPending) return <Splash />;
   if (me.isError) return <Navigate to="/login" replace state={{ from: where.pathname + where.search }} />;
   return children;
 }

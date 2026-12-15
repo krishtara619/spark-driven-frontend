@@ -1329,6 +1329,7 @@
      "label": {
       "anyOf": [
        {
+        "maxLength": 120,
         "type": "string"
        },
        {
@@ -1338,10 +1339,14 @@
       "title": "Label"
      },
      "lat": {
+      "maximum": 90.0,
+      "minimum": -90.0,
       "title": "Lat",
       "type": "number"
      },
      "lon": {
+      "maximum": 180.0,
+      "minimum": -180.0,
       "title": "Lon",
       "type": "number"
      },
@@ -1405,6 +1410,94 @@
      }
     },
     "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HaltOut": {
+    "properties": {
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "place": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Place"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "lat",
+     "lon",
+     "started_at",
+     "minutes"
+    ],
+    "title": "HaltOut",
+    "type": "object"
+   },
+   "HaltPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/HaltOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "HaltPage",
     "type": "object"
    },
    "InviteOut": {
@@ -1585,6 +1678,44 @@
     "title": "NearbyPage",
     "type": "object"
    },
+   "PasswordChange": {
+    "additionalProperties": false,
+    "properties": {
+     "current_password": {
+      "maxLength": 200,
+      "title": "Current Password",
+      "type": "string"
+     },
+     "new_password": {
+      "maxLength": 200,
+      "minLength": 12,
+      "title": "New Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "current_password",
+     "new_password"
+    ],
+    "title": "PasswordChange",
+    "type": "object"
+   },
+   "PasswordSet": {
+    "additionalProperties": false,
+    "properties": {
+     "password": {
+      "maxLength": 200,
+      "minLength": 12,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "password"
+    ],
+    "title": "PasswordSet",
+    "type": "object"
+   },
    "PathPage": {
     "properties": {
      "items": {
@@ -1763,6 +1894,168 @@
      "source"
     ],
     "title": "PositionOut",
+    "type": "object"
+   },
+   "ProgressOut": {
+    "properties": {
+     "distance_km": {
+      "default": 0.0,
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "eta_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eta At"
+     },
+     "eta_basis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eta Basis"
+     },
+     "halt": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/HaltOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "last_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last At"
+     },
+     "remaining_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining Km"
+     },
+     "trip_id": {
+      "title": "Trip Id",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "trip_id"
+    ],
+    "title": "ProgressOut",
+    "type": "object"
+   },
+   "TeamUserCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "email": {
+      "maxLength": 160,
+      "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+      "title": "Email",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "minLength": 12,
+      "title": "Password",
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "owner",
+       "operator",
+       "viewer"
+      ],
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "name",
+     "role",
+     "password"
+    ],
+    "title": "TeamUserCreate",
+    "type": "object"
+   },
+   "TeamUserUpdate": {
+    "additionalProperties": false,
+    "description": "Only the fields sent change. Email, company and the platform-admin flag are not editable here.",
+    "properties": {
+     "is_active": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Active"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "role": {
+      "anyOf": [
+       {
+        "enum": [
+         "owner",
+         "operator",
+         "viewer"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Role"
+     }
+    },
+    "title": "TeamUserUpdate",
     "type": "object"
    },
    "TenantCreate": {
@@ -2237,7 +2530,7 @@
      },
      "url": {
       "format": "uri",
-      "maxLength": 2083,
+      "maxLength": 500,
       "minLength": 1,
       "title": "Url",
       "type": "string"
@@ -2289,6 +2582,23 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/": {
+   "get": {
+    "description": "A simple health check endpoint for the Spark-Driven API.",
+    "operationId": "root__get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "API root"
+   }
+  },
   "/api/v1/app/availability": {
    "post": {
     "operationId": "set_availability_api_v1_app_availability_post",
@@ -2984,6 +3294,249 @@
     ]
    }
   },
+  "/api/v1/console/password": {
+   "post": {
+    "operationId": "change_password_api_v1_console_password_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Password",
+    "tags": [
+     "Team"
+    ]
+   }
+  },
+  "/api/v1/console/users": {
+   "get": {
+    "operationId": "list_users_api_v1_console_users_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleUserPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Users",
+    "tags": [
+     "Team"
+    ]
+   },
+   "post": {
+    "operationId": "create_user_api_v1_console_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TeamUserCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create User",
+    "tags": [
+     "Team"
+    ]
+   }
+  },
+  "/api/v1/console/users/{user_id}": {
+   "patch": {
+    "operationId": "update_user_api_v1_console_users__user_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TeamUserUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsoleUserOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update User",
+    "tags": [
+     "Team"
+    ]
+   }
+  },
+  "/api/v1/console/users/{user_id}/password": {
+   "post": {
+    "operationId": "reset_password_api_v1_console_users__user_id__password_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "integer"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordSet"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Reset Password",
+    "tags": [
+     "Team"
+    ]
+   }
+  },
   "/api/v1/driver/session": {
    "post": {
     "description": "The tenant mints the token and puts it in the link / app config sent to the driver.",
@@ -3019,6 +3572,7 @@
       "schema": {
        "anyOf": [
         {
+         "maxLength": 120,
          "type": "string"
         },
         {
@@ -3659,6 +4213,16 @@
        "title": "X-Signature",
        "type": "string"
       }
+     },
+     {
+      "in": "header",
+      "name": "x-timestamp",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Timestamp",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -3707,6 +4271,16 @@
       "schema": {
        "default": "",
        "title": "X-Signature",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-timestamp",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Timestamp",
        "type": "string"
       }
      }
@@ -4795,6 +5369,81 @@
     ]
    }
   },
+  "/api/v1/trips/{trip_id}/halts": {
+   "get": {
+    "operationId": "halts_api_v1_trips__trip_id__halts_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HaltPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Halts",
+    "tags": [
+     "Trips"
+    ]
+   }
+  },
   "/api/v1/trips/{trip_id}/path": {
    "get": {
     "operationId": "path_api_v1_trips__trip_id__path_get",
@@ -4918,6 +5567,59 @@
      }
     },
     "summary": "Position",
+    "tags": [
+     "Trips"
+    ]
+   }
+  },
+  "/api/v1/trips/{trip_id}/progress": {
+   "get": {
+    "description": "Distance so far, distance left, a straight-line ETA and the open halt (HLD \u00a715).",
+    "operationId": "progress_api_v1_trips__trip_id__progress_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProgressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Progress",
     "tags": [
      "Trips"
     ]

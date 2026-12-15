@@ -1,58 +1,81 @@
-import { Building2, LogOut, MapPinned, ScrollText, Truck, Users } from "lucide-react";
-import { NavLink, Outlet, useNavigate } from "react-router";
+import { Building2, CircleUser, LogOut, MapPinned, ScrollText, Truck, UserCog, Users } from "lucide-react";
+import { motion } from "motion/react";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
-import { useIsPlatformAdmin, useLogout, useMe } from "../lib/auth";
+import { useIsOwner, useIsPlatformAdmin, useLogout, useMe } from "../lib/auth";
 import { ThemeSwitch } from "./ThemeSwitch";
-import { cx } from "./ui";
+import { cx, SPRING } from "./ui";
 
 /** Nav is a convenience; every page is also refused by the API (403) without the scope. */
 const TENANT_LINKS = [
   { to: "/trips", label: "Trips", Icon: Truck, scope: "trips:read" },
   { to: "/drivers", label: "Drivers", Icon: Users, scope: "drivers:read" },
 ];
+const OWNER_LINKS = [{ to: "/team", label: "Team", Icon: UserCog }];
 const ADMIN_LINKS = [
   { to: "/admin/tenants", label: "Tenants", Icon: Building2 },
   { to: "/admin/audit", label: "Audit", Icon: ScrollText },
 ];
-const links = (admin: boolean, scopes: string[]) => [...TENANT_LINKS.filter((l) => scopes.includes(l.scope)), ...(admin ? ADMIN_LINKS : [])];
+const links = (admin: boolean, owner: boolean, scopes: string[]) => [
+  ...TENANT_LINKS.filter((l) => scopes.includes(l.scope)),
+  ...(owner ? OWNER_LINKS : []),
+  ...(admin ? ADMIN_LINKS : []),
+];
 
 export function AppShell() {
   const me = useMe().data;
   const admin = useIsPlatformAdmin();
+  const owner = useIsOwner();
   const logout = useLogout();
   const nav = useNavigate();
+  /** Keyed by path, so a new page fades in; a list's filters and pages live in the query and do not replay it. */
+  const section = useLocation().pathname;
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-panel/95 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4">
-          <span className="flex items-center gap-2 font-bold text-brand">
-            <MapPinned className="size-5" />
-            Spark
-          </span>
+      <header className="sticky top-0 z-10 border-b border-line bg-panel/80 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-4">
+          <Link to="/trips" className="flex items-center gap-2 font-bold text-brand" aria-label="Spark, home">
+            <span className="grid size-8 place-items-center rounded-lg bg-linear-to-br from-teal-500 to-brand-strong text-white shadow-sm shadow-brand/40">
+              <MapPinned className="size-4.5" />
+            </span>
+            <span className="hidden tracking-tight sm:inline">Spark</span>
+          </Link>
           <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-            {links(admin, me?.scopes ?? []).map(({ to, label, Icon }) => (
+            {links(admin, owner, me?.scopes ?? []).map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
                 to={to}
                 className={({ isActive }) =>
-                  cx("flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium sm:px-3", isActive ? "bg-surface" : "text-muted hover:text-ink")
+                  cx(
+                    "relative flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors sm:px-3",
+                    isActive ? "text-brand" : "text-muted hover:text-ink",
+                  )
                 }
               >
-                <Icon className="size-4" />
-                <span className="hidden sm:inline">{label}</span>
+                {({ isActive }) => (
+                  <>
+                    {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-lg bg-brand/10" transition={SPRING} />}
+                    <Icon className="relative size-4" />
+                    <span className="relative hidden sm:inline">{label}</span>
+                  </>
+                )}
               </NavLink>
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 text-sm sm:gap-3">
             <ThemeSwitch />
-            <span className="hidden text-right leading-tight sm:block">
-              <span className="block font-medium">{me?.name}</span>
-              <span className="block text-xs text-muted">
-                {me?.tenant_name} · {me?.role}
+            <Link to="/account" title="Account" className="flex items-center gap-2 rounded-lg p-2 text-muted transition-colors hover:bg-surface hover:text-ink sm:py-1">
+              <CircleUser className="size-4 sm:hidden" aria-hidden />
+              <span className="sr-only sm:hidden">Account</span>
+              <span className="hidden text-right leading-tight sm:block">
+                <span className="block font-medium text-ink">{me?.name}</span>
+                <span className="block text-xs text-muted">
+                  {me?.tenant_name} · {me?.role}
+                </span>
               </span>
-            </span>
+            </Link>
             <button
-              className="rounded-lg p-2 text-muted hover:bg-surface hover:text-ink"
+              className="rounded-lg p-2 text-muted transition hover:bg-surface hover:text-ink active:scale-90"
               aria-label="Sign out"
               title="Sign out"
               onClick={() => logout.mutate(undefined, { onSettled: () => nav("/login", { replace: true }) })}
@@ -62,7 +85,7 @@ export function AppShell() {
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5">
+      <main key={section} className="mx-auto w-full max-w-7xl flex-1 animate-fade px-4 py-5">
         <Outlet />
       </main>
     </div>
