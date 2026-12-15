@@ -75,7 +75,10 @@ jobs:
         run: |
           [ -n "$SSH_HOST" ] || { echo "::error::The SSH_* secrets are not set (deploy/README.md, Auto-deploy)"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          # A key pasted from a Windows terminal can carry \r, trailing spaces or lines around it; keep only the key.
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' | sed -e 's/[[:space:]]*$//' -n -e '/BEGIN [A-Z ]*PRIVATE KEY/,/END [A-Z ]*PRIVATE KEY/p' > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keygen -y -f ~/.ssh/deploy > /dev/null 2>&1 || { echo "::error::SSH_PRIVATE_KEY is not a complete key. Paste it again, from the BEGIN line to the END line."; exit 1; }
+          printf '%s\n' "$SSH_KNOWN_HOSTS" | tr -d '\r' > ~/.ssh/known_hosts
           printf '%s\n' "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 "$SSH_USER@$SSH_HOST" "web $GITHUB_SHA"
