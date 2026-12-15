@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate } from "react-router";
 
 import { Lottie } from "../components/Lottie";
 import { ThemeSwitch } from "../components/ThemeSwitch";
-import { Button, ErrorNote, Field, Input } from "../components/ui";
+import { Button, ErrorNote, Field, Input, PasswordInput } from "../components/ui";
 import { isStatus } from "../lib/api";
 import { useLogin, useMe } from "../lib/auth";
 
@@ -74,7 +74,7 @@ export function Login() {
             <Input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
           </Field>
           <Field label="Password">
-            <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            <PasswordInput autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
           <ErrorNote error={error} />
           <Button type="submit" className="w-full" disabled={login.isPending}>

@@ -3,7 +3,7 @@ import { ArrowLeft, Check, Copy, KeyRound, ScrollText, UserPlus } from "lucide-r
 import { type FormEvent, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, ConfirmButton, ErrorNote, Field, Input, Pager, Select, SkeletonLines, Stat } from "../../components/ui";
+import { Button, Card, ConfirmButton, ErrorNote, Field, Input, PasswordInput, Pager, Select, SkeletonLines, Stat } from "../../components/ui";
 import { api, isStatus, type NewApiKey, type Tenant, unwrap } from "../../lib/api";
 import { useMe } from "../../lib/auth";
 import { teamError } from "../../lib/team";
@@ -284,7 +284,7 @@ function Users({ tenantId }: { tenantId: number }) {
           </Select>
         </Field>
         <Field label="Initial password" hint="12+ characters; share it privately">
-          <Input required type="password" autoComplete="new-password" minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+          <PasswordInput required autoComplete="new-password" minLength={12} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         </Field>
         <div className="space-y-2 sm:col-span-2">
           <ErrorNote error={create.error} />

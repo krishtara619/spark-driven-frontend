@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useState } from "react";
 
@@ -37,6 +38,25 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
         className,
       )}
     />
+  );
+}
+
+export function PasswordInput({ className, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <div className="relative">
+      <Input {...rest} type={shown ? "text" : "password"} className={cx("pr-11", className)} />
+      <button
+        type="button"
+        onClick={() => setShown((s) => !s)}
+        aria-label={shown ? "Hide password" : "Show password"}
+        aria-pressed={shown}
+        className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-muted transition hover:text-brand focus-visible:text-brand focus-visible:outline-none"
+      >
+        <Icon className="size-4" />
+      </button>
+    </div>
   );
 }
 

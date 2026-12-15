@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
-import { Button, Card, ErrorNote, Field, Input, SuccessNote } from "../components/ui";
+import { Button, Card, ErrorNote, Field, Input, PasswordInput, SuccessNote } from "../components/ui";
 import { api, unwrap } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { MIN_PASSWORD, passwordProblem, teamError } from "../lib/team";
@@ -45,13 +45,13 @@ export function Account() {
       <Card title="Change password">
         <form onSubmit={submit} className="space-y-3">
           <Field label="Current password">
-            <Input type="password" required maxLength={200} autoComplete="current-password" value={f.current} onChange={(e) => set({ current: e.target.value })} />
+            <PasswordInput required maxLength={200} autoComplete="current-password" value={f.current} onChange={(e) => set({ current: e.target.value })} />
           </Field>
           <Field label="New password" hint={`At least ${MIN_PASSWORD} characters.`}>
-            <Input type="password" required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" value={f.next} onChange={(e) => set({ next: e.target.value })} />
+            <PasswordInput required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" value={f.next} onChange={(e) => set({ next: e.target.value })} />
           </Field>
           <Field label="New password again" hint={problem ?? undefined}>
-            <Input type="password" required maxLength={200} autoComplete="new-password" value={f.confirm} onChange={(e) => set({ confirm: e.target.value })} />
+            <PasswordInput required maxLength={200} autoComplete="new-password" value={f.confirm} onChange={(e) => set({ confirm: e.target.value })} />
           </Field>
           <ErrorNote error={teamError(change.error)} />
           {done && <SuccessNote>Password changed. Your other devices have been signed out.</SuccessNote>}

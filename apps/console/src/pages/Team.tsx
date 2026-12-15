@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { KeyRound, Search, UserPlus } from "lucide-react";
 import { type FormEvent, useDeferredValue, useState } from "react";
 
-import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, Pager, Reveal, Select, SkeletonRows, SuccessNote } from "../components/ui";
+import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, PasswordInput, Pager, Reveal, Select, SkeletonRows, SuccessNote } from "../components/ui";
 import { api, type ConsoleUser, unwrap } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { timeAgo } from "../lib/format";
@@ -97,7 +97,7 @@ function AddUser() {
           </Select>
         </Field>
         <Field label="First password" hint={problem ?? `At least ${MIN_PASSWORD} characters. Tell it to them yourself; Spark sends no email.`}>
-          <Input type="password" required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" value={f.password} onChange={(e) => set({ password: e.target.value })} />
+          <PasswordInput required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" value={f.password} onChange={(e) => set({ password: e.target.value })} />
         </Field>
         <div className="space-y-2 sm:col-span-2 lg:col-span-4">
           <ErrorNote error={teamError(create.error)} />
@@ -197,7 +197,7 @@ function SetPassword({ user, onClose }: { user: ConsoleUser; onClose: (saved: bo
   return (
     <form onSubmit={submit} className="space-y-2 rounded-lg bg-surface p-3">
       <Field label={`New password for ${user.name}`} hint={problem ?? "They are signed out everywhere and must use this one."}>
-        <Input type="password" required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput required minLength={MIN_PASSWORD} maxLength={200} autoComplete="new-password" autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
       </Field>
       <ErrorNote error={teamError(reset.error)} />
       <div className="flex flex-wrap gap-2">
