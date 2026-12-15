@@ -7,7 +7,7 @@ import { afterSend, worthKeeping } from "./policy";
 import { BEACON, ICON, screenKey, TICK, TRUCK } from "./screen";
 
 type TripInfo = Schemas["DriverTripOut"];
-type View = "loading" | "consent" | "sharing" | "stopped" | "finished" | "expired" | "noLink" | "denied" | "noGps";
+type View = "loading" | "consent" | "sharing" | "finished" | "expired" | "noLink" | "denied" | "noGps";
 
 const THEME_ICON = { light: "☀", dark: "☾", system: "◐" } as const;
 const TOKEN_KEY = "spark.token";
@@ -150,13 +150,6 @@ function stopWatching() {
   wakeLock = null;
 }
 
-async function stopByDriver() {
-  stopWatching();
-  localStorage.removeItem(SHARING_KEY);
-  await flush();
-  show("stopped");
-}
-
 /** The server said this trip is over (410) or this link is dead (401): nothing left will ever be accepted. */
 function finish(reason: "finished" | "expired") {
   stopWatching();
@@ -216,11 +209,7 @@ function body(): string {
         <div class="status">${BEACON}${t.sharing}</div>
         <p class="muted">${t.keepOpen}</p>
         <div class="tiles">${tile("lastSent", t.lastSent)}${tile("waiting", t.waiting)}${tile("accuracy", t.accuracy)}</div>
-      </section>
-      <button class="secondary" data-action="stop">${t.stop}</button>`;
-    case "stopped":
-      return `${tripCard()}<section class="card"><div class="status">${BEACON.replace('class="beacon"', 'class="beacon off"')}${t.stopped}</div></section>
-        <button class="primary" data-action="start">${t.resume}</button>`;
+      </section>`;
     case "denied":
       return `${bad(t.denied)}<button class="primary" data-action="start">${t.resume}</button>`;
     case "noGps":
@@ -254,7 +243,6 @@ function render() {
 app.addEventListener("click", (e) => {
   const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
   if (action === "start") start();
-  else if (action === "stop") void stopByDriver();
   else if (action === "theme") {
     setPreference(next(preference()));
     render();
