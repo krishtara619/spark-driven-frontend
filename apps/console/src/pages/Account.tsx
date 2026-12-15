@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
-import { Button, Card, ErrorNote, Field, Input, PasswordInput, SuccessNote } from "../components/ui";
+import { Button, Card, ErrorNote, Field, PasswordInput, SuccessNote } from "../components/ui";
 import { api, unwrap } from "../lib/api";
 import { useMe } from "../lib/auth";
 import { MIN_PASSWORD, passwordProblem, teamError } from "../lib/team";
