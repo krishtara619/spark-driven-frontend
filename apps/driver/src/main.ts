@@ -2,6 +2,7 @@ import type { Schemas } from "@spark/api";
 import { next, preference, setPreference, startTheme } from "@spark/theme";
 
 import { FixBuffer, type Fix } from "./buffer";
+import { appLink, appMissing, isAndroid } from "./handoff";
 import { initialLang, strings, type Strings } from "./i18n";
 import { afterSend, worthKeeping } from "./policy";
 import { BEACON, ICON, screenKey, TICK, TRUCK } from "./screen";
@@ -13,6 +14,7 @@ const THEME_ICON = { light: "☀", dark: "☾", system: "◐" } as const;
 const TOKEN_KEY = "spark.token";
 const SHARING_KEY = "spark.sharing";
 const FLUSH_AT = 10;
+const APP_CHECK_MS = 60_000;
 
 const app = document.getElementById("app") as HTMLElement;
 let lang = initialLang();
@@ -31,6 +33,7 @@ let watchId: number | null = null;
 let ticker: number | null = null;
 let wakeLock: WakeLockSentinel | null = null;
 let drawn = "";
+let appCheckedAt = 0;
 
 /** The token arrives in the fragment, is kept for reloads, and is wiped from the address bar. */
 function readToken(): string | null {
@@ -69,6 +72,7 @@ async function load() {
   if (res.status === 410) return finish("finished");
   if (!res.ok) return finish("expired");
   trip = (await res.json()) as TripInfo;
+  appCheckedAt = Date.now();
   buffer = new FixBuffer(localStorage, `spark.buf.${token.slice(0, 16)}`);
   offline = false;
   if (localStorage.getItem(SHARING_KEY) === token) start();
@@ -83,7 +87,7 @@ function start() {
     maximumAge: 10_000,
     timeout: 60_000,
   });
-  ticker = window.setInterval(() => void flush().then(render), (trip?.send_every_s ?? 30) * 1000);
+  ticker = window.setInterval(() => void flush().then(() => checkApp()).then(render), (trip?.send_every_s ?? 30) * 1000);
   void keepAwake();
   show("sharing");
 }
@@ -132,6 +136,14 @@ async function flush(): Promise<void> {
   } else {
     finish(outcome.reason);
   }
+}
+
+/** Is the app on this phone sending too? Asked once a minute; a failed answer changes nothing. */
+async function checkApp(now = false): Promise<void> {
+  if (!trip || !isAndroid(navigator.userAgent) || (!now && Date.now() - appCheckedAt < APP_CHECK_MS)) return;
+  appCheckedAt = Date.now();
+  const res = await call("/driver/trip");
+  if (res?.ok) trip = (await res.json()) as TripInfo;
 }
 
 async function keepAwake() {
@@ -195,6 +207,13 @@ const live = (): Record<string, string> => ({
 const tile = (name: string, label: string) => `<div class="tile"><b data-live="${name}">${live()[name]}</b><span>${label}</span></div>`;
 const bad = (text: string) => `<p class="note bad" role="alert">${ICON.alert}<span>${text}</span></p>`;
 
+function appCard(): string {
+  if (!isAndroid(navigator.userAgent)) return "";
+  if (trip?.app_active) return `<p class="note good" role="status">${ICON.shield}<span>${t.appActive}</span></p>`;
+  return `<section class="card"><p>${appMissing(location.search) ? t.appMissing : t.appOffer}</p>
+    <a class="secondary" href="${esc(appLink(location))}">${t.appOpen}</a></section>`;
+}
+
 function body(): string {
   switch (view) {
     case "loading":
@@ -203,11 +222,11 @@ function body(): string {
       return `<section class="card hero">${TRUCK}</section>${tripCard()}<section class="card"><p>${t.consent}</p>
         <p class="promise">${ICON.shield}<span>${t.promise}</span></p>
         <p class="muted">${t.until}: ${esc(when(trip?.expires_at ?? ""))}</p>
-        <button class="primary" data-action="start">${t.start}</button></section>`;
+        <button class="primary" data-action="start">${t.start}</button></section>${appCard()}`;
     case "sharing":
-      return `${tripCard()}<section class="card">
+      return `${tripCard()}${appCard()}<section class="card">
         <div class="status">${BEACON}${t.sharing}</div>
-        <p class="muted">${t.keepOpen}</p>
+        ${trip?.app_active ? "" : `<p class="muted">${t.keepOpen}</p>`}
         <div class="tiles">${tile("lastSent", t.lastSent)}${tile("waiting", t.waiting)}${tile("accuracy", t.accuracy)}</div>
       </section>`;
     case "denied":
@@ -226,7 +245,7 @@ function body(): string {
 /** Redraws only when the screen itself changes; otherwise it rewrites the live numbers, so nothing flickers or restarts. */
 function render() {
   const pref = preference();
-  const key = screenKey({ view, lang, theme: pref, offline, vehicle: trip?.vehicle_no });
+  const key = screenKey({ view, lang, theme: pref, offline, vehicle: trip?.vehicle_no, appActive: trip?.app_active });
   if (key === drawn) {
     const now = live();
     app.querySelectorAll<HTMLElement>("[data-live]").forEach((el) => (el.textContent = now[el.dataset.live as string] ?? ""));
@@ -257,7 +276,7 @@ app.addEventListener("click", (e) => {
 document.addEventListener("visibilitychange", () => {
   if (view !== "sharing") return;
   if (document.visibilityState === "visible") void keepAwake();
-  void flush().then(render);
+  void flush().then(() => checkApp(document.visibilityState === "visible")).then(render);
 });
 
 // A second link tapped into an already-open tab only changes the fragment; start over with the new token.

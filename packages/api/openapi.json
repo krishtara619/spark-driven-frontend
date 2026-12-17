@@ -1189,6 +1189,10 @@
    "DriverTripOut": {
     "description": "What the driver's phone may know: no phone numbers, no tenant data.",
     "properties": {
+     "app_active": {
+      "title": "App Active",
+      "type": "boolean"
+     },
      "batch_max": {
       "title": "Batch Max",
       "type": "integer"
@@ -1222,7 +1226,8 @@
      "vehicle_no",
      "expires_at",
      "send_every_s",
-     "batch_max"
+     "batch_max",
+     "app_active"
     ],
     "title": "DriverTripOut",
     "type": "object"
@@ -1341,6 +1346,10 @@
       "title": "Number Masked",
       "type": "string"
      },
+     "otp_required": {
+      "title": "Otp Required",
+      "type": "boolean"
+     },
      "resend_after_s": {
       "title": "Resend After S",
       "type": "integer"
@@ -1349,7 +1358,8 @@
     "required": [
      "company",
      "number_masked",
-     "resend_after_s"
+     "resend_after_s",
+     "otp_required"
     ],
     "title": "EnrolStartOut",
     "type": "object"
@@ -1367,14 +1377,20 @@
       "$ref": "#/components/schemas/DeviceIn"
      },
      "otp": {
-      "pattern": "^\\d{6}$",
-      "title": "Otp",
-      "type": "string"
+      "anyOf": [
+       {
+        "pattern": "^\\d{6}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Otp"
      }
     },
     "required": [
-     "code",
-     "otp"
+     "code"
     ],
     "title": "EnrolVerifyIn",
     "type": "object"
@@ -2009,6 +2025,16 @@
      }
     },
     "title": "OwnDriverUpdate",
+    "type": "object"
+   },
+   "OwnPhoneIn": {
+    "additionalProperties": false,
+    "properties": {
+     "device": {
+      "$ref": "#/components/schemas/DeviceIn"
+     }
+    },
+    "title": "OwnPhoneIn",
     "type": "object"
    },
    "PasswordChange": {
@@ -3757,7 +3783,7 @@
   },
   "/api/v1/app/enroll/start": {
    "post": {
-    "description": "Sends a one-time code to the number the tenant registered; the app never names a number.",
+    "description": "Sends a one-time code to the number the tenant registered; the app never names a number.\nWith WHATSAPP_CODES=false it only checks the invite.",
     "operationId": "enrol_start_api_v1_app_enroll_start_post",
     "requestBody": {
      "content": {
@@ -3876,7 +3902,7 @@
   },
   "/api/v1/app/me": {
    "get": {
-    "description": "Also the 6-hourly check-in of a phone in `off` mode: the answer carries its next orders.",
+    "description": "Also the periodic check-in of a phone in `off` mode: the answer carries its next orders.",
     "operationId": "me_api_v1_app_me_get",
     "parameters": [
      {
@@ -7051,6 +7077,60 @@
      }
     },
     "summary": "Change Password",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/phone": {
+   "post": {
+    "description": "Joins the phone he is holding to his own number, so a trip on that number is tracked by the app.\nNo location is taken before the consent the phone asks for next.",
+    "operationId": "own_phone_api_v1_transporter_phone_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OwnPhoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/EnrolVerifyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Own Phone",
     "tags": [
      "Transporter portal"
     ]

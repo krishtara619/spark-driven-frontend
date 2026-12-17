@@ -240,7 +240,7 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
     <form onSubmit={submit}>
       <Card title="Invite a driver" actions={close}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Driver mobile" hint="The one-time login code goes to this number">
+          <Field label="Driver mobile" hint="The number of the phone the driver will use">
             <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} autoFocus />
           </Field>
           <Field label="Name">

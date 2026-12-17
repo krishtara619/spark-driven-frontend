@@ -127,6 +127,7 @@ export interface paths {
         /**
          * Enrol Start
          * @description Sends a one-time code to the number the tenant registered; the app never names a number.
+         *     With WHATSAPP_CODES=false it only checks the invite.
          */
         post: operations["enrol_start_api_v1_app_enroll_start_post"];
         delete?: never;
@@ -178,7 +179,7 @@ export interface paths {
         };
         /**
          * Me
-         * @description Also the 6-hourly check-in of a phone in `off` mode: the answer carries its next orders.
+         * @description Also the periodic check-in of a phone in `off` mode: the answer carries its next orders.
          */
         get: operations["me_api_v1_app_me_get"];
         put?: never;
@@ -1016,6 +1017,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transporter/phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Own Phone
+         * @description Joins the phone he is holding to his own number, so a trip on that number is tracked by the app.
+         *     No location is taken before the consent the phone asks for next.
+         */
+        post: operations["own_phone_api_v1_transporter_phone_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transporter/trips": {
         parameters: {
             query?: never;
@@ -1770,6 +1792,8 @@ export interface components {
          * @description What the driver's phone may know: no phone numbers, no tenant data.
          */
         DriverTripOut: {
+            /** App Active */
+            app_active: boolean;
             /** Batch Max */
             batch_max: number;
             /** Destination */
@@ -1813,6 +1837,8 @@ export interface components {
             company: string;
             /** Number Masked */
             number_masked: string;
+            /** Otp Required */
+            otp_required: boolean;
             /** Resend After S */
             resend_after_s: number;
         };
@@ -1822,7 +1848,7 @@ export interface components {
             code: string;
             device?: components["schemas"]["DeviceIn"];
             /** Otp */
-            otp: string;
+            otp?: string | null;
         };
         /** EnrolVerifyOut */
         EnrolVerifyOut: {
@@ -2058,6 +2084,10 @@ export interface components {
             tracking?: ("auto" | "off") | null;
             /** Vehicle No */
             vehicle_no?: string | null;
+        };
+        /** OwnPhoneIn */
+        OwnPhoneIn: {
+            device?: components["schemas"]["DeviceIn"];
         };
         /** PasswordChange */
         PasswordChange: {
@@ -4714,6 +4744,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_phone_api_v1_transporter_phone_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnPhoneIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrolVerifyOut"];
+                };
             };
             /** @description Validation Error */
             422: {

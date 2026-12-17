@@ -37,6 +37,7 @@ button:active { transform: scale(0.97); }
 button:focus-visible { outline: 3px solid rgb(15 118 110 / 0.45); outline-offset: 2px; }
 .primary { width: 100%; min-height: 58px; color: var(--brand-ink); font-weight: 700; font-size: 18px; background: linear-gradient(135deg, var(--brand), var(--brand-strong)); box-shadow: 0 12px 24px -12px var(--brand); }
 .secondary { width: 100%; min-height: 52px; background: var(--card); color: var(--ink); border: 1px solid var(--line); font-weight: 600; }
+a.secondary { display: grid; place-items: center; margin-top: 12px; border-radius: 16px; text-decoration: none; }
 .chip { flex: none; white-space: nowrap; min-height: 40px; padding: 0 11px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--ink); background: var(--card); border: 1px solid var(--line); }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
@@ -55,6 +56,7 @@ button:focus-visible { outline: 3px solid rgb(15 118 110 / 0.45); outline-offset
 
 .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; margin-bottom: 14px; border-radius: 14px; background: rgb(180 83 9 / 0.12); color: var(--warn); }
 .note .icon { margin-top: 2px; }
+.note.good { color: var(--ok); background: var(--card); border: 1px solid var(--line); }
 .note.bad { background: rgb(185 28 28 / 0.12); color: var(--bad); }
 .done { text-align: center; font-size: 19px; font-weight: 600; padding: 28px 18px; }
 

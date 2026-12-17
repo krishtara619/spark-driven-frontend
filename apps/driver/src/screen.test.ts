@@ -9,7 +9,7 @@ describe("screenKey", () => {
     expect(screenKey(base)).toBe(screenKey({ ...base }));
   });
   it("changes when what is drawn changes", () => {
-    for (const change of [{ view: "finished" }, { lang: "hi" }, { theme: "dark" }, { offline: true }, { vehicle: "HR55AB1234" }]) {
+    for (const change of [{ view: "finished" }, { lang: "hi" }, { theme: "dark" }, { offline: true }, { vehicle: "HR55AB1234" }, { appActive: true }]) {
       expect(screenKey({ ...base, ...change })).not.toBe(screenKey(base));
     }
   });

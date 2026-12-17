@@ -1,7 +1,7 @@
 /** Everything that decides the page's markup. While it is unchanged only the live numbers are rewritten. */
-export type Screen = { view: string; lang: string; theme: string; offline: boolean; vehicle: string | undefined };
+export type Screen = { view: string; lang: string; theme: string; offline: boolean; vehicle: string | undefined; appActive?: boolean };
 
-export const screenKey = (s: Screen): string => JSON.stringify([s.view, s.lang, s.theme, s.offline, s.vehicle ?? null]);
+export const screenKey = (s: Screen): string => JSON.stringify([s.view, s.lang, s.theme, s.offline, s.vehicle ?? null, s.appActive ?? false]);
 
 /** Drawn with shapes and animated by the stylesheet: no library, no inline style, nothing the page's CSP refuses. */
 const wheel = (x: number) =>

@@ -54,7 +54,7 @@ export function InviteCodeCard({ number, code, expiresAt, company }: InviteProps
       <p className="text-xs font-medium text-muted uppercase">Invite code</p>
       <p className="font-mono text-3xl font-bold tracking-[0.3em] break-all">{code}</p>
       <p className="text-xs text-muted">
-        Valid until {dateTime(expiresAt)}, single use. It is shown only now. The driver enters it in the app, then confirms with a code sent to {number}.
+        Valid until {dateTime(expiresAt)}, single use. It is shown only now. The driver with number {number} enters it in the app.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button tone="ghost" onClick={copy}>
