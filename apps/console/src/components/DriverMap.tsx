@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { bounds, circle, type LngLat } from "../lib/geo";
 import { applyTheme, EMPTY, INDIA, STYLE } from "./mapStyle";
 import { useTheme } from "./ThemeSwitch";
+import { loadIcon, TRUCKS } from "./truckIcon";
 
 export type Pin = { id: number; lat: number; lon: number; free: boolean };
 type Props = {
@@ -23,7 +24,7 @@ const point = (lon: number, lat: number, properties: Record<string, unknown> = {
   geometry: { type: "Point" as const, coordinates: [lon, lat] },
 });
 
-/** Tap the map to search there. Green = free for load, grey = busy. Fits the search circle when it changes. */
+/** Tap the map to search there. A green truck = free for load, a grey one = busy. Fits the search circle when it changes. */
 export default function DriverMap({ center, radiusKm, pins, selected, onPick, onSelect }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
@@ -47,17 +48,32 @@ export default function DriverMap({ center, radiusKm, pins, selected, onPick, on
         source: "centre",
         paint: { "circle-radius": 6, "circle-color": "#2563eb", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
       });
+      // Circles first, so trucks show even if the pictures fail; the pictures replace them once loaded.
       m.addLayer({
         id: "pins",
         type: "circle",
         source: "pins",
-        paint: {
-          "circle-radius": ["case", ["get", "selected"], 10, 7],
-          "circle-color": ["case", ["get", "free"], "#059669", "#64748b"],
-          "circle-stroke-color": "#ffffff",
-          "circle-stroke-width": ["case", ["get", "selected"], 3, 2],
-        },
+        paint: { "circle-radius": 7, "circle-color": ["case", ["get", "free"], "#059669", "#64748b"], "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
       });
+      void Promise.all(Object.entries(TRUCKS).map(async ([name, svg]) => [name, await loadIcon(svg)] as const))
+        .then((icons) => {
+          if (map.current !== m) return;
+          for (const [name, img] of icons) m.addImage(name, img, { pixelRatio: 2 });
+          m.removeLayer("pins");
+          m.addLayer({
+            id: "pins",
+            type: "symbol",
+            source: "pins",
+            layout: {
+              "icon-image": ["case", ["get", "free"], "truck-free", "truck-busy"],
+              "icon-size": ["case", ["get", "selected"], 0.85, 0.62],
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+              "symbol-sort-key": ["case", ["get", "selected"], 1, 0],
+            },
+          });
+        })
+        .catch(() => undefined);
       m.on("click", (e) => {
         const hit = m.queryRenderedFeatures(e.point, { layers: ["pins"] })[0];
         if (hit) handlers.current.onSelect(Number(hit.properties?.id));
