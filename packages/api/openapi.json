@@ -2329,6 +2329,23 @@
     "title": "ProgressOut",
     "type": "object"
    },
+   "PushTokenIn": {
+    "additionalProperties": false,
+    "properties": {
+     "token": {
+      "maxLength": 512,
+      "minLength": 32,
+      "pattern": "^[A-Za-z0-9:_-]+$",
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "PushTokenIn",
+    "type": "object"
+   },
    "ReleaseOut": {
     "properties": {
      "created_at": {
@@ -3993,6 +4010,53 @@
      }
     },
     "summary": "App Pings",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/push-token": {
+   "post": {
+    "description": "Where a nudge to check in is sent (HLD \u00a713.9). It is only ever stored on the caller's own device.",
+    "operationId": "save_push_token_api_v1_app_push_token_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushTokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Push Token",
     "tags": [
      "Driver app"
     ]

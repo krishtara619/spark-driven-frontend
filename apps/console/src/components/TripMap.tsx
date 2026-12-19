@@ -5,11 +5,21 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Halt, PathPoint, Position, Trip } from "../lib/api";
 import { bounds, circle, type LngLat } from "../lib/geo";
+import { facesLeft, glide, trail } from "../lib/glide";
 import { haltShapes } from "../lib/progress";
 import { applyTheme, EMPTY, INDIA, STYLE } from "./mapStyle";
 import { useTheme } from "./ThemeSwitch";
+import { loadIcon, TRIP_TRUCKS } from "./truckIcon";
 
 type Props = { trip: Trip; path: PathPoint[]; position: Position | null; halts?: Halt[] };
+
+const GLIDE_MS = 2000;
+
+const lineOf = (coordinates: LngLat[]) => ({ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates } });
+const truckAt = (at: LngLat | null, left: boolean) => ({
+  type: "FeatureCollection" as const,
+  features: at ? [{ type: "Feature" as const, properties: { left }, geometry: { type: "Point" as const, coordinates: at } }] : [],
+});
 
 function shapes({ trip, path, position }: Props) {
   const fences = [trip.origin, trip.destination].flatMap((g) => (g ? [g] : []));
@@ -20,23 +30,19 @@ function shapes({ trip, path, position }: Props) {
     line,
     rings,
     now,
-    path: { type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: line } },
     fences: {
       type: "FeatureCollection" as const,
       features: rings.map((r) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Polygon" as const, coordinates: [r] } })),
     },
-    point: {
-      type: "FeatureCollection" as const,
-      features: now.map((c) => ({ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: c } })),
-    },
   };
 }
 
-/** Path, current position and geofences. Fits the view once per trip, so a live update never yanks the map. */
+/** Path, the truck and geofences. The truck glides to each new fix. Fits the view once per trip; later updates move the map only to keep the truck in sight. */
 export default function TripMap(props: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const fitted = useRef<number | null>(null);
+  const truck = useRef<{ at: LngLat | null; left: boolean; frame: number }>({ at: null, left: false, frame: 0 });
   const [ready, setReady] = useState(false);
   const theme = useTheme();
 
@@ -68,17 +74,37 @@ export default function TripMap(props: Props) {
           "circle-stroke-width": 2,
         },
       });
-      m.addLayer({ id: "now-halo", type: "circle", source: "now", paint: { "circle-radius": 14, "circle-color": "#2563eb", "circle-opacity": 0.2 } });
+      m.addLayer({ id: "now-halo", type: "circle", source: "now", paint: { "circle-radius": 22, "circle-color": "#2563eb", "circle-opacity": 0.18 } });
+      // A dot first, so the position shows even if the pictures fail; the truck replaces it once loaded.
       m.addLayer({
         id: "now",
         type: "circle",
         source: "now",
         paint: { "circle-radius": 7, "circle-color": "#2563eb", "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
       });
+      void Promise.all(Object.entries(TRIP_TRUCKS).map(async ([name, svg]) => [name, await loadIcon(svg)] as const))
+        .then((icons) => {
+          if (map.current !== m) return;
+          for (const [name, img] of icons) m.addImage(name, img, { pixelRatio: 2 });
+          m.removeLayer("now");
+          m.addLayer({
+            id: "now",
+            type: "symbol",
+            source: "now",
+            layout: {
+              "icon-image": ["case", ["get", "left"], "trip-truck-left", "trip-truck"],
+              "icon-size": 0.8,
+              "icon-allow-overlap": true,
+              "icon-ignore-placement": true,
+            },
+          });
+        })
+        .catch(() => undefined);
       setReady(true);
     });
     map.current = m;
     return () => {
+      cancelAnimationFrame(truck.current.frame);
       m.remove();
       map.current = null;
     };
@@ -99,15 +125,39 @@ export default function TripMap(props: Props) {
     const m = map.current;
     if (!m || !ready) return;
     const s = shapes({ trip, path, position });
-    (m.getSource("path") as GeoJSONSource).setData(s.path);
     (m.getSource("fences") as GeoJSONSource).setData(s.fences);
-    (m.getSource("now") as GeoJSONSource).setData(s.point);
+
+    const t = truck.current;
+    const to = s.now[0] ?? null;
+    const from = fitted.current === trip.id ? t.at : null;
+    const draw = (at: LngLat | null) => {
+      t.at = at;
+      (m.getSource("now") as GeoJSONSource).setData(truckAt(at, t.left));
+      (m.getSource("path") as GeoJSONSource).setData(lineOf(at && to ? trail(s.line, to, at) : s.line));
+    };
+    cancelAnimationFrame(t.frame);
+    const before = s.line[s.line.length - 2];
+    if (to) t.left = facesLeft(from ?? before ?? to, to, from ? t.left : false);
+    // Follow the truck only when it drives out of a view it was in: a map the user moved elsewhere stays put.
+    if (from && to && m.getBounds().contains(from) && !m.getBounds().contains(to)) m.easeTo({ center: to, duration: GLIDE_MS });
+    const still = !from || !to || (from[0] === to[0] && from[1] === to[1]);
+    if (still || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      draw(to);
+    } else {
+      const start = performance.now();
+      const step = (now: number) => {
+        if (map.current !== m) return;
+        const done = (now - start) / GLIDE_MS;
+        draw(glide(from, to, done));
+        if (done < 1) t.frame = requestAnimationFrame(step);
+      };
+      t.frame = requestAnimationFrame(step);
+    }
+
     if (fitted.current === trip.id) return;
     const b = bounds([...s.line, ...s.rings.flat(), ...s.now]);
-    if (b) {
-      m.fitBounds(b, { padding: 48, maxZoom: 14, duration: 0 });
-      fitted.current = trip.id;
-    }
+    if (b) m.fitBounds(b, { padding: 48, maxZoom: 14, duration: 0 });
+    if (b) fitted.current = trip.id;
   }, [trip, path, position, ready]);
 
   return <div ref={el} className="h-[45vh] min-h-72 w-full animate-fade overflow-hidden rounded-2xl border border-line shadow-card md:h-[60vh]" />;

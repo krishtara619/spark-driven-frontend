@@ -1,5 +1,5 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, Copy, Link2, MessageCircle, Send } from "lucide-react";
+import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Check, Copy, Link2, MessageCircle, RefreshCw, Send } from "lucide-react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
@@ -86,7 +86,10 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
         <h1 className="text-xl font-bold">{t.vehicle_no}</h1>
         <StatusBadge status={t.status} />
         <span className="text-sm text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</span>
-        {manage && open(t) && <CloseTrip trip={t} />}
+        <div className="ml-auto flex flex-wrap gap-2">
+          <Refresh tripId={id} />
+          {manage && open(t) && <CloseTrip trip={t} />}
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -147,6 +150,19 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
   );
 }
 
+/** Fetch everything on this page again now, instead of waiting for the next automatic check. */
+function Refresh({ tripId }: { tripId: number }) {
+  const qc = useQueryClient();
+  const key = [useTripSource().key, tripId];
+  const busy = useIsFetching({ queryKey: key }) > 0;
+  return (
+    <Button tone="ghost" disabled={busy} onClick={() => void qc.invalidateQueries({ queryKey: key })}>
+      <RefreshCw className={cx("size-4", busy && "animate-spin")} />
+      Refresh
+    </Button>
+  );
+}
+
 function CloseTrip({ trip }: { trip: Trip }) {
   const qc = useQueryClient();
   const [armed, setArmed] = useState(false);
@@ -163,7 +179,7 @@ function CloseTrip({ trip }: { trip: Trip }) {
     },
   });
   return (
-    <Button tone={armed ? "danger" : "ghost"} className="ml-auto" disabled={close.isPending} onClick={() => (armed ? close.mutate() : setArmed(true))}>
+    <Button tone={armed ? "danger" : "ghost"} disabled={close.isPending} onClick={() => (armed ? close.mutate() : setArmed(true))}>
       {armed ? "Confirm: close trip" : "Close trip"}
     </Button>
   );
