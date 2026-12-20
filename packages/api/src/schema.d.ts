@@ -153,6 +153,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Loads Near Me
+         * @description Loads his company opened to all its transporters, near his truck, while he is free (HLD §22.5).
+         */
+        get: operations["loads_near_me_api_v1_app_loads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/logout": {
         parameters: {
             query?: never;
@@ -652,6 +672,184 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Loads */
+        get: operations["list_loads_api_v1_loads_get"];
+        put?: never;
+        /** Create Load */
+        post: operations["create_load_api_v1_loads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Suggestions
+         * @description Whom to ask. Where trucks are comes only with `drivers:read`, as in GET /drivers/nearby.
+         */
+        get: operations["suggestions_api_v1_loads_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Load */
+        get: operations["get_load_api_v1_loads__load_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change Load */
+        patch: operations["change_load_api_v1_loads__load_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask More */
+        post: operations["ask_more_api_v1_loads__load_id__ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/award": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Award */
+        post: operations["award_api_v1_loads__load_id__award_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/awards/{award_id}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Release */
+        post: operations["release_api_v1_loads__load_id__awards__award_id__release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel */
+        post: operations["cancel_api_v1_loads__load_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Offers
+         * @description The comparison: rates first, cheapest first.
+         */
+        get: operations["offers_api_v1_loads__load_id__offers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/offers/{offer_id}/counter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Counter */
+        post: operations["counter_api_v1_loads__load_id__offers__offer_id__counter_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/loads/{load_id}/offers/{offer_id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_v1_loads__load_id__offers__offer_id__history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pings": {
         parameters: {
             query?: never;
@@ -701,6 +899,26 @@ export interface paths {
         put?: never;
         /** Provider Webhook */
         post: operations["provider_webhook_api_v1_providers__name__webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Shared Trip
+         * @description Public. A forged token is refused without a database read; every refusal looks the same.
+         */
+        get: operations["shared_trip_api_v1_share_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -932,6 +1150,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transporter/loads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Loads */
+        get: operations["list_loads_api_v1_transporter_loads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/news": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * News
+         * @description What the phone turns into notices after a nudge or a check-in.
+         */
+        get: operations["news_api_v1_transporter_loads_news_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/{load_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Load */
+        get: operations["get_load_api_v1_transporter_loads__load_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/{load_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept Counter */
+        post: operations["accept_counter_api_v1_transporter_loads__load_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/{load_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline */
+        post: operations["decline_api_v1_transporter_loads__load_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/{load_id}/rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give Rate */
+        post: operations["give_rate_api_v1_transporter_loads__load_id__rate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/loads/{load_id}/truck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose Truck */
+        post: operations["choose_truck_api_v1_transporter_loads__load_id__truck_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transporter/login": {
         parameters: {
             query?: never;
@@ -1052,6 +1392,23 @@ export interface paths {
          *     No location is taken before the consent the phone asks for next.
          */
         post: operations["own_phone_api_v1_transporter_phone_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/push-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Push Token */
+        post: operations["save_push_token_api_v1_transporter_push_token_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1368,6 +1725,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{trip_id}/share": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Current Share */
+        get: operations["current_share_api_v1_trips__trip_id__share_get"];
+        put?: never;
+        /** Start Sharing */
+        post: operations["start_sharing_api_v1_trips__trip_id__share_post"];
+        /** Stop Sharing */
+        delete: operations["stop_sharing_api_v1_trips__trip_id__share_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/webhooks": {
         parameters: {
             query?: never;
@@ -1406,6 +1782,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptIn */
+        AcceptIn: {
+            /** Rate */
+            rate: number;
+        };
         /** ApiKeyCreate */
         ApiKeyCreate: {
             /** Label */
@@ -1470,6 +1851,10 @@ export interface components {
             company: string;
             /** Consent Until */
             consent_until?: string | null;
+            /** Free To */
+            free_to?: string | null;
+            /** Free Until */
+            free_until?: string | null;
             /** Id */
             id: number;
             /** Name */
@@ -1489,6 +1874,15 @@ export interface components {
         AppState: {
             config: components["schemas"]["ConfigOut"];
             driver: components["schemas"]["AppDriverOut"];
+        };
+        /** AreaOut */
+        AreaOut: {
+            /** Area */
+            area: string;
+            /** Pincode */
+            pincode?: string | null;
+            /** State */
+            state: string;
         };
         /** AuditOut */
         AuditOut: {
@@ -1529,6 +1923,81 @@ export interface components {
         AvailabilityIn: {
             /** Available */
             available: boolean;
+            /** Basis */
+            basis?: ("per_ton" | "full_truck") | null;
+            /** Rate */
+            rate?: number | null;
+            /** To State */
+            to_state?: ("Andaman and Nicobar" | "Andhra Pradesh" | "Arunachal Pradesh" | "Assam" | "Bihar" | "Chandigarh" | "Chhattisgarh" | "Dadra, Daman and Diu" | "Delhi" | "Goa" | "Gujarat" | "Haryana" | "Himachal Pradesh" | "Jammu and Kashmir" | "Jharkhand" | "Karnataka" | "Kerala" | "Ladakh" | "Lakshadweep" | "Madhya Pradesh" | "Maharashtra" | "Manipur" | "Meghalaya" | "Mizoram" | "Nagaland" | "Odisha" | "Puducherry" | "Punjab" | "Rajasthan" | "Sikkim" | "Tamil Nadu" | "Telangana" | "Tripura" | "Uttar Pradesh" | "Uttarakhand" | "West Bengal" | "Bangladesh" | "Bhutan" | "Nepal") | null;
+            /** Until */
+            until?: string | null;
+        };
+        /** AwardIn */
+        AwardIn: {
+            /** Offer Id */
+            offer_id: number;
+            /** Rate */
+            rate: number;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Vehicles
+             * @default 1
+             */
+            vehicles: number;
+        };
+        /** AwardOut */
+        AwardOut: {
+            /**
+             * Assign By
+             * Format: date-time
+             */
+            assign_by: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Driver */
+            driver?: string | null;
+            /** Id */
+            id: number;
+            /** Offer Id */
+            offer_id: number;
+            /** Rate */
+            rate: number;
+            /** Reason */
+            reason?: string | null;
+            /** Release Reason */
+            release_reason?: string | null;
+            /** Slot */
+            slot?: number | null;
+            /** Status */
+            status: string;
+            /** Transporter */
+            transporter: string;
+            /** Transporter Id */
+            transporter_id: number;
+            /** Trip Id */
+            trip_id?: number | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** BillToIn */
+        BillToIn: {
+            /** Code */
+            code?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Number */
+            number?: string | null;
+        };
+        /** ClosureOut */
+        ClosureOut: {
+            /** Comment */
+            comment?: string | null;
+            /** Ended At */
+            ended_at?: string | null;
         };
         /**
          * ConfigOut
@@ -1646,6 +2115,35 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ContactIn */
+        ContactIn: {
+            /** Name */
+            name?: string | null;
+            /** Number */
+            number: string;
+        };
+        /** ContactOut */
+        ContactOut: {
+            /** Name */
+            name?: string | null;
+            /** Number */
+            number: string;
+        };
+        /** CounterIn */
+        CounterIn: {
+            /** Note */
+            note?: string | null;
+            /** Rate */
+            rate: number;
+        };
+        /** DeclineIn */
+        DeclineIn: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "no_truck" | "low_rate" | "route" | "time" | "other";
+        };
         /** DeviceIn */
         DeviceIn: {
             /** App Version */
@@ -1683,6 +2181,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Free Basis */
+            free_basis?: string | null;
+            /** Free Rate */
+            free_rate?: number | null;
+            /** Free To */
+            free_to?: string | null;
+            /** Free Until */
+            free_until?: string | null;
             /** Id */
             id: number;
             /** Invite Code */
@@ -1760,6 +2266,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Free Basis */
+            free_basis?: string | null;
+            /** Free Rate */
+            free_rate?: number | null;
+            /** Free To */
+            free_to?: string | null;
+            /** Free Until */
+            free_until?: string | null;
             /** Id */
             id: number;
             last_location?: components["schemas"]["LocationOut"] | null;
@@ -1877,6 +2391,24 @@ export interface components {
             device_token: string;
             driver: components["schemas"]["AppDriverOut"];
         };
+        /**
+         * GateOut
+         * @description The exact place: only for the transporter who holds the load.
+         */
+        GateOut: {
+            /** Address */
+            address?: string | null;
+            /** Area */
+            area: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Pincode */
+            pincode?: string | null;
+            /** State */
+            state: string;
+        };
         /** GeofenceIn */
         GeofenceIn: {
             /** Label */
@@ -1941,6 +2473,120 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** HisLoad */
+        HisLoad: {
+            /**
+             * Awards
+             * @default []
+             */
+            awards: components["schemas"]["MyAward"][];
+            /** Basis */
+            basis: string;
+            /** Can Quote */
+            can_quote: boolean;
+            /** Counter Note */
+            counter_note?: string | null;
+            /** Counter Rate */
+            counter_rate?: number | null;
+            /** Decline Reason */
+            decline_reason?: string | null;
+            destination: components["schemas"]["AreaOut"];
+            /** Distance Km */
+            distance_km: number;
+            /** Id */
+            id: number;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Material */
+            material: string;
+            mine?: components["schemas"]["MyRate"] | null;
+            /** Note */
+            note?: string | null;
+            origin: components["schemas"]["AreaOut"];
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /** State */
+            state: string;
+            /** Truck Km */
+            truck_km?: number | null;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /** Vehicles */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /** HisLoadDetail */
+        HisLoadDetail: {
+            /**
+             * Awards
+             * @default []
+             */
+            awards: components["schemas"]["MyAward"][];
+            /** Basis */
+            basis: string;
+            /** Can Quote */
+            can_quote: boolean;
+            contact?: components["schemas"]["ContactOut"] | null;
+            /** Contact Hidden */
+            contact_hidden: boolean;
+            /** Counter Note */
+            counter_note?: string | null;
+            /** Counter Rate */
+            counter_rate?: number | null;
+            /** Decline Reason */
+            decline_reason?: string | null;
+            destination: components["schemas"]["AreaOut"];
+            /** Distance Km */
+            distance_km: number;
+            drop?: components["schemas"]["GateOut"] | null;
+            /** Id */
+            id: number;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Material */
+            material: string;
+            mine?: components["schemas"]["MyRate"] | null;
+            /** Note */
+            note?: string | null;
+            origin: components["schemas"]["AreaOut"];
+            pickup?: components["schemas"]["GateOut"] | null;
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /** State */
+            state: string;
+            /** Truck Km */
+            truck_km?: number | null;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /** Vehicles */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /** HisLoadPage */
+        HisLoadPage: {
+            /** Items */
+            items: components["schemas"]["HisLoad"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** InviteOut */
         InviteOut: {
             /** Invite Code */
@@ -1950,6 +2596,197 @@ export interface components {
              * Format: date-time
              */
             invite_expires_at: string;
+        };
+        /** LoadAsk */
+        LoadAsk: {
+            /** Transporter Ids */
+            transporter_ids: number[];
+        };
+        /** LoadChange */
+        LoadChange: {
+            /** Open To All */
+            open_to_all?: boolean;
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by?: string;
+        };
+        /** LoadCreate */
+        LoadCreate: {
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "per_ton" | "full_truck";
+            contact?: components["schemas"]["ContactIn"] | null;
+            destination: components["schemas"]["PlaceIn"];
+            /** External Ref */
+            external_ref?: string | null;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Material */
+            material: string;
+            /** Note */
+            note?: string | null;
+            /**
+             * Open To All
+             * @default false
+             */
+            open_to_all: boolean;
+            origin: components["schemas"]["PlaceIn"];
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /** Transporter Ids */
+            transporter_ids?: number[];
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /**
+             * Vehicles
+             * @default 1
+             */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /** LoadDetail */
+        LoadDetail: {
+            /**
+             * Asked
+             * @default 0
+             */
+            asked: number;
+            /**
+             * Awards
+             * @default []
+             */
+            awards: components["schemas"]["AwardOut"][];
+            /** Basis */
+            basis: string;
+            /** Cancel Reason */
+            cancel_reason?: string | null;
+            contact?: components["schemas"]["ContactOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            destination: components["schemas"]["PlaceOut"];
+            /** Distance Km */
+            distance_km: number;
+            /** External Ref */
+            external_ref?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Lowest */
+            lowest?: number | null;
+            /** Material */
+            material: string;
+            /** Note */
+            note?: string | null;
+            /** Open To All */
+            open_to_all: boolean;
+            origin: components["schemas"]["PlaceOut"];
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /**
+             * Rates
+             * @default 0
+             */
+            rates: number;
+            /** Status */
+            status: string;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /** Vehicles */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /**
+         * LoadOut
+         * @description The company's own view.
+         */
+        LoadOut: {
+            /**
+             * Asked
+             * @default 0
+             */
+            asked: number;
+            /** Basis */
+            basis: string;
+            /** Cancel Reason */
+            cancel_reason?: string | null;
+            contact?: components["schemas"]["ContactOut"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            destination: components["schemas"]["PlaceOut"];
+            /** Distance Km */
+            distance_km: number;
+            /** External Ref */
+            external_ref?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Lowest */
+            lowest?: number | null;
+            /** Material */
+            material: string;
+            /** Note */
+            note?: string | null;
+            /** Open To All */
+            open_to_all: boolean;
+            origin: components["schemas"]["PlaceOut"];
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /**
+             * Rates
+             * @default 0
+             */
+            rates: number;
+            /** Status */
+            status: string;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /** Vehicles */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /** LoadPage */
+        LoadPage: {
+            /** Items */
+            items: components["schemas"]["LoadOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
         };
         /** LocationOut */
         LocationOut: {
@@ -2003,6 +2840,82 @@ export interface components {
             transporter_nearby_grant: boolean;
             /** User Id */
             user_id: number;
+        };
+        /** MyAward */
+        MyAward: {
+            /**
+             * Assign By
+             * Format: date-time
+             */
+            assign_by: string;
+            /** Driver */
+            driver?: string | null;
+            /** Id */
+            id: number;
+            /** Rate */
+            rate: number;
+            /** Status */
+            status: string;
+            /** Trip Id */
+            trip_id?: number | null;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
+        /** MyRate */
+        MyRate: {
+            /** Note */
+            note?: string | null;
+            /**
+             * Quoted At
+             * Format: date-time
+             */
+            quoted_at: string;
+            /** Rate */
+            rate: number;
+            /** Reach At */
+            reach_at?: string | null;
+            /** Vehicles */
+            vehicles: number;
+        };
+        /** NearLoad */
+        NearLoad: {
+            /** Basis */
+            basis: string;
+            destination: components["schemas"]["AreaOut"];
+            /** Distance Km */
+            distance_km: number;
+            /** Goes Your Way */
+            goes_your_way: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Loading At
+             * Format: date-time
+             */
+            loading_at: string;
+            /** Material */
+            material: string;
+            /** Note */
+            note?: string | null;
+            origin: components["schemas"]["AreaOut"];
+            /**
+             * Quote By
+             * Format: date-time
+             */
+            quote_by: string;
+            /** Truck Km */
+            truck_km: number;
+            /** Vehicle Type */
+            vehicle_type?: string | null;
+            /** Vehicles */
+            vehicles: number;
+            /** Weight T */
+            weight_t: number;
+        };
+        /** NearLoadsOut */
+        NearLoadsOut: {
+            /** Items */
+            items: components["schemas"]["NearLoad"][];
         };
         /** NearbyGrant */
         NearbyGrant: {
@@ -2059,6 +2972,67 @@ export interface components {
             /** Vehicle No */
             vehicle_no?: string | null;
         };
+        /** NewsItem */
+        NewsItem: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Destination */
+            destination: string;
+            /** Kind */
+            kind: string;
+            /** Load Id */
+            load_id: number;
+            /** Origin */
+            origin: string;
+        };
+        /** NewsOut */
+        NewsOut: {
+            /** Items */
+            items: components["schemas"]["NewsItem"][];
+        };
+        /** OfferOut */
+        OfferOut: {
+            /** Counter Rate */
+            counter_rate?: number | null;
+            /** Decline Reason */
+            decline_reason?: string | null;
+            /** Id */
+            id: number;
+            /** Note */
+            note?: string | null;
+            /** Number */
+            number?: string | null;
+            /** Quoted At */
+            quoted_at?: string | null;
+            /** Rate */
+            rate?: number | null;
+            /** Reach At */
+            reach_at?: string | null;
+            /** Status */
+            status: string;
+            /** Transporter */
+            transporter: string;
+            /** Transporter Id */
+            transporter_id: number;
+            /** Truck Km */
+            truck_km?: number | null;
+            /** Vehicles */
+            vehicles?: number | null;
+        };
+        /** OfferPage */
+        OfferPage: {
+            /** Items */
+            items: components["schemas"]["OfferOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** OtpStartIn */
         OtpStartIn: {
             /** Number */
@@ -2108,6 +3082,15 @@ export interface components {
         /** OwnPhoneIn */
         OwnPhoneIn: {
             device?: components["schemas"]["DeviceIn"];
+        };
+        /** PartyIn */
+        PartyIn: {
+            /** Code */
+            code?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Number */
+            number?: string | null;
         };
         /** PasswordChange */
         PasswordChange: {
@@ -2160,12 +3143,54 @@ export interface components {
              * Format: date-time
              */
             at: string;
+            /** Battery Pct */
+            battery_pct?: number | null;
             /** Lat */
             lat: number;
             /** Lon */
             lon: number;
             /** Speed Kmh */
             speed_kmh?: number | null;
+        };
+        /** PlaceIn */
+        PlaceIn: {
+            /** Address */
+            address?: string | null;
+            /** Area */
+            area: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Pincode */
+            pincode?: string | null;
+            /**
+             * Radius M
+             * @default 1000
+             */
+            radius_m: number;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "Andaman and Nicobar" | "Andhra Pradesh" | "Arunachal Pradesh" | "Assam" | "Bihar" | "Chandigarh" | "Chhattisgarh" | "Dadra, Daman and Diu" | "Delhi" | "Goa" | "Gujarat" | "Haryana" | "Himachal Pradesh" | "Jammu and Kashmir" | "Jharkhand" | "Karnataka" | "Kerala" | "Ladakh" | "Lakshadweep" | "Madhya Pradesh" | "Maharashtra" | "Manipur" | "Meghalaya" | "Mizoram" | "Nagaland" | "Odisha" | "Puducherry" | "Punjab" | "Rajasthan" | "Sikkim" | "Tamil Nadu" | "Telangana" | "Tripura" | "Uttar Pradesh" | "Uttarakhand" | "West Bengal" | "Bangladesh" | "Bhutan" | "Nepal";
+        };
+        /** PlaceOut */
+        PlaceOut: {
+            /** Address */
+            address?: string | null;
+            /** Area */
+            area: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Pincode */
+            pincode?: string | null;
+            /** Radius M */
+            radius_m: number;
+            /** State */
+            state: string;
         };
         /** PositionOut */
         PositionOut: {
@@ -2181,12 +3206,16 @@ export interface components {
              * Format: date-time
              */
             at: string;
+            /** Battery Pct */
+            battery_pct?: number | null;
             /** Lat */
             lat: number;
             /** Lon */
             lon: number;
             /** Source */
             source: string;
+            /** Speed Kmh */
+            speed_kmh?: number | null;
             /**
              * Stale
              * @default false
@@ -2218,6 +3247,56 @@ export interface components {
         PushTokenIn: {
             /** Token */
             token: string;
+        };
+        /** QuoteOut */
+        QuoteOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Kind */
+            kind: string;
+            /** Note */
+            note?: string | null;
+            /** Rate */
+            rate: number;
+            /** Reach At */
+            reach_at?: string | null;
+            /** Side */
+            side: string;
+            /** Vehicles */
+            vehicles?: number | null;
+        };
+        /** QuotePage */
+        QuotePage: {
+            /** Items */
+            items: components["schemas"]["QuoteOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
+        /** RateIn */
+        RateIn: {
+            /** Note */
+            note?: string | null;
+            /** Rate */
+            rate: number;
+            /** Reach At */
+            reach_at?: string | null;
+            /**
+             * Vehicles
+             * @default 1
+             */
+            vehicles: number;
+        };
+        /** ReasonIn */
+        ReasonIn: {
+            /** Reason */
+            reason?: string | null;
         };
         /** ReleaseOut */
         ReleaseOut: {
@@ -2255,6 +3334,77 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** ShareLinkOut */
+        ShareLinkOut: {
+            /** Expires At */
+            expires_at?: string | null;
+            /** Url */
+            url: string;
+        };
+        /** SharePointOut */
+        SharePointOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /**
+         * ShareView
+         * @description All a customer with the link may know (HLD §15.9).
+         */
+        ShareView: {
+            /** Arrived At */
+            arrived_at?: string | null;
+            /** Closed At */
+            closed_at?: string | null;
+            /** Company */
+            company: string;
+            destination?: components["schemas"]["GeofenceOut"] | null;
+            /** Eta At */
+            eta_at?: string | null;
+            /** Left At */
+            left_at?: string | null;
+            position?: components["schemas"]["SharePointOut"] | null;
+            /** Remaining Km */
+            remaining_km?: number | null;
+            /**
+             * Stale
+             * @default false
+             */
+            stale: boolean;
+            /** Status */
+            status: string;
+            /** Vehicle No */
+            vehicle_no: string;
+        };
+        /** SuggestionOut */
+        SuggestionOut: {
+            /** Free Trucks */
+            free_trucks: number;
+            /**
+             * Going To
+             * @default []
+             */
+            going_to: string[];
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Trips */
+            trips: number;
+            /** Truck Km */
+            truck_km?: number | null;
+        };
+        /** SuggestionsOut */
+        SuggestionsOut: {
+            /** Items */
+            items: components["schemas"]["SuggestionOut"][];
         };
         /** TeamUserCreate */
         TeamUserCreate: {
@@ -2479,9 +3629,17 @@ export interface components {
             /** Status */
             status?: ("active" | "disabled") | null;
         };
+        /** TripClose */
+        TripClose: {
+            /** Comment */
+            comment?: string | null;
+            /** Ended At */
+            ended_at?: string | null;
+        };
         /** TripCreate */
         TripCreate: {
             destination?: components["schemas"]["GeofenceIn"] | null;
+            details?: components["schemas"]["TripDetails"] | null;
             /** Driver Number */
             driver_number: string;
             /** External Ref */
@@ -2492,15 +3650,67 @@ export interface components {
             /** Vehicle No */
             vehicle_no: string;
         };
+        /**
+         * TripDetails
+         * @description The load's paperwork (HLD §15.8). In a PATCH a key not sent stays and a null removes it.
+         */
+        TripDetails: {
+            bill_to?: components["schemas"]["BillToIn"] | null;
+            consignee?: components["schemas"]["PartyIn"] | null;
+            consignor?: components["schemas"]["PartyIn"] | null;
+            /** Currency */
+            currency?: string | null;
+            /** Custom */
+            custom?: {
+                [key: string]: string | null;
+            } | null;
+            /** Driver Name */
+            driver_name?: string | null;
+            /** Freight Value */
+            freight_value?: number | null;
+            /** Gross Weight */
+            gross_weight?: number | null;
+            /** Invoices */
+            invoices?: components["schemas"]["TripInvoice"][] | null;
+            /** Is Round Trip */
+            is_round_trip?: boolean | null;
+            /** Lr Number */
+            lr_number?: string | null;
+            /** Net Weight */
+            net_weight?: number | null;
+            transporter?: components["schemas"]["PartyIn"] | null;
+            /** Trip Type */
+            trip_type?: string | null;
+        };
+        /** TripInvoice */
+        TripInvoice: {
+            /** Eway Bill No */
+            eway_bill_no?: string | null;
+            /** Invoice Number */
+            invoice_number?: string | null;
+            /** Po Number */
+            po_number?: string | null;
+            /** So Number */
+            so_number?: string | null;
+            /** Value */
+            value?: number | null;
+        };
         /** TripOut */
         TripOut: {
             /** Closed At */
             closed_at?: string | null;
+            closure?: components["schemas"]["ClosureOut"] | null;
             destination?: components["schemas"]["GeofenceOut"] | null;
+            /** Destination Arrived At */
+            destination_arrived_at?: string | null;
+            /** Destination Left At */
+            destination_left_at?: string | null;
+            details?: components["schemas"]["TripDetails"] | null;
             /** Driver Id */
             driver_id?: number | null;
             /** Driver Number */
             driver_number: string;
+            end_point?: components["schemas"]["TripPointOut"] | null;
             /** External Ref */
             external_ref?: string | null;
             /** Id */
@@ -2513,6 +3723,11 @@ export interface components {
              */
             opened_at: string;
             origin?: components["schemas"]["GeofenceOut"] | null;
+            /** Origin Arrived At */
+            origin_arrived_at?: string | null;
+            /** Origin Left At */
+            origin_left_at?: string | null;
+            start_point?: components["schemas"]["TripPointOut"] | null;
             /** Status */
             status: string;
             /** Truck Ref */
@@ -2531,6 +3746,22 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** TripPointOut */
+        TripPointOut: {
+            /** Accuracy M */
+            accuracy_m?: number | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Source */
+            source: string;
+        };
         /** TripRef */
         TripRef: {
             /** Destination */
@@ -2546,9 +3777,27 @@ export interface components {
         };
         /**
          * TripUpdate
-         * @description The ERP opens a trip under a placeholder plate and sends the real one later.
+         * @description Only what is sent changes. The ERP opens a trip under a placeholder plate and sends the real one later.
          */
         TripUpdate: {
+            destination?: components["schemas"]["GeofenceIn"] | null;
+            details?: components["schemas"]["TripDetails"];
+            /**
+             * Driver Number
+             * @default
+             */
+            driver_number: string;
+            origin?: components["schemas"]["GeofenceIn"] | null;
+            /**
+             * Vehicle No
+             * @default
+             */
+            vehicle_no: string;
+        };
+        /** TruckIn */
+        TruckIn: {
+            /** Driver Id */
+            driver_id: number;
             /** Vehicle No */
             vehicle_no: string;
         };
@@ -2868,6 +4117,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EnrolVerifyOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    loads_near_me_api_v1_app_loads_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NearLoadsOut"];
                 };
             };
             /** @description Validation Error */
@@ -3887,6 +5167,441 @@ export interface operations {
             };
         };
     };
+    list_loads_api_v1_loads_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+                q?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_load_api_v1_loads_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoadCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggestions_api_v1_loads_suggestions_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+                to_lat?: number | null;
+                to_lon?: number | null;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestionsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_load_api_v1_loads__load_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_load_api_v1_loads__load_id__patch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoadChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_more_api_v1_loads__load_id__ask_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoadAsk"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    award_api_v1_loads__load_id__award_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    release_api_v1_loads__load_id__awards__award_id__release_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+                award_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_loads__load_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    offers_api_v1_loads__load_id__offers_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    counter_api_v1_loads__load_id__offers__offer_id__counter_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CounterIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_api_v1_loads__load_id__offers__offer_id__history_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                load_id: number;
+                offer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     post_pings_api_v1_pings_post: {
         parameters: {
             query?: never;
@@ -3977,6 +5692,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    shared_trip_api_v1_share_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareView"];
                 };
             };
             /** @description Validation Error */
@@ -4622,6 +6368,251 @@ export interface operations {
             };
         };
     };
+    list_loads_api_v1_transporter_loads_get: {
+        parameters: {
+            query?: {
+                show?: string;
+                page?: number;
+                page_size?: number;
+            };
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HisLoadPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    news_api_v1_transporter_loads_news_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NewsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_load_api_v1_transporter_loads__load_id__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HisLoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_counter_api_v1_transporter_loads__load_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HisLoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_api_v1_transporter_loads__load_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    give_rate_api_v1_transporter_loads__load_id__rate_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HisLoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_truck_api_v1_transporter_loads__load_id__truck_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                load_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TruckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HisLoadDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     login_api_v1_transporter_login_post: {
         parameters: {
             query?: never;
@@ -4837,6 +6828,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EnrolVerifyOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_push_token_api_v1_transporter_push_token_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushTokenIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5239,6 +7263,8 @@ export interface operations {
             query?: {
                 status?: string | null;
                 q?: string | null;
+                external_ref?: string | null;
+                driver_number?: string | null;
                 page?: number;
                 page_size?: number;
             };
@@ -5386,7 +7412,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["TripClose"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -5603,6 +7633,103 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    current_share_api_v1_trips__trip_id__share_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_sharing_api_v1_trips__trip_id__share_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShareLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_sharing_api_v1_trips__trip_id__share_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

@@ -6,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
 import type { Halt, PathPoint, Position, Trip } from "../lib/api";
 import { bounds, circle, type LngLat } from "../lib/geo";
 import { facesLeft, glide, trail } from "../lib/glide";
-import { haltShapes } from "../lib/progress";
+import { haltShapes, tripEnds } from "../lib/progress";
 import { applyTheme, EMPTY, INDIA, STYLE } from "./mapStyle";
 import { useTheme } from "./ThemeSwitch";
 import { loadIcon, TRIP_TRUCKS } from "./truckIcon";
 
-type Props = { trip: Trip; path: PathPoint[]; position: Position | null; halts?: Halt[] };
+type MapTrip = Pick<Trip, "id"> & Partial<Pick<Trip, "origin" | "destination" | "start_point" | "end_point">>;
+type Props = { trip: MapTrip; path: PathPoint[]; position: Pick<Position, "lat" | "lon"> | null; halts?: Halt[] };
 
 const GLIDE_MS = 2000;
 
@@ -25,7 +26,7 @@ function shapes({ trip, path, position }: Props) {
   const fences = [trip.origin, trip.destination].flatMap((g) => (g ? [g] : []));
   const line: LngLat[] = path.map((p) => [p.lon, p.lat]);
   const rings = fences.map((g) => circle(g.lat, g.lon, g.radius_m ?? 500));
-  const now: LngLat[] = position ? [[position.lon, position.lat]] : [];
+  const now: LngLat[] = position && !trip.end_point ? [[position.lon, position.lat]] : []; // a finished trip shows its end dot instead
   return {
     line,
     rings,
@@ -54,6 +55,7 @@ export default function TripMap(props: Props) {
       m.addSource("path", { type: "geojson", data: EMPTY });
       m.addSource("now", { type: "geojson", data: EMPTY });
       m.addSource("halts", { type: "geojson", data: EMPTY });
+      m.addSource("ends", { type: "geojson", data: EMPTY });
       m.addLayer({ id: "fences", type: "fill", source: "fences", paint: { "fill-color": "#0f766e", "fill-opacity": 0.12 } });
       m.addLayer({ id: "fences-edge", type: "line", source: "fences", paint: { "line-color": "#0f766e", "line-width": 1.5, "line-dasharray": [2, 2] } });
       m.addLayer({
@@ -72,6 +74,17 @@ export default function TripMap(props: Props) {
           "circle-color": "#d97706",
           "circle-stroke-color": "#ffffff",
           "circle-stroke-width": 2,
+        },
+      });
+      m.addLayer({
+        id: "ends",
+        type: "circle",
+        source: "ends",
+        paint: {
+          "circle-radius": 8,
+          "circle-color": ["match", ["get", "which"], "start", "#16a34a", "#dc2626"],
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 3,
         },
       });
       m.addLayer({ id: "now-halo", type: "circle", source: "now", paint: { "circle-radius": 22, "circle-color": "#2563eb", "circle-opacity": 0.18 } });
@@ -126,6 +139,8 @@ export default function TripMap(props: Props) {
     if (!m || !ready) return;
     const s = shapes({ trip, path, position });
     (m.getSource("fences") as GeoJSONSource).setData(s.fences);
+    const ends = tripEnds(trip);
+    (m.getSource("ends") as GeoJSONSource).setData(ends);
 
     const t = truck.current;
     const to = s.now[0] ?? null;
@@ -155,7 +170,7 @@ export default function TripMap(props: Props) {
     }
 
     if (fitted.current === trip.id) return;
-    const b = bounds([...s.line, ...s.rings.flat(), ...s.now]);
+    const b = bounds([...s.line, ...s.rings.flat(), ...s.now, ...ends.features.map((f) => f.geometry.coordinates)]);
     if (b) m.fitBounds(b, { padding: 48, maxZoom: 14, duration: 0 });
     if (b) fitted.current = trip.id;
   }, [trip, path, position, ready]);

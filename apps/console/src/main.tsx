@@ -18,10 +18,16 @@ import { RequireTransporter, TRANSPORTER_HOME, TRANSPORTER_LOGIN } from "./lib/t
 import { Account } from "./pages/Account";
 import { DriverDetail } from "./pages/drivers/DriverDetail";
 import { Drivers } from "./pages/drivers/Drivers";
+import { LoadDetail } from "./pages/loads/LoadDetail";
+import { LoadNew } from "./pages/loads/LoadNew";
+import { Loads } from "./pages/loads/Loads";
 import { Login } from "./pages/Login";
+import { Share } from "./pages/Share";
 import { Team } from "./pages/Team";
 import { TransporterAccount } from "./pages/transporter/TransporterAccount";
 import { TransporterDrivers } from "./pages/transporter/TransporterDrivers";
+import { TransporterLoad } from "./pages/transporter/TransporterLoad";
+import { TransporterLoads } from "./pages/transporter/TransporterLoads";
 import { TransporterShell } from "./pages/transporter/TransporterShell";
 import { Transporters } from "./pages/Transporters";
 import { TripDetail } from "./pages/TripDetail";
@@ -61,6 +67,7 @@ watchForNewBuild();
 
 const router = createBrowserRouter([
   { path: "/login", element: <Login />, errorElement: <RouteError /> },
+  { path: "/share", element: <Share />, errorElement: <RouteError /> },
   {
     path: "/transporter",
     errorElement: <RouteError />,
@@ -72,6 +79,8 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to={TRANSPORTER_HOME} replace /> },
       { path: "drivers", element: <TransporterDrivers /> },
+      { path: "loads", element: <TransporterLoads /> },
+      { path: "loads/:id", element: <TransporterLoad /> },
       { path: "trips", element: <Trips /> },
       { path: "trips/:id", element: <TripDetail /> },
       { path: "account", element: <TransporterAccount /> },
@@ -87,6 +96,9 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to="/trips" replace /> },
+      { path: "/loads", element: <Loads /> },
+      { path: "/loads/new", element: <LoadNew /> },
+      { path: "/loads/:id", element: <LoadDetail /> },
       { path: "/trips", element: <Trips /> },
       { path: "/trips/new", element: <TripNew /> },
       { path: "/trips/:id", element: <TripDetail /> },

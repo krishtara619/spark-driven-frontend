@@ -1,4 +1,4 @@
-import { CircleUser, LogOut, MapPinned, Truck, Users } from "lucide-react";
+import { CircleUser, LogOut, MapPinned, Package, Truck, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
@@ -9,6 +9,7 @@ import { transporterTrips, TripSourceContext } from "../../lib/tripSource";
 
 const LINKS = [
   { to: TRANSPORTER_HOME, label: "Drivers", Icon: Users },
+  { to: "/transporter/loads", label: "Loads", Icon: Package },
   { to: transporterTrips.home, label: "Trips", Icon: Truck },
 ];
 

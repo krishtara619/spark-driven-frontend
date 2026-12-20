@@ -1,12 +1,15 @@
 import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Link2, MessageCircle, RefreshCw, Send } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, cx, EmptyState, ErrorNote, LiveDot, Pager, Skeleton, SkeletonLines, StatusBadge } from "../components/ui";
-import { api, type DriverSession, isStatus, type PathPoint, type Position, type Trip, unwrap } from "../lib/api";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, LiveDot, Pager, Skeleton, SkeletonLines, StatusBadge } from "../components/ui";
+import { api, type DriverSession, isStatus, type PathPoint, type Position, type Trip, type TripPoint, unwrap } from "../lib/api";
 import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+import { pointWhy, speedText, visitText } from "../lib/progress";
 import { type TripSource, useTripSource } from "../lib/tripSource";
+import { ShareCard } from "./ShareCard";
+import { ClosureNote, PapersCard } from "./TripPapers";
 import { HaltsTable, MAP_HALTS, ProgressCard, useMapHalts, useProgress } from "./TripProgress";
 
 const TripMap = lazy(() => import("../components/TripMap"));
@@ -29,7 +32,11 @@ export function TripDetail() {
   const id = Number(useParams().id);
   const src = useTripSource();
   const open = (t?: Trip) => t?.status === "open";
-  const trip = useQuery({ queryKey: [src.key, id], queryFn: () => src.trip(id) });
+  const trip = useQuery({
+    queryKey: [src.key, id],
+    queryFn: () => src.trip(id),
+    refetchInterval: (q) => (open(q.state.data) ? 60_000 : false),
+  });
   const position = useQuery({
     queryKey: [src.key, id, "position"],
     queryFn: () =>
@@ -74,6 +81,7 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
   const manage = src.useCanWrite();
   const progress = useProgress(t);
   const halts = useMapHalts(t);
+  const [closing, setClosing] = useState(false);
 
   return (
     <div className="stagger space-y-4">
@@ -88,9 +96,15 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
         <span className="text-sm text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <Refresh tripId={id} />
-          {manage && open(t) && <CloseTrip trip={t} />}
+          {manage && open(t) && !closing && (
+            <Button tone="ghost" onClick={() => setClosing(true)}>
+              Close trip
+            </Button>
+          )}
         </div>
       </div>
+      {manage && open(t) && closing && <CloseTrip trip={t} onCancel={() => setClosing(false)} />}
+      <ClosureNote trip={t} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -115,6 +129,14 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
                 <dd>{timeAgo(pos.at)}</dd>
                 <dt className="text-muted">Source</dt>
                 <dd className="capitalize">{pos.source}</dd>
+                <dt className="text-muted">Speed</dt>
+                <dd>{speedText(pos.speed_kmh, pos.stale)}</dd>
+                {pos.battery_pct != null && (
+                  <>
+                    <dt className="text-muted">Phone battery</dt>
+                    <dd className={cx(pos.battery_pct <= 15 && "font-semibold text-red-700 dark:text-red-400")}>{pos.battery_pct}%</dd>
+                  </>
+                )}
                 <dt className="text-muted">Accuracy</dt>
                 <dd>{pos.accuracy_m == null ? "–" : `${Math.round(pos.accuracy_m)} m`}</dd>
                 <dt className="text-muted">Lat, lon</dt>
@@ -129,7 +151,25 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
             )}
           </Card>
           <ProgressCard trip={t} progress={progress.data} error={progress.error} stale={!!pos?.stale} />
+          <Card title="Start and end">
+            <dl className="grid grid-cols-2 gap-y-3 text-sm">
+              <TripEnd label="Started" dot="bg-green-600" point={t.start_point} why={pointWhy("start", t.status)} />
+              <TripEnd label="Ended" dot="bg-red-600" point={t.end_point} why={pointWhy("end", t.status)} />
+            </dl>
+          </Card>
+          <Card title="Loading and unloading">
+            {t.origin || t.destination ? (
+              <div className="space-y-4">
+                {t.origin && <Visit label={t.origin.label ?? "Loading place"} arrived={t.origin_arrived_at} left={t.origin_left_at} open={open(t)} lastAt={pos?.at} />}
+                {t.destination && <Visit label={t.destination.label ?? "Unloading place"} arrived={t.destination_arrived_at} left={t.destination_left_at} open={open(t)} lastAt={pos?.at} />}
+              </div>
+            ) : (
+              <p className="text-sm text-muted">This trip has no loading or unloading place, so arrival times are not known.</p>
+            )}
+          </Card>
           {manage && open(t) && <DriverLink trip={t} />}
+          {manage && <ShareCard trip={t} />}
+          <PapersCard trip={t} />
           <Card title="Trip">
             <dl className="grid grid-cols-2 gap-y-2 text-sm">
               <dt className="text-muted">Driver</dt>
@@ -150,6 +190,47 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
   );
 }
 
+type VisitProps = { label: string; arrived: string | null | undefined; left: string | null | undefined; open: boolean; lastAt: string | undefined };
+
+function Visit({ label, arrived, left, open, lastAt }: VisitProps) {
+  return (
+    <div>
+      <p className="mb-1 text-sm font-semibold break-words">{label}</p>
+      <dl className="grid grid-cols-2 gap-y-1 text-sm">
+        <dt className="text-muted">Arrived</dt>
+        <dd>{dateTime(arrived)}</dd>
+        <dt className="text-muted">Left</dt>
+        <dd>{dateTime(left)}</dd>
+        <dt className="text-muted">Time there</dt>
+        <dd>{visitText({ arrived, left, open, lastAt })}</dd>
+      </dl>
+    </div>
+  );
+}
+
+function TripEnd({ label, dot, point, why }: { label: string; dot: string; point: TripPoint | null | undefined; why: string }) {
+  return (
+    <>
+      <dt className="flex items-center gap-2 self-start text-muted">
+        <span className={cx("size-2.5 rounded-full", dot)} />
+        {label}
+      </dt>
+      <dd>
+        {point ? (
+          <>
+            <a className="text-brand underline-offset-2 hover:underline" target="_blank" rel="noreferrer noopener" href={`https://www.google.com/maps?q=${point.lat},${point.lon}`}>
+              {point.lat.toFixed(5)}, {point.lon.toFixed(5)}
+            </a>
+            <span className="block text-xs text-muted">{dateTime(point.at)}</span>
+          </>
+        ) : (
+          <span className="text-muted">{why}</span>
+        )}
+      </dd>
+    </>
+  );
+}
+
 /** Fetch everything on this page again now, instead of waiting for the next automatic check. */
 function Refresh({ tripId }: { tripId: number }) {
   const qc = useQueryClient();
@@ -163,25 +244,40 @@ function Refresh({ tripId }: { tripId: number }) {
   );
 }
 
-function CloseTrip({ trip }: { trip: Trip }) {
+function CloseTrip({ trip, onCancel }: { trip: Trip; onCancel: () => void }) {
   const qc = useQueryClient();
-  const [armed, setArmed] = useState(false);
-  useEffect(() => {
-    if (!armed) return;
-    const id = setTimeout(() => setArmed(false), 5_000);
-    return () => clearTimeout(id);
-  }, [armed]);
+  const [comment, setComment] = useState("");
   const close = useMutation({
-    mutationFn: () => unwrap(api.POST("/api/v1/trips/{trip_id}/close", { params: { path: { trip_id: trip.id } } })),
+    mutationFn: () => unwrap(api.POST("/api/v1/trips/{trip_id}/close", { params: { path: { trip_id: trip.id } }, body: { comment: comment.trim() || null } })),
     onSuccess: (t) => {
       qc.setQueryData(["trip", trip.id], t);
       void qc.invalidateQueries({ queryKey: ["trips"] });
     },
   });
   return (
-    <Button tone={armed ? "danger" : "ghost"} disabled={close.isPending} onClick={() => (armed ? close.mutate() : setArmed(true))}>
-      {armed ? "Confirm: close trip" : "Close trip"}
-    </Button>
+    <Card title="Close this trip?">
+      <form
+        className="space-y-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          close.mutate();
+        }}
+      >
+        <p className="text-sm text-muted">Tracking stops and the trip cannot be opened again.</p>
+        <Field label="Closing note (optional)">
+          <Input maxLength={500} placeholder="Unloaded, 2 bags short" value={comment} onChange={(e) => setComment(e.target.value)} />
+        </Field>
+        <ErrorNote error={close.error} />
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="button" tone="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+          <Button type="submit" tone="danger" disabled={close.isPending}>
+            {close.isPending ? "Closing…" : "Close trip"}
+          </Button>
+        </div>
+      </form>
+    </Card>
   );
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { duration, etaState, etaText, haltPlace, haltShapes, haltSpan, km } from "./progress";
+import { duration, etaState, etaText, haltPlace, haltShapes, haltSpan, km, pointWhy, speedText, tripEnds, visitText } from "./progress";
 
 const IST = "Asia/Kolkata";
 const NOW = Date.parse("2026-12-12T08:00:00Z"); // 13:30 IST
@@ -102,5 +102,48 @@ describe("haltSpan", () => {
   it("leaves a finished halt alone", () => {
     const done = { ...open, ended_at: "2026-12-12T06:10:00Z", minutes: 70 };
     expect(haltSpan(done, "2026-12-12T06:00:00Z", true)).toEqual({ minutes: 70, atLeast: false });
+  });
+});
+
+describe("start and end of a trip", () => {
+  const at = (lat: number, lon: number) => ({ lat, lon, at: "2026-12-12T08:00:00Z", source: "app" });
+
+  it("puts only the known ends on the map, lon first", () => {
+    expect(tripEnds({ start_point: null, end_point: null }).features).toEqual([]);
+    const { features } = tripEnds({ start_point: at(29, 76), end_point: at(28, 77) });
+    expect(features.map((f) => [f.properties.which, f.geometry.coordinates])).toEqual([["start", [76, 29]], ["end", [77, 28]]]);
+  });
+
+  it("says why an end is missing", () => {
+    expect(pointWhy("start", "open")).toBe("No location yet");
+    expect(pointWhy("end", "open")).toBe("Trip is still open");
+    expect(pointWhy("end", "closed")).toBe("Not recorded");
+  });
+});
+
+describe("speedText", () => {
+  it("shows a live speed only", () => {
+    expect(speedText(46.4, false)).toBe("46 km/h");
+    expect(speedText(0, false)).toBe("Standing");
+    expect(speedText(46, true)).toBe("–");
+    expect(speedText(null, false)).toBe("–");
+  });
+});
+
+describe("visitText", () => {
+  const at = (h: number, m = 0) => new Date(Date.UTC(2026, 11, 12, h, m)).toISOString();
+
+  it("gives the time spent once the truck has left", () => {
+    expect(visitText({ arrived: at(4), left: at(6, 30), open: true, lastAt: at(9) })).toBe("2 h 30 min");
+  });
+
+  it("counts to the last fix while it is still there", () => {
+    expect(visitText({ arrived: at(4), left: null, open: true, lastAt: at(5) })).toBe("1 h, still there");
+    expect(visitText({ arrived: at(4), left: null, open: false, lastAt: at(5) })).toBe("1 h, there at close");
+  });
+
+  it("says when it was never there", () => {
+    expect(visitText({ arrived: null, left: null, open: true, lastAt: at(5) })).toBe("Not there yet");
+    expect(visitText({ arrived: null, left: null, open: false, lastAt: null })).toBe("Not seen there");
   });
 });

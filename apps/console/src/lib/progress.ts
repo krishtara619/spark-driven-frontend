@@ -1,4 +1,4 @@
-import type { Halt } from "./api";
+import type { Halt, Trip } from "./api";
 
 const DASH = "–";
 const DAY_MS = 86_400_000;
@@ -68,4 +68,33 @@ export function haltShapes(halts: Halt[]) {
       geometry: { type: "Point" as const, coordinates: [h.lon, h.lat] as [number, number] },
     })),
   };
+}
+
+/** Why the start or the end of a trip has no place to show. */
+export function pointWhy(which: "start" | "end", status: string): string {
+  if (status === "open") return which === "start" ? "No location yet" : "Trip is still open";
+  return "Not recorded";
+}
+
+export function tripEnds(trip: Partial<Pick<Trip, "start_point" | "end_point">>) {
+  const ends = [["start", trip.start_point], ["end", trip.end_point]] as const;
+  return {
+    type: "FeatureCollection" as const,
+    features: ends.flatMap(([which, p]) =>
+      p ? [{ type: "Feature" as const, properties: { which }, geometry: { type: "Point" as const, coordinates: [p.lon, p.lat] as [number, number] } }] : [],
+    ),
+  };
+}
+
+export const speedText = (kmh: number | null | undefined, stale: boolean): string =>
+  kmh == null || stale ? DASH : kmh < 1 ? "Standing" : `${Math.round(kmh)} km/h`;
+
+type VisitInput = { arrived: string | null | undefined; left: string | null | undefined; open: boolean; lastAt: string | null | undefined };
+
+/** How long the truck was at a place. While it is still there, only time up to the last fix is known. */
+export function visitText({ arrived, left, open, lastAt }: VisitInput): string {
+  if (!arrived) return open ? "Not there yet" : "Not seen there";
+  const until = left ?? lastAt;
+  const spent = until ? duration(Math.max(0, (Date.parse(until) - Date.parse(arrived)) / 60_000)) : DASH;
+  return left ? spent : open ? `${spent}, still there` : `${spent}, there at close`;
 }

@@ -5,15 +5,19 @@ import { Link, useNavigate } from "react-router";
 
 import { Button, Card, ErrorNote, Field, Input } from "../components/ui";
 import { api, unwrap } from "../lib/api";
+import { papersBody } from "../lib/papers";
+import { hasPlace, type Place, placeBody } from "../lib/place";
 
-const EMPTY = { vehicle_no: "", truck_ref: "", driver_number: "", external_ref: "", label: "", lat: "", lon: "", radius_m: "1000" };
+const EMPTY = { vehicle_no: "", truck_ref: "", driver_number: "", external_ref: "", driver_name: "", lr_number: "", consignee: "", invoice_number: "" };
+const NO_PLACE: Place = { label: "", lat: "", lon: "", radius_m: "1000" };
 
 export function TripNew() {
   const [f, setF] = useState(EMPTY);
+  const [origin, setOrigin] = useState(NO_PLACE);
+  const [destination, setDestination] = useState(NO_PLACE);
   const qc = useQueryClient();
   const nav = useNavigate();
   const on = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
-  const hasDest = f.lat !== "" || f.lon !== "";
 
   const create = useMutation({
     mutationFn: () =>
@@ -24,7 +28,9 @@ export function TripNew() {
             truck_ref: f.truck_ref.trim(),
             driver_number: f.driver_number.replace(/[^\d+]/g, ""),
             external_ref: f.external_ref.trim() || null,
-            destination: hasDest ? { lat: Number(f.lat), lon: Number(f.lon), radius_m: Number(f.radius_m) || 1000, label: f.label.trim() || null } : null,
+            origin: placeBody(origin),
+            destination: placeBody(destination),
+            details: papersBody(f),
           },
         }),
       ),
@@ -61,20 +67,22 @@ export function TripNew() {
               <Input maxLength={80} value={f.external_ref} onChange={on("external_ref")} />
             </Field>
           </div>
-          <fieldset className="mt-6 space-y-4">
-            <legend className="text-sm font-semibold">Destination geofence</legend>
-            <Field label="Name">
-              <Input maxLength={80} placeholder="Kolkata port" value={f.label} onChange={on("label")} />
-            </Field>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Latitude">
-                <Input type="number" step="any" min={-90} max={90} required={hasDest} value={f.lat} onChange={on("lat")} />
+          <PlaceFields title="Loading place (optional)" example="Panipat plant" place={origin} onChange={setOrigin} />
+          <PlaceFields title="Unloading place (optional)" example="Kolkata port" place={destination} onChange={setDestination} />
+          <fieldset className="mt-6">
+            <legend className="mb-4 text-sm font-semibold">Load details (optional)</legend>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Driver name">
+                <Input maxLength={120} value={f.driver_name} onChange={on("driver_name")} />
               </Field>
-              <Field label="Longitude">
-                <Input type="number" step="any" min={-180} max={180} required={hasDest} value={f.lon} onChange={on("lon")} />
+              <Field label="LR number">
+                <Input maxLength={40} value={f.lr_number} onChange={on("lr_number")} />
               </Field>
-              <Field label="Radius (m)">
-                <Input type="number" min={50} max={20000} value={f.radius_m} onChange={on("radius_m")} />
+              <Field label="Consignee">
+                <Input maxLength={160} value={f.consignee} onChange={on("consignee")} />
+              </Field>
+              <Field label="Invoice number">
+                <Input maxLength={60} value={f.invoice_number} onChange={on("invoice_number")} />
               </Field>
             </div>
           </fieldset>
@@ -92,5 +100,29 @@ export function TripNew() {
         </Card>
       </form>
     </div>
+  );
+}
+
+function PlaceFields({ title, example, place, onChange }: { title: string; example: string; place: Place; onChange: (p: Place) => void }) {
+  const on = (k: keyof Place) => (e: { target: { value: string } }) => onChange({ ...place, [k]: e.target.value });
+  const needed = hasPlace(place);
+  return (
+    <fieldset className="mt-6 space-y-4">
+      <legend className="text-sm font-semibold">{title}</legend>
+      <Field label="Name">
+        <Input maxLength={80} placeholder={example} value={place.label} onChange={on("label")} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field label="Latitude">
+          <Input type="number" step="any" min={-90} max={90} required={needed} value={place.lat} onChange={on("lat")} />
+        </Field>
+        <Field label="Longitude">
+          <Input type="number" step="any" min={-180} max={180} required={needed} value={place.lon} onChange={on("lon")} />
+        </Field>
+        <Field label="Radius (m)">
+          <Input type="number" min={50} max={20000} value={place.radius_m} onChange={on("radius_m")} />
+        </Field>
+      </div>
+    </fieldset>
   );
 }

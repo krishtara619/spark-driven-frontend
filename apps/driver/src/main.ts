@@ -1,6 +1,7 @@
 import type { Schemas } from "@spark/api";
 import { next, preference, setPreference, startTheme } from "@spark/theme";
 
+import { watchBattery } from "./battery";
 import { FixBuffer, type Fix } from "./buffer";
 import { appLink, appMissing, isAndroid } from "./handoff";
 import { initialLang, strings, type Strings } from "./i18n";
@@ -13,6 +14,7 @@ type View = "loading" | "consent" | "sharing" | "finished" | "expired" | "noLink
 const THEME_ICON = { light: "☀", dark: "☾", system: "◐" } as const;
 const TOKEN_KEY = "spark.token";
 const SHARING_KEY = "spark.sharing";
+const BATTERY_OK_KEY = "spark.battery-ok"; // the link whose driver agreed to the text that names the battery
 const FLUSH_AT = 10;
 const APP_CHECK_MS = 60_000;
 
@@ -25,6 +27,7 @@ let buffer: FixBuffer | null = null;
 let lastFix: Fix | undefined;
 let lastSentAt = 0;
 let accuracy: number | null = null;
+let battery: () => number | undefined = () => undefined;
 let offline = false;
 let failures = 0;
 let waitUntil = 0;
@@ -82,6 +85,7 @@ async function load() {
 function start() {
   if (!("geolocation" in navigator)) return show("noGps");
   localStorage.setItem(SHARING_KEY, token as string);
+  if (localStorage.getItem(BATTERY_OK_KEY) === token) void watchBattery(navigator as object).then((read) => (battery = read));
   watchId = navigator.geolocation.watchPosition(onFix, onGeoError, {
     enableHighAccuracy: true,
     maximumAge: 10_000,
@@ -94,12 +98,14 @@ function start() {
 
 function onFix(pos: GeolocationPosition) {
   const { latitude, longitude, accuracy: acc, speed } = pos.coords;
+  const pct = battery();
   const fix: Fix = {
     lat: latitude,
     lon: longitude,
     at: new Date(pos.timestamp).toISOString(),
     accuracy_m: Math.round(acc),
     ...(speed != null && speed >= 0 ? { speed_kmh: Math.round(speed * 3.6) } : {}),
+    ...(pct === undefined ? {} : { battery_pct: pct }),
   };
   accuracy = fix.accuracy_m ?? null;
   if (worthKeeping(lastFix, fix)) {
@@ -167,6 +173,7 @@ function finish(reason: "finished" | "expired") {
   stopWatching();
   buffer?.clear();
   localStorage.removeItem(SHARING_KEY);
+  localStorage.removeItem(BATTERY_OK_KEY);
   localStorage.removeItem(TOKEN_KEY);
   show(reason);
 }
@@ -261,7 +268,10 @@ function render() {
 
 app.addEventListener("click", (e) => {
   const action = (e.target as HTMLElement).closest<HTMLElement>("[data-action]")?.dataset.action;
-  if (action === "start") start();
+  if (action === "start") {
+    if (view === "consent" && token) localStorage.setItem(BATTERY_OK_KEY, token);
+    start();
+  }
   else if (action === "theme") {
     setPreference(next(preference()));
     render();

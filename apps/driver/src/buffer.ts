@@ -1,4 +1,4 @@
-export type Fix = { lat: number; lon: number; at: string; accuracy_m?: number; speed_kmh?: number };
+export type Fix = { lat: number; lon: number; at: string; accuracy_m?: number; speed_kmh?: number; battery_pct?: number };
 
 export const MAX_BUFFER = 500;
 

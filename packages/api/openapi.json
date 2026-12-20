@@ -1,6 +1,23 @@
 {
  "components": {
   "schemas": {
+   "AcceptIn": {
+    "additionalProperties": false,
+    "properties": {
+     "rate": {
+      "exclusiveMinimum": 0.0,
+      "ge": 0.01,
+      "maximum": 10000000.0,
+      "title": "Rate",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rate"
+    ],
+    "title": "AcceptIn",
+    "type": "object"
+   },
    "ApiKeyCreate": {
     "properties": {
      "label": {
@@ -187,6 +204,29 @@
       ],
       "title": "Consent Until"
      },
+     "free_to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free To"
+     },
+     "free_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Until"
+     },
      "id": {
       "title": "Id",
       "type": "integer"
@@ -258,6 +298,35 @@
      "config"
     ],
     "title": "AppState",
+    "type": "object"
+   },
+   "AreaOut": {
+    "properties": {
+     "area": {
+      "title": "Area",
+      "type": "string"
+     },
+     "pincode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "area",
+     "state"
+    ],
+    "title": "AreaOut",
     "type": "object"
    },
    "AuditOut": {
@@ -371,12 +440,336 @@
      "available": {
       "title": "Available",
       "type": "boolean"
+     },
+     "basis": {
+      "anyOf": [
+       {
+        "enum": [
+         "per_ton",
+         "full_truck"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Basis"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "ge": 0.01,
+        "maximum": 10000000.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "to_state": {
+      "anyOf": [
+       {
+        "enum": [
+         "Andaman and Nicobar",
+         "Andhra Pradesh",
+         "Arunachal Pradesh",
+         "Assam",
+         "Bihar",
+         "Chandigarh",
+         "Chhattisgarh",
+         "Dadra, Daman and Diu",
+         "Delhi",
+         "Goa",
+         "Gujarat",
+         "Haryana",
+         "Himachal Pradesh",
+         "Jammu and Kashmir",
+         "Jharkhand",
+         "Karnataka",
+         "Kerala",
+         "Ladakh",
+         "Lakshadweep",
+         "Madhya Pradesh",
+         "Maharashtra",
+         "Manipur",
+         "Meghalaya",
+         "Mizoram",
+         "Nagaland",
+         "Odisha",
+         "Puducherry",
+         "Punjab",
+         "Rajasthan",
+         "Sikkim",
+         "Tamil Nadu",
+         "Telangana",
+         "Tripura",
+         "Uttar Pradesh",
+         "Uttarakhand",
+         "West Bengal",
+         "Bangladesh",
+         "Bhutan",
+         "Nepal"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To State"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
      }
     },
     "required": [
      "available"
     ],
     "title": "AvailabilityIn",
+    "type": "object"
+   },
+   "AwardIn": {
+    "additionalProperties": false,
+    "properties": {
+     "offer_id": {
+      "maximum": 2147483647.0,
+      "minimum": 1.0,
+      "title": "Offer Id",
+      "type": "integer"
+     },
+     "rate": {
+      "exclusiveMinimum": 0.0,
+      "ge": 0.01,
+      "maximum": 10000000.0,
+      "title": "Rate",
+      "type": "number"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "vehicles": {
+      "default": 1,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Vehicles",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "offer_id",
+     "rate"
+    ],
+    "title": "AwardIn",
+    "type": "object"
+   },
+   "AwardOut": {
+    "properties": {
+     "assign_by": {
+      "format": "date-time",
+      "title": "Assign By",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "offer_id": {
+      "title": "Offer Id",
+      "type": "integer"
+     },
+     "rate": {
+      "title": "Rate",
+      "type": "number"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "release_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Release Reason"
+     },
+     "slot": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Slot"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "transporter": {
+      "title": "Transporter",
+      "type": "string"
+     },
+     "transporter_id": {
+      "title": "Transporter Id",
+      "type": "integer"
+     },
+     "trip_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trip Id"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "offer_id",
+     "transporter_id",
+     "transporter",
+     "rate",
+     "status",
+     "assign_by",
+     "created_at"
+    ],
+    "title": "AwardOut",
+    "type": "object"
+   },
+   "BillToIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     }
+    },
+    "title": "BillToIn",
+    "type": "object"
+   },
+   "ClosureOut": {
+    "properties": {
+     "comment": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     }
+    },
+    "title": "ClosureOut",
     "type": "object"
    },
    "ConfigOut": {
@@ -697,6 +1090,108 @@
     "title": "ConsoleUserPage",
     "type": "object"
    },
+   "ContactIn": {
+    "additionalProperties": false,
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "number": {
+      "maxLength": 24,
+      "pattern": "^\\+?(?:[\\s().-]*\\d){10,15}$",
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "ContactIn",
+    "type": "object"
+   },
+   "ContactOut": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "number": {
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "ContactOut",
+    "type": "object"
+   },
+   "CounterIn": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "rate": {
+      "exclusiveMinimum": 0.0,
+      "ge": 0.01,
+      "maximum": 10000000.0,
+      "title": "Rate",
+      "type": "number"
+     }
+    },
+    "required": [
+     "rate"
+    ],
+    "title": "CounterIn",
+    "type": "object"
+   },
+   "DeclineIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "enum": [
+       "no_truck",
+       "low_rate",
+       "route",
+       "time",
+       "other"
+      ],
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "DeclineIn",
+    "type": "object"
+   },
    "DeviceIn": {
     "additionalProperties": false,
     "properties": {
@@ -815,6 +1310,51 @@
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "free_basis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Basis"
+     },
+     "free_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Rate"
+     },
+     "free_to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free To"
+     },
+     "free_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Until"
      },
      "id": {
       "title": "Id",
@@ -1032,6 +1572,51 @@
       "format": "date-time",
       "title": "Created At",
       "type": "string"
+     },
+     "free_basis": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Basis"
+     },
+     "free_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Rate"
+     },
+     "free_to": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free To"
+     },
+     "free_until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Free Until"
      },
      "id": {
       "title": "Id",
@@ -1416,6 +2001,57 @@
     "title": "EnrolVerifyOut",
     "type": "object"
    },
+   "GateOut": {
+    "description": "The exact place: only for the transporter who holds the load.",
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "area": {
+      "title": "Area",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "pincode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "area",
+     "state",
+     "lat",
+     "lon"
+    ],
+    "title": "GateOut",
+    "type": "object"
+   },
    "GeofenceIn": {
     "properties": {
      "label": {
@@ -1592,6 +2228,376 @@
     "title": "HaltPage",
     "type": "object"
    },
+   "HisLoad": {
+    "properties": {
+     "awards": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/MyAward"
+      },
+      "title": "Awards",
+      "type": "array"
+     },
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "can_quote": {
+      "title": "Can Quote",
+      "type": "boolean"
+     },
+     "counter_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counter Note"
+     },
+     "counter_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counter Rate"
+     },
+     "decline_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decline Reason"
+     },
+     "destination": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "integer"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "mine": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MyRate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "truck_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Truck Km"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "origin",
+     "destination",
+     "distance_km",
+     "material",
+     "weight_t",
+     "vehicles",
+     "loading_at",
+     "basis",
+     "quote_by",
+     "state",
+     "can_quote"
+    ],
+    "title": "HisLoad",
+    "type": "object"
+   },
+   "HisLoadDetail": {
+    "properties": {
+     "awards": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/MyAward"
+      },
+      "title": "Awards",
+      "type": "array"
+     },
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "can_quote": {
+      "title": "Can Quote",
+      "type": "boolean"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "contact_hidden": {
+      "title": "Contact Hidden",
+      "type": "boolean"
+     },
+     "counter_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counter Note"
+     },
+     "counter_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counter Rate"
+     },
+     "decline_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decline Reason"
+     },
+     "destination": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "integer"
+     },
+     "drop": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GateOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "mine": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MyRate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "pickup": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GateOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "truck_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Truck Km"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "origin",
+     "destination",
+     "distance_km",
+     "material",
+     "weight_t",
+     "vehicles",
+     "loading_at",
+     "basis",
+     "quote_by",
+     "state",
+     "can_quote",
+     "contact_hidden"
+    ],
+    "title": "HisLoadDetail",
+    "type": "object"
+   },
+   "HisLoadPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/HisLoad"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "HisLoadPage",
+    "type": "object"
+   },
    "InviteOut": {
     "properties": {
      "invite_code": {
@@ -1609,6 +2615,501 @@
      "invite_expires_at"
     ],
     "title": "InviteOut",
+    "type": "object"
+   },
+   "LoadAsk": {
+    "additionalProperties": false,
+    "properties": {
+     "transporter_ids": {
+      "items": {
+       "maximum": 2147483647.0,
+       "minimum": 1.0,
+       "type": "integer"
+      },
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Transporter Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "transporter_ids"
+    ],
+    "title": "LoadAsk",
+    "type": "object"
+   },
+   "LoadChange": {
+    "additionalProperties": false,
+    "properties": {
+     "open_to_all": {
+      "title": "Open To All",
+      "type": "boolean"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     }
+    },
+    "title": "LoadChange",
+    "type": "object"
+   },
+   "LoadCreate": {
+    "additionalProperties": false,
+    "properties": {
+     "basis": {
+      "enum": [
+       "per_ton",
+       "full_truck"
+      ],
+      "title": "Basis",
+      "type": "string"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "destination": {
+      "$ref": "#/components/schemas/PlaceIn"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "material": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Material",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "open_to_all": {
+      "default": false,
+      "title": "Open To All",
+      "type": "boolean"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/PlaceIn"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "transporter_ids": {
+      "items": {
+       "maximum": 2147483647.0,
+       "minimum": 1.0,
+       "type": "integer"
+      },
+      "maxItems": 50,
+      "title": "Transporter Ids",
+      "type": "array"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "default": 1,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "exclusiveMinimum": 0.0,
+      "maximum": 1000.0,
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "origin",
+     "destination",
+     "material",
+     "weight_t",
+     "loading_at",
+     "basis",
+     "quote_by"
+    ],
+    "title": "LoadCreate",
+    "type": "object"
+   },
+   "LoadDetail": {
+    "properties": {
+     "asked": {
+      "default": 0,
+      "title": "Asked",
+      "type": "integer"
+     },
+     "awards": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AwardOut"
+      },
+      "title": "Awards",
+      "type": "array"
+     },
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "cancel_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancel Reason"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "destination": {
+      "$ref": "#/components/schemas/PlaceOut"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "lowest": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lowest"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "open_to_all": {
+      "title": "Open To All",
+      "type": "boolean"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/PlaceOut"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "rates": {
+      "default": 0,
+      "title": "Rates",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "origin",
+     "destination",
+     "distance_km",
+     "material",
+     "weight_t",
+     "vehicles",
+     "loading_at",
+     "basis",
+     "quote_by",
+     "open_to_all",
+     "created_at"
+    ],
+    "title": "LoadDetail",
+    "type": "object"
+   },
+   "LoadOut": {
+    "description": "The company's own view.",
+    "properties": {
+     "asked": {
+      "default": 0,
+      "title": "Asked",
+      "type": "integer"
+     },
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "cancel_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancel Reason"
+     },
+     "contact": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ContactOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "destination": {
+      "$ref": "#/components/schemas/PlaceOut"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "number"
+     },
+     "external_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Ref"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "lowest": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lowest"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "open_to_all": {
+      "title": "Open To All",
+      "type": "boolean"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/PlaceOut"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "rates": {
+      "default": 0,
+      "title": "Rates",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "status",
+     "origin",
+     "destination",
+     "distance_km",
+     "material",
+     "weight_t",
+     "vehicles",
+     "loading_at",
+     "basis",
+     "quote_by",
+     "open_to_all",
+     "created_at"
+    ],
+    "title": "LoadOut",
+    "type": "object"
+   },
+   "LoadPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/LoadOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "LoadPage",
     "type": "object"
    },
    "LocationOut": {
@@ -1725,6 +3226,221 @@
      "scopes"
     ],
     "title": "MeOut",
+    "type": "object"
+   },
+   "MyAward": {
+    "properties": {
+     "assign_by": {
+      "format": "date-time",
+      "title": "Assign By",
+      "type": "string"
+     },
+     "driver": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "rate": {
+      "title": "Rate",
+      "type": "number"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "trip_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trip Id"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "id",
+     "rate",
+     "status",
+     "assign_by"
+    ],
+    "title": "MyAward",
+    "type": "object"
+   },
+   "MyRate": {
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "quoted_at": {
+      "format": "date-time",
+      "title": "Quoted At",
+      "type": "string"
+     },
+     "rate": {
+      "title": "Rate",
+      "type": "number"
+     },
+     "reach_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reach At"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rate",
+     "vehicles",
+     "quoted_at"
+    ],
+    "title": "MyRate",
+    "type": "object"
+   },
+   "NearLoad": {
+    "properties": {
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "destination": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "distance_km": {
+      "title": "Distance Km",
+      "type": "integer"
+     },
+     "goes_your_way": {
+      "title": "Goes Your Way",
+      "type": "boolean"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "loading_at": {
+      "format": "date-time",
+      "title": "Loading At",
+      "type": "string"
+     },
+     "material": {
+      "title": "Material",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "origin": {
+      "$ref": "#/components/schemas/AreaOut"
+     },
+     "quote_by": {
+      "format": "date-time",
+      "title": "Quote By",
+      "type": "string"
+     },
+     "truck_km": {
+      "title": "Truck Km",
+      "type": "integer"
+     },
+     "vehicle_type": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle Type"
+     },
+     "vehicles": {
+      "title": "Vehicles",
+      "type": "integer"
+     },
+     "weight_t": {
+      "title": "Weight T",
+      "type": "number"
+     }
+    },
+    "required": [
+     "id",
+     "origin",
+     "destination",
+     "distance_km",
+     "material",
+     "weight_t",
+     "vehicles",
+     "loading_at",
+     "basis",
+     "quote_by",
+     "truck_km",
+     "goes_your_way"
+    ],
+    "title": "NearLoad",
+    "type": "object"
+   },
+   "NearLoadsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NearLoad"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "NearLoadsOut",
     "type": "object"
    },
    "NearbyGrant": {
@@ -1870,6 +3586,216 @@
      "available"
     ],
     "title": "NearbyTruck",
+    "type": "object"
+   },
+   "NewsItem": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "destination": {
+      "title": "Destination",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "load_id": {
+      "title": "Load Id",
+      "type": "integer"
+     },
+     "origin": {
+      "title": "Origin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "load_id",
+     "kind",
+     "at",
+     "origin",
+     "destination"
+    ],
+    "title": "NewsItem",
+    "type": "object"
+   },
+   "NewsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/NewsItem"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "NewsOut",
+    "type": "object"
+   },
+   "OfferOut": {
+    "properties": {
+     "counter_rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Counter Rate"
+     },
+     "decline_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decline Reason"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     },
+     "quoted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quoted At"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     },
+     "reach_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reach At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "transporter": {
+      "title": "Transporter",
+      "type": "string"
+     },
+     "transporter_id": {
+      "title": "Transporter Id",
+      "type": "integer"
+     },
+     "truck_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Truck Km"
+     },
+     "vehicles": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicles"
+     }
+    },
+    "required": [
+     "id",
+     "transporter_id",
+     "transporter",
+     "status"
+    ],
+    "title": "OfferOut",
+    "type": "object"
+   },
+   "OfferPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/OfferOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "OfferPage",
     "type": "object"
    },
    "OtpStartIn": {
@@ -2037,6 +3963,49 @@
     "title": "OwnPhoneIn",
     "type": "object"
    },
+   "PartyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 160,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
+     }
+    },
+    "title": "PartyIn",
+    "type": "object"
+   },
    "PasswordChange": {
     "additionalProperties": false,
     "properties": {
@@ -2171,6 +4140,17 @@
       "title": "At",
       "type": "string"
      },
+     "battery_pct": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Battery Pct"
+     },
      "lat": {
       "title": "Lat",
       "type": "number"
@@ -2200,6 +4180,168 @@
     "title": "PingIn",
     "type": "object"
    },
+   "PlaceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "area": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Area",
+      "type": "string"
+     },
+     "lat": {
+      "maximum": 90.0,
+      "minimum": -90.0,
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "maximum": 180.0,
+      "minimum": -180.0,
+      "title": "Lon",
+      "type": "number"
+     },
+     "pincode": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9 -]{2,9}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
+     "radius_m": {
+      "default": 1000,
+      "maximum": 20000.0,
+      "minimum": 50.0,
+      "title": "Radius M",
+      "type": "number"
+     },
+     "state": {
+      "enum": [
+       "Andaman and Nicobar",
+       "Andhra Pradesh",
+       "Arunachal Pradesh",
+       "Assam",
+       "Bihar",
+       "Chandigarh",
+       "Chhattisgarh",
+       "Dadra, Daman and Diu",
+       "Delhi",
+       "Goa",
+       "Gujarat",
+       "Haryana",
+       "Himachal Pradesh",
+       "Jammu and Kashmir",
+       "Jharkhand",
+       "Karnataka",
+       "Kerala",
+       "Ladakh",
+       "Lakshadweep",
+       "Madhya Pradesh",
+       "Maharashtra",
+       "Manipur",
+       "Meghalaya",
+       "Mizoram",
+       "Nagaland",
+       "Odisha",
+       "Puducherry",
+       "Punjab",
+       "Rajasthan",
+       "Sikkim",
+       "Tamil Nadu",
+       "Telangana",
+       "Tripura",
+       "Uttar Pradesh",
+       "Uttarakhand",
+       "West Bengal",
+       "Bangladesh",
+       "Bhutan",
+       "Nepal"
+      ],
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "area",
+     "state"
+    ],
+    "title": "PlaceIn",
+    "type": "object"
+   },
+   "PlaceOut": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "area": {
+      "title": "Area",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "pincode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pincode"
+     },
+     "radius_m": {
+      "title": "Radius M",
+      "type": "number"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "radius_m",
+     "area",
+     "state"
+    ],
+    "title": "PlaceOut",
+    "type": "object"
+   },
    "PositionOut": {
     "properties": {
      "accuracy_m": {
@@ -2223,6 +4365,17 @@
       "title": "At",
       "type": "string"
      },
+     "battery_pct": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Battery Pct"
+     },
      "lat": {
       "title": "Lat",
       "type": "number"
@@ -2234,6 +4387,17 @@
      "source": {
       "title": "Source",
       "type": "string"
+     },
+     "speed_kmh": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Speed Kmh"
      },
      "stale": {
       "default": false,
@@ -2346,6 +4510,167 @@
     "title": "PushTokenIn",
     "type": "object"
    },
+   "QuoteOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "rate": {
+      "title": "Rate",
+      "type": "number"
+     },
+     "reach_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reach At"
+     },
+     "side": {
+      "title": "Side",
+      "type": "string"
+     },
+     "vehicles": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicles"
+     }
+    },
+    "required": [
+     "side",
+     "kind",
+     "rate",
+     "created_at"
+    ],
+    "title": "QuoteOut",
+    "type": "object"
+   },
+   "QuotePage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/QuoteOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "page": {
+      "title": "Page",
+      "type": "integer"
+     },
+     "page_size": {
+      "title": "Page Size",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "page",
+     "page_size"
+    ],
+    "title": "QuotePage",
+    "type": "object"
+   },
+   "RateIn": {
+    "additionalProperties": false,
+    "properties": {
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "rate": {
+      "exclusiveMinimum": 0.0,
+      "ge": 0.01,
+      "maximum": 10000000.0,
+      "title": "Rate",
+      "type": "number"
+     },
+     "reach_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reach At"
+     },
+     "vehicles": {
+      "default": 1,
+      "maximum": 20.0,
+      "minimum": 1.0,
+      "title": "Vehicles",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "rate"
+    ],
+    "title": "RateIn",
+    "type": "object"
+   },
+   "ReasonIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "title": "ReasonIn",
+    "type": "object"
+   },
    "ReleaseOut": {
     "properties": {
      "created_at": {
@@ -2449,6 +4774,226 @@
      "items"
     ],
     "title": "ReleasePage",
+    "type": "object"
+   },
+   "ShareLinkOut": {
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "ShareLinkOut",
+    "type": "object"
+   },
+   "SharePointOut": {
+    "properties": {
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "at"
+    ],
+    "title": "SharePointOut",
+    "type": "object"
+   },
+   "ShareView": {
+    "description": "All a customer with the link may know (HLD \u00a715.9).",
+    "properties": {
+     "arrived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Arrived At"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "company": {
+      "title": "Company",
+      "type": "string"
+     },
+     "destination": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeofenceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "eta_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eta At"
+     },
+     "left_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Left At"
+     },
+     "position": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SharePointOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "remaining_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Remaining Km"
+     },
+     "stale": {
+      "default": false,
+      "title": "Stale",
+      "type": "boolean"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "vehicle_no": {
+      "title": "Vehicle No",
+      "type": "string"
+     }
+    },
+    "required": [
+     "vehicle_no",
+     "company",
+     "status"
+    ],
+    "title": "ShareView",
+    "type": "object"
+   },
+   "SuggestionOut": {
+    "properties": {
+     "free_trucks": {
+      "title": "Free Trucks",
+      "type": "integer"
+     },
+     "going_to": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Going To",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "trips": {
+      "title": "Trips",
+      "type": "integer"
+     },
+     "truck_km": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Truck Km"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "free_trucks",
+     "trips"
+    ],
+    "title": "SuggestionOut",
+    "type": "object"
+   },
+   "SuggestionsOut": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SuggestionOut"
+      },
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "items"
+    ],
+    "title": "SuggestionsOut",
     "type": "object"
    },
    "TeamUserCreate": {
@@ -3097,12 +5642,53 @@
     "title": "TransporterUpdate",
     "type": "object"
    },
+   "TripClose": {
+    "additionalProperties": false,
+    "properties": {
+     "comment": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Comment"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     }
+    },
+    "title": "TripClose",
+    "type": "object"
+   },
    "TripCreate": {
     "properties": {
      "destination": {
       "anyOf": [
        {
         "$ref": "#/components/schemas/GeofenceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "details": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripDetails"
        },
        {
         "type": "null"
@@ -3156,6 +5742,262 @@
     "title": "TripCreate",
     "type": "object"
    },
+   "TripDetails": {
+    "additionalProperties": false,
+    "description": "The load's paperwork (HLD \u00a715.8). In a PATCH a key not sent stays and a null removes it.",
+    "properties": {
+     "bill_to": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BillToIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "consignee": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartyIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "consignor": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartyIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "currency": {
+      "anyOf": [
+       {
+        "maxLength": 10,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Currency"
+     },
+     "custom": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "anyOf": [
+          {
+           "maxLength": 200,
+           "type": "string"
+          },
+          {
+           "type": "null"
+          }
+         ]
+        },
+        "maxProperties": 30,
+        "propertyNames": {
+         "maxLength": 40,
+         "minLength": 1
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Custom"
+     },
+     "driver_name": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Driver Name"
+     },
+     "freight_value": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Freight Value"
+     },
+     "gross_weight": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gross Weight"
+     },
+     "invoices": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/TripInvoice"
+        },
+        "maxItems": 40,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Invoices"
+     },
+     "is_round_trip": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Round Trip"
+     },
+     "lr_number": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lr Number"
+     },
+     "net_weight": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Weight"
+     },
+     "transporter": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PartyIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "trip_type": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trip Type"
+     }
+    },
+    "title": "TripDetails",
+    "type": "object"
+   },
+   "TripInvoice": {
+    "additionalProperties": false,
+    "properties": {
+     "eway_bill_no": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Eway Bill No"
+     },
+     "invoice_number": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Invoice Number"
+     },
+     "po_number": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Po Number"
+     },
+     "so_number": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "So Number"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "maximum": 1000000000000.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "title": "TripInvoice",
+    "type": "object"
+   },
    "TripOut": {
     "properties": {
      "closed_at": {
@@ -3170,10 +6012,54 @@
       ],
       "title": "Closed At"
      },
+     "closure": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ClosureOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "destination": {
       "anyOf": [
        {
         "$ref": "#/components/schemas/GeofenceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "destination_arrived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Destination Arrived At"
+     },
+     "destination_left_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Destination Left At"
+     },
+     "details": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripDetails"
        },
        {
         "type": "null"
@@ -3194,6 +6080,16 @@
      "driver_number": {
       "title": "Driver Number",
       "type": "string"
+     },
+     "end_point": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripPointOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "external_ref": {
       "anyOf": [
@@ -3231,6 +6127,40 @@
       "anyOf": [
        {
         "$ref": "#/components/schemas/GeofenceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "origin_arrived_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origin Arrived At"
+     },
+     "origin_left_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Origin Left At"
+     },
+     "start_point": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TripPointOut"
        },
        {
         "type": "null"
@@ -3292,6 +6222,46 @@
     "title": "TripPage",
     "type": "object"
    },
+   "TripPointOut": {
+    "properties": {
+     "accuracy_m": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Accuracy M"
+     },
+     "at": {
+      "format": "date-time",
+      "title": "At",
+      "type": "string"
+     },
+     "lat": {
+      "title": "Lat",
+      "type": "number"
+     },
+     "lon": {
+      "title": "Lon",
+      "type": "number"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     }
+    },
+    "required": [
+     "lat",
+     "lon",
+     "at",
+     "source"
+    ],
+    "title": "TripPointOut",
+    "type": "object"
+   },
    "TripRef": {
     "properties": {
      "destination": {
@@ -3331,19 +6301,71 @@
    },
    "TripUpdate": {
     "additionalProperties": false,
-    "description": "The ERP opens a trip under a placeholder plate and sends the real one later.",
+    "description": "Only what is sent changes. The ERP opens a trip under a placeholder plate and sends the real one later.",
     "properties": {
+     "destination": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeofenceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "details": {
+      "$ref": "#/components/schemas/TripDetails"
+     },
+     "driver_number": {
+      "default": "",
+      "maxLength": 15,
+      "minLength": 10,
+      "title": "Driver Number",
+      "type": "string"
+     },
+     "origin": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeofenceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "vehicle_no": {
+      "default": "",
       "maxLength": 40,
       "minLength": 1,
       "title": "Vehicle No",
       "type": "string"
      }
     },
+    "title": "TripUpdate",
+    "type": "object"
+   },
+   "TruckIn": {
+    "additionalProperties": false,
+    "properties": {
+     "driver_id": {
+      "maximum": 2147483647.0,
+      "minimum": 1.0,
+      "title": "Driver Id",
+      "type": "integer"
+     },
+     "vehicle_no": {
+      "maxLength": 40,
+      "minLength": 4,
+      "pattern": "^[A-Za-z0-9](?:[ -]*[A-Za-z0-9]){3,}$",
+      "title": "Vehicle No",
+      "type": "string"
+     }
+    },
     "required": [
+     "driver_id",
      "vehicle_no"
     ],
-    "title": "TripUpdate",
+    "title": "TruckIn",
     "type": "object"
    },
    "UpdateOffer": {
@@ -3876,6 +6898,50 @@
      }
     },
     "summary": "Enrol Verify",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/loads": {
+   "get": {
+    "description": "Loads his company opened to all its transporters, near his truck, while he is free (HLD \u00a722.5).",
+    "operationId": "loads_near_me_api_v1_app_loads_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NearLoadsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Loads Near Me",
     "tags": [
      "Driver app"
     ]
@@ -5596,6 +8662,876 @@
     ]
    }
   },
+  "/api/v1/loads": {
+   "get": {
+    "operationId": "list_loads_api_v1_loads_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^(open|confirmed|done|cancelled)$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 25,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Loads",
+    "tags": [
+     "Load enquiries"
+    ]
+   },
+   "post": {
+    "operationId": "create_load_api_v1_loads_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoadCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Load",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/suggestions": {
+   "get": {
+    "description": "Whom to ask. Where trucks are comes only with `drivers:read`, as in GET /drivers/nearby.",
+    "operationId": "suggestions_api_v1_loads_suggestions_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to_lat",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 90,
+         "minimum": -90,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To Lat"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to_lon",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 180,
+         "minimum": -180,
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To Lon"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestionsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Suggestions",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}": {
+   "get": {
+    "operationId": "get_load_api_v1_loads__load_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Load",
+    "tags": [
+     "Load enquiries"
+    ]
+   },
+   "patch": {
+    "operationId": "change_load_api_v1_loads__load_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoadChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Change Load",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/ask": {
+   "post": {
+    "operationId": "ask_more_api_v1_loads__load_id__ask_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoadAsk"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask More",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/award": {
+   "post": {
+    "operationId": "award_api_v1_loads__load_id__award_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AwardIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Award",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/awards/{award_id}/release": {
+   "post": {
+    "operationId": "release_api_v1_loads__load_id__awards__award_id__release_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "award_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Award Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Release",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/cancel": {
+   "post": {
+    "operationId": "cancel_api_v1_loads__load_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cancel",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/offers": {
+   "get": {
+    "description": "The comparison: rates first, cheapest first.",
+    "operationId": "offers_api_v1_loads__load_id__offers_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OfferPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Offers",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/offers/{offer_id}/counter": {
+   "post": {
+    "operationId": "counter_api_v1_loads__load_id__offers__offer_id__counter_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "offer_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Offer Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CounterIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Counter",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
+  "/api/v1/loads/{load_id}/offers/{offer_id}/history": {
+   "get": {
+    "operationId": "history_api_v1_loads__load_id__offers__offer_id__history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "offer_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Offer Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/QuotePage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "History",
+    "tags": [
+     "Load enquiries"
+    ]
+   }
+  },
   "/api/v1/pings": {
    "post": {
     "description": "Accepted immediately; the worker screens and fuses. A queue outage is a 503, never a\nsilent drop, so the device keeps the batch and retries.",
@@ -5765,6 +9701,50 @@
     "summary": "Provider Webhook",
     "tags": [
      "Providers"
+    ]
+   }
+  },
+  "/api/v1/share": {
+   "get": {
+    "description": "Public. A forged token is refused without a database read; every refusal looks the same.",
+    "operationId": "shared_trip_api_v1_share_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShareView"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Shared Trip",
+    "tags": [
+     "Share link"
     ]
    }
   },
@@ -6897,6 +10877,430 @@
     ]
    }
   },
+  "/api/v1/transporter/loads": {
+   "get": {
+    "operationId": "list_loads_api_v1_transporter_loads_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "show",
+      "required": false,
+      "schema": {
+       "default": "live",
+       "pattern": "^(live|won|past|open)$",
+       "title": "Show",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HisLoadPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Loads",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/news": {
+   "get": {
+    "description": "What the phone turns into notices after a nudge or a check-in.",
+    "operationId": "news_api_v1_transporter_loads_news_get",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "News",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/{load_id}": {
+   "get": {
+    "operationId": "get_load_api_v1_transporter_loads__load_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HisLoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Load",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/{load_id}/accept": {
+   "post": {
+    "operationId": "accept_counter_api_v1_transporter_loads__load_id__accept_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AcceptIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HisLoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Accept Counter",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/{load_id}/decline": {
+   "post": {
+    "operationId": "decline_api_v1_transporter_loads__load_id__decline_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeclineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Decline",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/{load_id}/rate": {
+   "post": {
+    "operationId": "give_rate_api_v1_transporter_loads__load_id__rate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RateIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HisLoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Give Rate",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/loads/{load_id}/truck": {
+   "post": {
+    "operationId": "choose_truck_api_v1_transporter_loads__load_id__truck_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "load_id",
+      "required": true,
+      "schema": {
+       "maximum": 2147483647,
+       "minimum": 1,
+       "title": "Load Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TruckIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HisLoadDetail"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Choose Truck",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
   "/api/v1/transporter/login": {
    "post": {
     "operationId": "login_api_v1_transporter_login_post",
@@ -7195,6 +11599,52 @@
      }
     },
     "summary": "Own Phone",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/push-token": {
+   "post": {
+    "operationId": "save_push_token_api_v1_transporter_push_token_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PushTokenIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Push Token",
     "tags": [
      "Transporter portal"
     ]
@@ -8021,6 +12471,41 @@
      },
      {
       "in": "query",
+      "name": "external_ref",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 80,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "External Ref"
+      }
+     },
+     {
+      "in": "query",
+      "name": "driver_number",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 20,
+         "pattern": "^\\+?(?:[\\s().-]*\\d){10,15}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Driver Number"
+      }
+     },
+     {
+      "in": "query",
       "name": "page",
       "required": false,
       "schema": {
@@ -8268,6 +12753,23 @@
       }
      }
     ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/TripClose"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
     "responses": {
      "200": {
       "content": {
@@ -8675,6 +13177,151 @@
     "summary": "Progress",
     "tags": [
      "Trips"
+    ]
+   }
+  },
+  "/api/v1/trips/{trip_id}/share": {
+   "delete": {
+    "operationId": "stop_sharing_api_v1_trips__trip_id__share_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Stop Sharing",
+    "tags": [
+     "Share link"
+    ]
+   },
+   "get": {
+    "operationId": "current_share_api_v1_trips__trip_id__share_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShareLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Current Share",
+    "tags": [
+     "Share link"
+    ]
+   },
+   "post": {
+    "operationId": "start_sharing_api_v1_trips__trip_id__share_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ShareLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start Sharing",
+    "tags": [
+     "Share link"
     ]
    }
   },

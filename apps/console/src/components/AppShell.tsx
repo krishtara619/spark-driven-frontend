@@ -1,4 +1,4 @@
-import { Building2, CircleUser, Handshake, LogOut, MapPinned, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
+import { Building2, CircleUser, Handshake, LogOut, MapPinned, Package, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
@@ -9,6 +9,7 @@ import { cx, SPRING } from "./ui";
 /** Nav is a convenience; every page is also refused by the API (403) without the scope. */
 const TENANT_LINKS = [
   { to: "/trips", label: "Trips", Icon: Truck, scope: "trips:read" },
+  { to: "/loads", label: "Loads", Icon: Package, scope: "trips:read" },
   { to: "/drivers", label: "Drivers", Icon: Users, scope: "drivers:read" },
   { to: "/transporters", label: "Transporters", Icon: Handshake, scope: "drivers:read" },
 ];
