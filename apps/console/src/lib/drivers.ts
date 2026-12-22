@@ -20,7 +20,7 @@ export const cleanNumber = (raw: string) => raw.replace(/[^\d+]/g, "");
 
 export function inviteMessage(company: string, code: string): string {
   return (
-    `${company} uses the Spark driver app to see your truck's location during trips.\n` +
+    `${company} uses the iSoch Track app to see your truck's location during trips.\n` +
     `Install the app, open it and enter this code: ${code}\n` +
     `You can stop sharing at any time in the app.\n` +
     `Spark ऐप इंस्टॉल करें, खोलें और ऊपर दिया गया कोड डालें। आप ऐप में कभी भी शेयर करना बंद कर सकते हैं।`

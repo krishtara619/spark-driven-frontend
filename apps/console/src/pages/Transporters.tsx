@@ -138,17 +138,21 @@ export function Transporters() {
   );
 }
 
-type Patch = { name?: string; status?: "active" | "disabled"; password?: string };
+type Patch = { number?: string; name?: string; status?: "active" | "disabled"; password?: string };
 
 function TransporterPanel({ row: t, onClose }: { row: Transporter; onClose: () => void }) {
   const qc = useQueryClient();
   const [name, setName] = useState(t.name);
+  const [number, setNumber] = useState(t.number);
   const [password, setPassword] = useState("");
+  const renumbered = cleanNumber(number) !== cleanNumber(t.number);
+  const renamed = !!name.trim() && name.trim() !== t.name;
   const [saved, setSaved] = useState("");
   const update = useMutation({
     mutationFn: (body: Patch) => unwrap(api.PATCH("/api/v1/transporters/{transporter_id}", { params: { path: { transporter_id: t.id } }, body })),
-    onSuccess: (_, body) => {
-      setSaved(body.password ? "Password set. He has been signed out everywhere." : "Saved.");
+    onSuccess: (out, body) => {
+      if (body.number) setNumber(out.number);
+      setSaved(body.password ? "Password set. He has been signed out everywhere." : body.number ? "Saved. He has been signed out; he signs in with the new number." : "Saved.");
       setPassword("");
       void qc.invalidateQueries({ queryKey: [KEY] });
       void qc.invalidateQueries({ queryKey: ["drivers"] });
@@ -166,14 +170,17 @@ function TransporterPanel({ row: t, onClose }: { row: Transporter; onClose: () =
           className="space-y-3"
           onSubmit={(e: FormEvent) => {
             e.preventDefault();
-            go({ name: name.trim() });
+            go({ ...(renamed ? { name: name.trim() } : {}), ...(renumbered ? { number: cleanNumber(number) } : {}) });
           }}
         >
           <Field label="Name" hint="Also shown on his drivers">
             <Input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
-          <Button type="submit" tone="ghost" disabled={update.isPending || !name.trim() || name.trim() === t.name}>
-            Save name
+          <Field label="Mobile number" hint={renumbered ? "Saving signs him out; he signs in with the new number." : "He signs in with this number"}>
+            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={number} onChange={(e) => setNumber(e.target.value)} />
+          </Field>
+          <Button type="submit" tone="ghost" disabled={update.isPending || !name.trim() || !(renamed || renumbered)}>
+            Save
           </Button>
         </form>
 

@@ -9,8 +9,9 @@ import { useMe } from "../../lib/auth";
 import { dateTime, timeAgo } from "../../lib/format";
 import { teamError } from "../../lib/team";
 import { initials, type PingMood, pingPulse, share } from "../../lib/tenantView";
+import { TenantWhatsApp } from "./TenantWhatsApp";
 
-const SCOPES = ["trips:read", "trips:write", "consent:read", "consent:write", "webhooks:manage"] as const;
+const SCOPES = ["trips:read", "trips:write", "drivers:read", "drivers:write", "consent:read", "consent:write", "webhooks:manage"] as const;
 const ROLES = ["owner", "operator", "viewer"] as const;
 const PAGE_SIZE = 10;
 const n = (v: number) => v.toLocaleString();
@@ -71,6 +72,7 @@ export function AdminTenant() {
       </div>
 
       <Settings tenant={t} />
+      <TenantWhatsApp tenantId={t.id} />
       <div className="grid gap-4 xl:grid-cols-2">
         <ApiKeys tenantId={t.id} />
         <Users tenantId={t.id} />
@@ -301,7 +303,14 @@ function ApiKeys({ tenantId }: { tenantId: number }) {
   const toggle = (s: string) => setScopes((cur) => (cur.includes(s) ? cur.filter((x) => x !== s) : [...cur, s]));
 
   return (
-    <Card title={`API keys${keys.data ? ` (${keys.data.total})` : ""}`}>
+    <Card
+      title={`API keys${keys.data ? ` (${keys.data.total})` : ""}`}
+      actions={
+        <a href="/api/partner/docs" target="_blank" rel="noreferrer" className="text-sm text-brand underline-offset-2 hover:underline">
+          API guide for partners
+        </a>
+      }
+    >
       {fresh && (
         <div className="mb-4 space-y-2 rounded-lg border border-amber-400/50 bg-amber-50 p-3 text-sm dark:bg-amber-950/40">
           <p className="font-semibold">Copy this key now — it is never shown again.</p>

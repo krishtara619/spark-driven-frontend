@@ -7,11 +7,11 @@ import { type Picked, TransporterPicker } from "../../components/TransporterPick
 import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, Skeleton, SkeletonLines } from "../../components/ui";
 import { api, type Driver, type Invite, isStatus, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
-import { driverRefused, presence } from "../../lib/drivers";
+import { cleanNumber, driverRefused, presence } from "../../lib/drivers";
 import { dateTime, timeAgo } from "../../lib/format";
 import { DriverStatus, FreeBadge, InviteCode, PresenceDot } from "./DriverBits";
 
-type Patch = { name?: string; vehicle_no?: string | null; transporter_id?: number | null; tracking?: "auto" | "always" | "off"; status?: "active" | "disabled" };
+type Patch = { number?: string; name?: string; vehicle_no?: string | null; transporter_id?: number | null; tracking?: "auto" | "always" | "off"; status?: "active" | "disabled" };
 
 const TRACKING = [
   { value: "auto", label: "Auto", hint: "Shares when the driver taps “Free for load”, and during trips." },
@@ -68,7 +68,7 @@ export function DriverDetail() {
         <FreeBadge free={d.available} />
         <span className="text-sm text-muted">{d.number}</span>
       </div>
-      {update.error && <ErrorNote error={new Error(driverRefused(update.error))} />}
+      {update.error && <ErrorNote error={new Error(isStatus(update.error, 409) ? "Another driver already has this number." : driverRefused(update.error))} />}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title="Phone and consent">
@@ -163,23 +163,25 @@ export function DriverDetail() {
 }
 
 function EditDetails({ driver, pending, onSave }: { driver: Driver; pending: boolean; onSave: (body: Patch) => void }) {
-  const initial = { name: driver.name, vehicle_no: driver.vehicle_no ?? "" };
+  const initial = { number: driver.number, name: driver.name, vehicle_no: driver.vehicle_no ?? "" };
   const ownerOf = (d: Driver): Picked => (d.transporter_id ? { id: d.transporter_id, name: d.transporter_ref ?? `Transporter ${d.transporter_id}` } : null);
   const [f, setF] = useState(initial);
   const [owner, setOwner] = useState<Picked>(ownerOf(driver));
   useEffect(() => {
-    setF({ name: driver.name, vehicle_no: driver.vehicle_no ?? "" });
+    setF({ number: driver.number, name: driver.name, vehicle_no: driver.vehicle_no ?? "" });
     setOwner(ownerOf(driver));
   }, [driver]);
   const on = (k: keyof typeof initial) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
   const moved = (owner?.id ?? null) !== (driver.transporter_id ?? null);
-  const dirty = f.name !== initial.name || f.vehicle_no !== initial.vehicle_no || moved;
+  const renumbered = cleanNumber(f.number) !== cleanNumber(initial.number);
+  const dirty = f.name !== initial.name || f.vehicle_no !== initial.vehicle_no || moved || renumbered;
   const submit = (e: FormEvent) => {
     e.preventDefault();
     onSave({
       name: f.name.trim(),
       vehicle_no: f.vehicle_no.trim().toUpperCase().replace(/\s+/g, "") || null,
       ...(moved ? { transporter_id: owner?.id ?? null } : {}),
+      ...(renumbered ? { number: cleanNumber(f.number) } : {}),
     });
   };
   return (
@@ -188,6 +190,18 @@ function EditDetails({ driver, pending, onSave }: { driver: Driver; pending: boo
         <div className="space-y-3">
           <Field label="Name">
             <Input required maxLength={120} value={f.name} onChange={on("name")} />
+          </Field>
+          <Field
+            label="Mobile number"
+            hint={
+              !renumbered
+                ? undefined
+                : driver.status === "active"
+                  ? "Saving signs his phone out. Give him a new invite code for the new number."
+                  : "His invite code stays the same."
+            }
+          >
+            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} />
           </Field>
           <Field label="Vehicle number">
             <Input maxLength={40} value={f.vehicle_no} onChange={on("vehicle_no")} />

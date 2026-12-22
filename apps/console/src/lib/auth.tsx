@@ -46,6 +46,15 @@ export function RequireOwner({ children }: { children: ReactNode }) {
   return me.data?.role === "owner" ? children : <Navigate to="/trips" replace />;
 }
 
+/** UI guard only; the API refuses the same call (403). A page the role cannot use sends him to one he can. */
+export function RequireScope({ scope, children }: { scope: string; children: ReactNode }) {
+  const me = useMe();
+  if (me.isPending) return null;
+  const scopes = me.data?.scopes ?? [];
+  if (scopes.includes(scope)) return children;
+  return <Navigate to={scope !== "trips:read" && scopes.includes("trips:read") ? "/trips" : "/account"} replace />;
+}
+
 /** UI guard only; every admin route is also refused by the API (403) for anyone else. */
 export function RequirePlatformAdmin({ children }: { children: ReactNode }) {
   const me = useMe();

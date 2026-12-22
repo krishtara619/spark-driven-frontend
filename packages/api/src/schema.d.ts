@@ -127,7 +127,7 @@ export interface paths {
         /**
          * Enrol Start
          * @description Sends a one-time code to the number the tenant registered; the app never names a number.
-         *     With WHATSAPP_CODES=false it only checks the invite.
+         *     When his company asks for no code (HLD §13.4, §24) it only checks the invite.
          */
         post: operations["enrol_start_api_v1_app_enroll_start_post"];
         delete?: never;
@@ -1068,6 +1068,48 @@ export interface paths {
          */
         put: operations["grant_nearby_api_v1_tenants__tenant_id__users__user_id__transporter_nearby_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_tenants__tenant_id__whatsapp_get"];
+        /**
+         * Save
+         * @description The token is sealed here and never leaves again. No token on a later save keeps the saved one.
+         */
+        put: operations["save_api_v1_tenants__tenant_id__whatsapp_put"];
+        post?: never;
+        /** Remove */
+        delete: operations["remove_api_v1_tenants__tenant_id__whatsapp_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/whatsapp/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test
+         * @description One code message with a throwaway code, from the company's own saved sender.
+         */
+        post: operations["test_api_v1_tenants__tenant_id__whatsapp_test_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2344,11 +2386,13 @@ export interface components {
         };
         /**
          * DriverUpdate
-         * @description Only the fields sent change.
+         * @description Only the fields sent change. A new `number` signs his phone out (HLD §25).
          */
         DriverUpdate: {
             /** Name */
             name?: string | null;
+            /** Number */
+            number?: string | null;
             /** Status */
             status?: ("active" | "disabled") | null;
             /** Tracking */
@@ -3619,11 +3663,13 @@ export interface components {
         };
         /**
          * TransporterUpdate
-         * @description Only the fields sent change. A password or `disabled` signs him out everywhere.
+         * @description Only the fields sent change. A password, a new number or `disabled` signs him out everywhere.
          */
         TransporterUpdate: {
             /** Name */
             name?: string | null;
+            /** Number */
+            number?: string | null;
             /** Password */
             password?: string | null;
             /** Status */
@@ -3864,6 +3910,66 @@ export interface components {
             secret: string;
             /** Url */
             url: string;
+        };
+        /** WhatsAppOut */
+        WhatsAppOut: {
+            /** Codes */
+            codes: boolean;
+            /** Lang */
+            lang: string;
+            /** Link In */
+            link_in: string;
+            /** Link Template */
+            link_template: string;
+            /** Otp Template */
+            otp_template: string;
+            /** Phone Number Id */
+            phone_number_id: string | null;
+            /** Saved */
+            saved: boolean;
+            /** Token Saved */
+            token_saved: boolean;
+            /** Updated At */
+            updated_at: string | null;
+        };
+        /** WhatsAppSave */
+        WhatsAppSave: {
+            /** Access Token */
+            access_token?: string | null;
+            /**
+             * Codes
+             * @default false
+             */
+            codes: boolean;
+            /**
+             * Lang
+             * @default en
+             */
+            lang: string;
+            /**
+             * Link In
+             * @default button
+             * @enum {string}
+             */
+            link_in: "button" | "body";
+            /** Link Template */
+            link_template: string;
+            /** Otp Template */
+            otp_template: string;
+            /** Phone Number Id */
+            phone_number_id: string;
+        };
+        /** WhatsAppTest */
+        WhatsAppTest: {
+            /** Number */
+            number: string;
+        };
+        /** WhatsAppTestOut */
+        WhatsAppTestOut: {
+            /** Error */
+            error: string | null;
+            /** Sent */
+            sent: boolean;
         };
     };
     responses: never;
@@ -6144,6 +6250,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsoleUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_tenants__tenant_id__whatsapp_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_api_v1_tenants__tenant_id__whatsapp_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_api_v1_tenants__tenant_id__whatsapp_delete: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_api_v1_tenants__tenant_id__whatsapp_test_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppTest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTestOut"];
                 };
             };
             /** @description Validation Error */

@@ -103,7 +103,7 @@ export function TripNew() {
   );
 }
 
-function PlaceFields({ title, example, place, onChange }: { title: string; example: string; place: Place; onChange: (p: Place) => void }) {
+export function PlaceFields({ title, example, place, onChange }: { title: string; example: string; place: Place; onChange: (p: Place) => void }) {
   const on = (k: keyof Place) => (e: { target: { value: string } }) => onChange({ ...place, [k]: e.target.value });
   const needed = hasPlace(place);
   return (

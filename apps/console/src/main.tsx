@@ -12,7 +12,7 @@ import { AppShell } from "./components/AppShell";
 import { RouteError } from "./components/RouteError";
 import { SkeletonRows } from "./components/ui";
 import { isStatus } from "./lib/api";
-import { RequireAuth, RequireOwner, RequirePlatformAdmin } from "./lib/auth";
+import { RequireAuth, RequireOwner, RequirePlatformAdmin, RequireScope } from "./lib/auth";
 import { watchForNewBuild } from "./lib/staleBuild";
 import { RequireTransporter, TRANSPORTER_HOME, TRANSPORTER_LOGIN } from "./lib/transporterAuth";
 import { Account } from "./pages/Account";
@@ -41,6 +41,7 @@ const AdminAudit = lazy(() => import("./pages/admin/AdminAudit").then((m) => ({ 
 const Nearby = lazy(() => import("./pages/drivers/Nearby"));
 const TransportersNearby = lazy(() => import("./pages/TransportersNearby"));
 
+const can = (scope: string, page: ReactNode) => <RequireScope scope={scope}>{page}</RequireScope>;
 const admin = (page: ReactNode) => (
   <RequirePlatformAdmin>
     <Suspense fallback={<SkeletonRows />}>{page}</Suspense>
@@ -96,29 +97,31 @@ const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <Navigate to="/trips" replace /> },
-      { path: "/loads", element: <Loads /> },
-      { path: "/loads/new", element: <LoadNew /> },
-      { path: "/loads/:id", element: <LoadDetail /> },
-      { path: "/trips", element: <Trips /> },
-      { path: "/trips/new", element: <TripNew /> },
-      { path: "/trips/:id", element: <TripDetail /> },
-      { path: "/drivers", element: <Drivers /> },
+      { path: "/loads", element: can("trips:read", <Loads />) },
+      { path: "/loads/new", element: can("trips:write", <LoadNew />) },
+      { path: "/loads/:id", element: can("trips:read", <LoadDetail />) },
+      { path: "/trips", element: can("trips:read", <Trips />) },
+      { path: "/trips/new", element: can("trips:write", <TripNew />) },
+      { path: "/trips/:id", element: can("trips:read", <TripDetail />) },
+      { path: "/drivers", element: can("drivers:read", <Drivers />) },
       {
         path: "/drivers/nearby",
-        element: (
+        element: can(
+          "drivers:read",
           <Suspense fallback={<SkeletonRows />}>
             <Nearby />
-          </Suspense>
+          </Suspense>,
         ),
       },
-      { path: "/drivers/:id", element: <DriverDetail /> },
-      { path: "/transporters", element: <Transporters /> },
+      { path: "/drivers/:id", element: can("drivers:read", <DriverDetail />) },
+      { path: "/transporters", element: can("drivers:read", <Transporters />) },
       {
         path: "/transporters/nearby",
-        element: (
+        element: can(
+          "drivers:read",
           <Suspense fallback={<SkeletonRows />}>
             <TransportersNearby />
-          </Suspense>
+          </Suspense>,
         ),
       },
       {

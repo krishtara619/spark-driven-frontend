@@ -5,7 +5,7 @@ export const APK_TYPE = "application/vnd.android.package-archive";
 
 const WORDS: Record<string, string> = {
   not_an_apk: "This is not an Android app file. Upload the .apk that the build made.",
-  wrong_app: "This file is a different app, not the Spark driver app.",
+  wrong_app: "This file is a different app, not the iSoch Track app.",
   version_not_higher: "This build number is not higher than the last one. Build again with a higher -PappVersionCode.",
 };
 

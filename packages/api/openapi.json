@@ -1819,7 +1819,7 @@
    },
    "DriverUpdate": {
     "additionalProperties": false,
-    "description": "Only the fields sent change.",
+    "description": "Only the fields sent change. A new `number` signs his phone out (HLD \u00a725).",
     "properties": {
      "name": {
       "anyOf": [
@@ -1833,6 +1833,19 @@
        }
       ],
       "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
      },
      "status": {
       "anyOf": [
@@ -5595,7 +5608,7 @@
    },
    "TransporterUpdate": {
     "additionalProperties": false,
-    "description": "Only the fields sent change. A password or `disabled` signs him out everywhere.",
+    "description": "Only the fields sent change. A password, a new number or `disabled` signs him out everywhere.",
     "properties": {
      "name": {
       "anyOf": [
@@ -5609,6 +5622,19 @@
        }
       ],
       "title": "Name"
+     },
+     "number": {
+      "anyOf": [
+       {
+        "maxLength": 20,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Number"
      },
      "password": {
       "anyOf": [
@@ -6558,6 +6584,173 @@
     ],
     "title": "WebhookOut",
     "type": "object"
+   },
+   "WhatsAppOut": {
+    "properties": {
+     "codes": {
+      "title": "Codes",
+      "type": "boolean"
+     },
+     "lang": {
+      "title": "Lang",
+      "type": "string"
+     },
+     "link_in": {
+      "title": "Link In",
+      "type": "string"
+     },
+     "link_template": {
+      "title": "Link Template",
+      "type": "string"
+     },
+     "otp_template": {
+      "title": "Otp Template",
+      "type": "string"
+     },
+     "phone_number_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone Number Id"
+     },
+     "saved": {
+      "title": "Saved",
+      "type": "boolean"
+     },
+     "token_saved": {
+      "title": "Token Saved",
+      "type": "boolean"
+     },
+     "updated_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Updated At"
+     }
+    },
+    "required": [
+     "saved",
+     "token_saved",
+     "phone_number_id",
+     "otp_template",
+     "link_template",
+     "lang",
+     "link_in",
+     "codes",
+     "updated_at"
+    ],
+    "title": "WhatsAppOut",
+    "type": "object"
+   },
+   "WhatsAppSave": {
+    "additionalProperties": false,
+    "properties": {
+     "access_token": {
+      "anyOf": [
+       {
+        "pattern": "^[\\x21-\\x7e]{20,2000}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Access Token"
+     },
+     "codes": {
+      "default": false,
+      "title": "Codes",
+      "type": "boolean"
+     },
+     "lang": {
+      "default": "en",
+      "pattern": "^[a-z]{2,3}(_[A-Z]{2})?$",
+      "title": "Lang",
+      "type": "string"
+     },
+     "link_in": {
+      "default": "button",
+      "enum": [
+       "button",
+       "body"
+      ],
+      "title": "Link In",
+      "type": "string"
+     },
+     "link_template": {
+      "pattern": "^[a-z0-9_]{1,64}$",
+      "title": "Link Template",
+      "type": "string"
+     },
+     "otp_template": {
+      "pattern": "^[a-z0-9_]{1,64}$",
+      "title": "Otp Template",
+      "type": "string"
+     },
+     "phone_number_id": {
+      "pattern": "^\\d{5,32}$",
+      "title": "Phone Number Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phone_number_id",
+     "otp_template",
+     "link_template"
+    ],
+    "title": "WhatsAppSave",
+    "type": "object"
+   },
+   "WhatsAppTest": {
+    "additionalProperties": false,
+    "properties": {
+     "number": {
+      "maxLength": 24,
+      "title": "Number",
+      "type": "string"
+     }
+    },
+    "required": [
+     "number"
+    ],
+    "title": "WhatsAppTest",
+    "type": "object"
+   },
+   "WhatsAppTestOut": {
+    "properties": {
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "sent": {
+      "title": "Sent",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "sent",
+     "error"
+    ],
+    "title": "WhatsAppTestOut",
+    "type": "object"
    }
   }
  },
@@ -6822,7 +7015,7 @@
   },
   "/api/v1/app/enroll/start": {
    "post": {
-    "description": "Sends a one-time code to the number the tenant registered; the app never names a number.\nWith WHATSAPP_CODES=false it only checks the invite.",
+    "description": "Sends a one-time code to the number the tenant registered; the app never names a number.\nWhen his company asks for no code (HLD \u00a713.4, \u00a724) it only checks the invite.",
     "operationId": "enrol_start_api_v1_app_enroll_start_post",
     "requestBody": {
      "content": {
@@ -10493,6 +10686,225 @@
      }
     },
     "summary": "Grant Nearby",
+    "tags": [
+     "Admin"
+    ]
+   }
+  },
+  "/api/v1/tenants/{tenant_id}/whatsapp": {
+   "delete": {
+    "operationId": "remove_api_v1_tenants__tenant_id__whatsapp_delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove",
+    "tags": [
+     "Admin"
+    ]
+   },
+   "get": {
+    "operationId": "read_api_v1_tenants__tenant_id__whatsapp_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read",
+    "tags": [
+     "Admin"
+    ]
+   },
+   "put": {
+    "description": "The token is sealed here and never leaves again. No token on a later save keeps the saved one.",
+    "operationId": "save_api_v1_tenants__tenant_id__whatsapp_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WhatsAppSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save",
+    "tags": [
+     "Admin"
+    ]
+   }
+  },
+  "/api/v1/tenants/{tenant_id}/whatsapp/test": {
+   "post": {
+    "description": "One code message with a throwaway code, from the company's own saved sender.",
+    "operationId": "test_api_v1_tenants__tenant_id__whatsapp_test_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WhatsAppTest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppTestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Test",
     "tags": [
      "Admin"
     ]

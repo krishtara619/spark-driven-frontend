@@ -9,6 +9,7 @@ import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, w
 import { pointWhy, speedText, visitText } from "../lib/progress";
 import { type TripSource, useTripSource } from "../lib/tripSource";
 import { ShareCard } from "./ShareCard";
+import { TripEdit } from "./TripEdit";
 import { ClosureNote, PapersCard } from "./TripPapers";
 import { HaltsTable, MAP_HALTS, ProgressCard, useMapHalts, useProgress } from "./TripProgress";
 
@@ -82,6 +83,7 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
   const progress = useProgress(t);
   const halts = useMapHalts(t);
   const [closing, setClosing] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   return (
     <div className="stagger space-y-4">
@@ -96,7 +98,12 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
         <span className="text-sm text-muted">{[t.truck_ref, t.external_ref].filter(Boolean).join(" · ")}</span>
         <div className="ml-auto flex flex-wrap gap-2">
           <Refresh tripId={id} />
-          {manage && open(t) && !closing && (
+          {manage && open(t) && !closing && !editing && (
+            <Button tone="ghost" onClick={() => setEditing(true)}>
+              Edit trip
+            </Button>
+          )}
+          {manage && open(t) && !closing && !editing && (
             <Button tone="ghost" onClick={() => setClosing(true)}>
               Close trip
             </Button>
@@ -104,6 +111,7 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
         </div>
       </div>
       {manage && open(t) && closing && <CloseTrip trip={t} onCancel={() => setClosing(false)} />}
+      {manage && open(t) && editing && <TripEdit trip={t} onDone={() => setEditing(false)} />}
       <ClosureNote trip={t} />
 
       <div className="grid gap-4 lg:grid-cols-3">
