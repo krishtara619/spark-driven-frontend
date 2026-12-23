@@ -935,8 +935,8 @@
       "title": "Days"
      },
      "number": {
-      "maxLength": 15,
-      "minLength": 10,
+      "maxLength": 24,
+      "minLength": 1,
       "title": "Number",
       "type": "string"
      },
@@ -1107,7 +1107,7 @@
      },
      "number": {
       "maxLength": 24,
-      "pattern": "^\\+?(?:[\\s().-]*\\d){10,15}$",
+      "minLength": 1,
       "title": "Number",
       "type": "string"
      }
@@ -1272,6 +1272,7 @@
       "anyOf": [
        {
         "maxLength": 40,
+        "minLength": 1,
         "type": "string"
        },
        {
@@ -1906,6 +1907,7 @@
       "anyOf": [
        {
         "maxLength": 40,
+        "minLength": 1,
         "type": "string"
        },
        {
@@ -3902,6 +3904,7 @@
       "anyOf": [
        {
         "maxLength": 40,
+        "minLength": 1,
         "type": "string"
        },
        {
@@ -3954,6 +3957,7 @@
       "anyOf": [
        {
         "maxLength": 40,
+        "minLength": 1,
         "type": "string"
        },
        {
@@ -5722,8 +5726,8 @@
       ]
      },
      "driver_number": {
-      "maxLength": 15,
-      "minLength": 10,
+      "maxLength": 24,
+      "minLength": 1,
       "title": "Driver Number",
       "type": "string"
      },
@@ -5756,6 +5760,7 @@
      },
      "vehicle_no": {
       "maxLength": 40,
+      "minLength": 1,
       "title": "Vehicle No",
       "type": "string"
      }
@@ -6327,7 +6332,7 @@
    },
    "TripUpdate": {
     "additionalProperties": false,
-    "description": "Only what is sent changes. The ERP opens a trip under a placeholder plate and sends the real one later.",
+    "description": "Only what is sent changes.",
     "properties": {
      "destination": {
       "anyOf": [
@@ -6344,8 +6349,8 @@
      },
      "driver_number": {
       "default": "",
-      "maxLength": 15,
-      "minLength": 10,
+      "maxLength": 24,
+      "minLength": 1,
       "title": "Driver Number",
       "type": "string"
      },
@@ -6381,8 +6386,7 @@
      },
      "vehicle_no": {
       "maxLength": 40,
-      "minLength": 4,
-      "pattern": "^[A-Za-z0-9](?:[ -]*[A-Za-z0-9]){3,}$",
+      "minLength": 1,
       "title": "Vehicle No",
       "type": "string"
      }

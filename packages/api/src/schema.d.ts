@@ -3823,7 +3823,7 @@ export interface components {
         };
         /**
          * TripUpdate
-         * @description Only what is sent changes. The ERP opens a trip under a placeholder plate and sends the real one later.
+         * @description Only what is sent changes.
          */
         TripUpdate: {
             destination?: components["schemas"]["GeofenceIn"] | null;

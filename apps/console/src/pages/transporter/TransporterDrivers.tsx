@@ -3,7 +3,7 @@ import { KeyRound, Search, UserPlus, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Pager, Reveal, rowIn, Segmented, SkeletonRows } from "../../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, MobileInput, Pager, Reveal, rowIn, Segmented, SkeletonRows, VehicleInput } from "../../components/ui";
 import { api, type Driver, type DriverInvited, type Invite, unwrap } from "../../lib/api";
 import { cleanNumber } from "../../lib/drivers";
 import { timeAgo } from "../../lib/format";
@@ -192,7 +192,7 @@ function DriverPanel({ driver: d, onClose }: { driver: Driver; onClose: () => vo
             <Input required maxLength={120} value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value }))} />
           </Field>
           <Field label="Vehicle number">
-            <Input maxLength={40} placeholder="HR55AB1234" value={f.vehicle_no} onChange={(e) => setF((s) => ({ ...s, vehicle_no: e.target.value }))} />
+            <VehicleInput value={f.vehicle_no} onChange={(e) => setF((s) => ({ ...s, vehicle_no: e.target.value }))} />
           </Field>
           <Button type="submit" tone="ghost" disabled={!dirty || update.isPending}>
             Save
@@ -269,13 +269,13 @@ function InviteOwnDriver({ onClose }: { onClose: () => void }) {
       <Card title="Invite a driver" actions={closeButton(onClose)}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Driver mobile" hint="The number of the phone the driver will use">
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} autoFocus />
+            <MobileInput required value={f.number} onChange={on("number")} autoFocus />
           </Field>
           <Field label="Name">
             <Input required maxLength={120} value={f.name} onChange={on("name")} />
           </Field>
           <Field label="Vehicle number" hint="Optional">
-            <Input maxLength={40} placeholder="HR55AB1234" value={f.vehicle_no} onChange={on("vehicle_no")} />
+            <VehicleInput value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
         </div>
         <div className="mt-4 space-y-3">

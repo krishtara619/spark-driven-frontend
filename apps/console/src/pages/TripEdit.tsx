@@ -2,7 +2,7 @@ import type { Schemas } from "@spark/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 
-import { Button, Card, ErrorNote, Field, Input } from "../components/ui";
+import { Button, Card, ErrorNote, Field, Input, MobileInput, VehicleInput } from "../components/ui";
 import { api, type Trip, unwrap } from "../lib/api";
 import { cleanNumber } from "../lib/drivers";
 import { type Place, placeBody } from "../lib/place";
@@ -37,10 +37,10 @@ export function TripEdit({ trip, onDone }: { trip: Trip; onDone: () => void }) {
       <Card title="Edit trip">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Vehicle number">
-            <Input required maxLength={40} value={f.vehicle_no} onChange={on("vehicle_no")} />
+            <VehicleInput required value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
           <Field label="Driver mobile" hint={body?.driver_number ? "The old driver's link stops working; send the link to the new number." : "10 digits, or with country code"}>
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.driver_number} onChange={on("driver_number")} />
+            <MobileInput required value={f.driver_number} onChange={on("driver_number")} />
           </Field>
           <Field label="Driver name">
             <Input maxLength={120} value={f.driver_name} onChange={on("driver_name")} />

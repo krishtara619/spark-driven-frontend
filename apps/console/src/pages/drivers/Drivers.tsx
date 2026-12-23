@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { type Picked, TransporterPicker } from "../../components/TransporterPicker";
-import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Pager, Reveal, rowIn, Segmented, SkeletonRows } from "../../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, MobileInput, Pager, Reveal, rowIn, Segmented, SkeletonRows, VehicleInput } from "../../components/ui";
 import { api, type DriverInvited, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
 import { cleanNumber, driverRefused, existingDriverId } from "../../lib/drivers";
@@ -241,13 +241,13 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
       <Card title="Invite a driver" actions={close}>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Driver mobile" hint="The number of the phone the driver will use">
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} autoFocus />
+            <MobileInput required value={f.number} onChange={on("number")} autoFocus />
           </Field>
           <Field label="Name">
             <Input required maxLength={120} value={f.name} onChange={on("name")} />
           </Field>
           <Field label="Vehicle number" hint="Optional: the truck the driver usually drives">
-            <Input maxLength={40} placeholder="HR55AB1234" value={f.vehicle_no} onChange={on("vehicle_no")} />
+            <VehicleInput value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
           <Field label="Transporter" hint="Optional: he then sees this driver when he signs in">
             <TransporterPicker value={owner} onChange={setOwner} />

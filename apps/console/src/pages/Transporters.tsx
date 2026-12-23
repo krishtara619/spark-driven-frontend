@@ -3,7 +3,7 @@ import { MapPin, Plus, Search, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 
-import { Button, Card, ConfirmButton, cx, EmptyState, ErrorNote, Field, Input, Pager, PasswordInput, Reveal, rowIn, Segmented, SkeletonRows, SuccessNote } from "../components/ui";
+import { Button, Card, ConfirmButton, cx, EmptyState, ErrorNote, Field, Input, MobileInput, Pager, PasswordInput, Reveal, rowIn, Segmented, SkeletonRows, SuccessNote } from "../components/ui";
 import { api, type Transporter, unwrap } from "../lib/api";
 import { useCan, useMe } from "../lib/auth";
 import { cleanNumber } from "../lib/drivers";
@@ -177,7 +177,7 @@ function TransporterPanel({ row: t, onClose }: { row: Transporter; onClose: () =
             <Input required maxLength={120} value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Field label="Mobile number" hint={renumbered ? "Saving signs him out; he signs in with the new number." : "He signs in with this number"}>
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={number} onChange={(e) => setNumber(e.target.value)} />
+            <MobileInput required value={number} onChange={(e) => setNumber(e.target.value)} />
           </Field>
           <Button type="submit" tone="ghost" disabled={update.isPending || !name.trim() || !(renamed || renumbered)}>
             Save
@@ -251,7 +251,7 @@ function AddTransporter({ onClose }: { onClose: () => void }) {
       <Card title="Add a transporter" actions={closeButton(onClose)}>
         <div className="grid gap-4 sm:grid-cols-3">
           <Field label="Mobile number" hint="He signs in with this number">
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} autoFocus />
+            <MobileInput required value={f.number} onChange={on("number")} autoFocus />
           </Field>
           <Field label="Name">
             <Input required maxLength={120} value={f.name} onChange={on("name")} />

@@ -4,7 +4,7 @@ import { Navigate, useLocation, useNavigate, useSearchParams } from "react-route
 
 import { Lottie } from "../components/Lottie";
 import { ThemeSwitch } from "../components/ThemeSwitch";
-import { Button, ErrorNote, Field, Input, PasswordInput, Segmented, Select, SuccessNote } from "../components/ui";
+import { Button, ErrorNote, Field, Input, MobileInput, PasswordInput, Segmented, Select, SuccessNote } from "../components/ui";
 import { isStatus } from "../lib/api";
 import { useLogin, useMe } from "../lib/auth";
 import { cleanNumber } from "../lib/drivers";
@@ -149,12 +149,9 @@ function TransporterForm() {
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Mobile number" hint="The number your company registered for you">
-        <Input
-          type="tel"
-          inputMode="tel"
+        <MobileInput
           autoComplete="tel"
           required
-          pattern="\+?[0-9 \-]{10,16}"
           value={number}
           onChange={(e) => {
             setNumber(e.target.value);

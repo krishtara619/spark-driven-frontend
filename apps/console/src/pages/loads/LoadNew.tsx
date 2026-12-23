@@ -4,7 +4,7 @@ import { type FormEvent, lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import { TransporterPicker } from "../../components/TransporterPicker";
-import { Button, Card, ErrorNote, Field, Input, Reveal, Segmented, Select, Skeleton, Switch } from "../../components/ui";
+import { Button, Card, ErrorNote, Field, Input, MobileInput, Reveal, Segmented, Select, Skeleton, Switch } from "../../components/ui";
 import { api, type StateName, unwrap } from "../../lib/api";
 import { cleanNumber, km, parseLatLon } from "../../lib/drivers";
 import { loadError, loadPlaceBody, type LoadPlace, localInput, NO_PLACE, stateOfPincode, STATES, toIso } from "../../lib/loads";
@@ -131,7 +131,7 @@ export function LoadNew() {
               <Input maxLength={80} placeholder="Name" value={f.contact_name} onChange={on("contact_name")} />
             </Field>
             <Field label="Contact mobile" hint="Optional">
-              <Input type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.contact_number} required={!!f.contact_name.trim()} onChange={on("contact_number")} />
+              <MobileInput value={f.contact_number} required={!!f.contact_name.trim()} onChange={on("contact_number")} />
             </Field>
           </div>
         </Card>

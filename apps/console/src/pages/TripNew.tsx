@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { Button, Card, ErrorNote, Field, Input } from "../components/ui";
+import { Button, Card, ErrorNote, Field, Input, MobileInput, VehicleInput } from "../components/ui";
 import { api, unwrap } from "../lib/api";
 import { papersBody } from "../lib/papers";
 import { hasPlace, type Place, placeBody } from "../lib/place";
@@ -55,13 +55,13 @@ export function TripNew() {
         <Card title="New trip">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Vehicle number">
-              <Input required maxLength={40} placeholder="RJ09GF7749" value={f.vehicle_no} onChange={on("vehicle_no")} />
+              <VehicleInput required placeholder="RJ09GF7749" value={f.vehicle_no} onChange={on("vehicle_no")} />
             </Field>
             <Field label="Truck reference">
               <Input required maxLength={80} placeholder="ERP truck id" value={f.truck_ref} onChange={on("truck_ref")} />
             </Field>
             <Field label="Driver mobile" hint="10 digits, or with country code">
-              <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.driver_number} onChange={on("driver_number")} />
+              <MobileInput required value={f.driver_number} onChange={on("driver_number")} />
             </Field>
             <Field label="External reference" hint="Optional: your system's id">
               <Input maxLength={80} value={f.external_ref} onChange={on("external_ref")} />

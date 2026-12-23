@@ -1,3 +1,4 @@
+import { MOBILE_HINT, MOBILE_PATTERN, typedMobile, typedVehicle, VEHICLE_HINT, VEHICLE_PATTERN } from "../lib/numberRules";
 import { Eye, EyeOff } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useState } from "react";
@@ -39,6 +40,25 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
       )}
     />
   );
+}
+
+type TextInput = InputHTMLAttributes<HTMLInputElement>;
+
+function cleaned(clean: (raw: string) => string, onChange: TextInput["onChange"]): TextInput["onChange"] {
+  return (e) => {
+    e.target.value = clean(e.target.value);
+    onChange?.(e);
+  };
+}
+
+/** A mobile number: digits only, the rule of HLD §27. */
+export function MobileInput({ onChange, ...rest }: TextInput) {
+  return <Input type="tel" inputMode="tel" maxLength={16} pattern={MOBILE_PATTERN} title={MOBILE_HINT} placeholder="9876543210" {...rest} onChange={cleaned(typedMobile, onChange)} />;
+}
+
+/** An Indian vehicle number, typed in capitals without spaces. */
+export function VehicleInput({ onChange, ...rest }: TextInput) {
+  return <Input maxLength={14} autoCapitalize="characters" pattern={VEHICLE_PATTERN} title={VEHICLE_HINT} placeholder="HR55AB1234" {...rest} onChange={cleaned(typedVehicle, onChange)} />;
 }
 
 export function PasswordInput({ className, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {

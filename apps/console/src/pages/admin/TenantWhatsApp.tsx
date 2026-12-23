@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, MessageCircle } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 
-import { Button, Card, ConfirmButton, ErrorNote, Field, Input, PasswordInput, Select, SkeletonLines, Switch } from "../../components/ui";
+import { Button, Card, ConfirmButton, ErrorNote, Field, Input, MobileInput, PasswordInput, Select, SkeletonLines, Switch } from "../../components/ui";
 import { api, unwrap } from "../../lib/api";
 import { dateTime } from "../../lib/format";
 import { PHONE_ID, sendProblem, TEMPLATE, whatsappError } from "../../lib/whatsapp";
@@ -116,7 +116,7 @@ export function TenantWhatsApp({ tenantId }: { tenantId: number }) {
       {s.saved && s.token_saved && (
         <form onSubmit={sendTest} className="mt-4 grid items-end gap-3 border-t border-line pt-4 sm:grid-cols-[1fr_auto]">
           <Field label="Send a test code to" hint="Uses the saved details. A real message goes out, with a code that opens nothing.">
-            <Input required type="tel" maxLength={24} placeholder="98765 43210" value={number} onChange={(e) => setNumber(e.target.value)} />
+            <MobileInput required value={number} onChange={(e) => setNumber(e.target.value)} />
           </Field>
           <Button type="submit" tone="ghost" disabled={test.isPending || number.trim().length < 8}>
             {test.isPending ? "Sending…" : "Send test"}

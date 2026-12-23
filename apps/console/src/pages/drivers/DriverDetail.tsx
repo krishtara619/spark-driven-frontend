@@ -4,7 +4,7 @@ import { type FormEvent, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { type Picked, TransporterPicker } from "../../components/TransporterPicker";
-import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, Skeleton, SkeletonLines } from "../../components/ui";
+import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, MobileInput, Skeleton, SkeletonLines, VehicleInput } from "../../components/ui";
 import { api, type Driver, type Invite, isStatus, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
 import { cleanNumber, driverRefused, presence } from "../../lib/drivers";
@@ -201,10 +201,10 @@ function EditDetails({ driver, pending, onSave }: { driver: Driver; pending: boo
                   : "His invite code stays the same."
             }
           >
-            <Input required type="tel" inputMode="tel" pattern="\+?[0-9 \-]{10,16}" value={f.number} onChange={on("number")} />
+            <MobileInput required value={f.number} onChange={on("number")} />
           </Field>
           <Field label="Vehicle number">
-            <Input maxLength={40} value={f.vehicle_no} onChange={on("vehicle_no")} />
+            <VehicleInput value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
           <Field label="Transporter" hint={driver.transporter_ref && !driver.transporter_id ? `Noted earlier as “${driver.transporter_ref}”. Pick a registered transporter to give him access.` : undefined}>
             <TransporterPicker value={owner} onChange={setOwner} />

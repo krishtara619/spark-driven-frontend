@@ -3,7 +3,7 @@ import { ArrowLeft, MapPin, Phone } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
-import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Reveal, SkeletonLines } from "../../components/ui";
+import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, Reveal, SkeletonLines, VehicleInput } from "../../components/ui";
 import { api, type Driver, type HisLoadDetail, isStatus, unwrap } from "../../lib/api";
 import { km } from "../../lib/drivers";
 import { dateTime } from "../../lib/format";
@@ -283,7 +283,7 @@ function TruckCard({ load: l, waiting }: { load: HisLoadDetail; waiting: number 
           )}
           {found.data && found.data.total > SHOWN && <p className="text-xs text-muted">Type more to narrow {found.data.total} drivers.</p>}
           <Field label="Vehicle number">
-            <Input required minLength={4} maxLength={40} pattern="[A-Za-z0-9 \-]+" placeholder="HR55AB1234" value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
+            <VehicleInput required value={vehicle} onChange={(e) => setVehicle(e.target.value)} />
           </Field>
           <ErrorNote error={loadError(send.error)} />
           <Button type="submit" disabled={!driver || send.isPending}>{send.isPending ? "Sending…" : "Send driver and vehicle"}</Button>
