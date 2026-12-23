@@ -3229,6 +3229,11 @@
      "user_id": {
       "title": "User Id",
       "type": "integer"
+     },
+     "whatsapp_self": {
+      "default": false,
+      "title": "Whatsapp Self",
+      "type": "boolean"
      }
     },
     "required": [
@@ -5101,6 +5106,77 @@
     "title": "TeamUserUpdate",
     "type": "object"
    },
+   "TemplateOut": {
+    "description": "`status` is Meta's word in small letters (approved, pending, rejected, paused, disabled\u2026) or `missing`.",
+    "properties": {
+     "category": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Category"
+     },
+     "kind": {
+      "enum": [
+       "otp",
+       "link"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "name",
+     "language",
+     "status"
+    ],
+    "title": "TemplateOut",
+    "type": "object"
+   },
+   "TemplatesOut": {
+    "properties": {
+     "templates": {
+      "items": {
+       "$ref": "#/components/schemas/TemplateOut"
+      },
+      "title": "Templates",
+      "type": "array"
+     }
+    },
+    "required": [
+     "templates"
+    ],
+    "title": "TemplatesOut",
+    "type": "object"
+   },
    "TenantCreate": {
     "properties": {
      "name": {
@@ -5171,6 +5247,11 @@
      "transporter_nearby": {
       "default": false,
       "title": "Transporter Nearby",
+      "type": "boolean"
+     },
+     "whatsapp_self": {
+      "default": false,
+      "title": "Whatsapp Self",
       "type": "boolean"
      }
     },
@@ -5264,6 +5345,17 @@
        }
       ],
       "title": "Transporter Nearby"
+     },
+     "whatsapp_self": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Whatsapp Self"
      }
     },
     "title": "TenantUpdate",
@@ -6591,6 +6683,17 @@
    },
    "WhatsAppOut": {
     "properties": {
+     "business_account_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Account Id"
+     },
      "codes": {
       "title": "Codes",
       "type": "boolean"
@@ -6671,6 +6774,18 @@
        }
       ],
       "title": "Access Token"
+     },
+     "business_account_id": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{5,32}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Business Account Id"
      },
      "codes": {
       "default": false,
@@ -7095,6 +7210,48 @@
      }
     },
     "summary": "Enrol Verify",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/install/{code}": {
+   "get": {
+    "description": "The link in a driver's invite message (HLD \u00a730): the app file for whoever holds an open invite code.\nNo sign-in exists yet, so it is counted per IP like enrolment; every refusal of a code looks the same.",
+    "operationId": "invited_install_api_v1_app_install__code__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/vnd.android.package-archive": {}
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "Not Modified"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Invited Install",
     "tags": [
      "Driver app"
     ]
@@ -8254,6 +8411,186 @@
     "summary": "Grant Nearby",
     "tags": [
      "Team"
+    ]
+   }
+  },
+  "/api/v1/console/whatsapp": {
+   "delete": {
+    "operationId": "remove_own_api_v1_console_whatsapp_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Remove Own",
+    "tags": [
+     "Console"
+    ]
+   },
+   "get": {
+    "operationId": "read_own_api_v1_console_whatsapp_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Read Own",
+    "tags": [
+     "Console"
+    ]
+   },
+   "put": {
+    "operationId": "save_own_api_v1_console_whatsapp_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WhatsAppSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Own",
+    "tags": [
+     "Console"
+    ]
+   }
+  },
+  "/api/v1/console/whatsapp/templates": {
+   "get": {
+    "operationId": "read_own_api_v1_console_whatsapp_templates_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplatesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Read Own",
+    "tags": [
+     "Console"
+    ]
+   }
+  },
+  "/api/v1/console/whatsapp/templates/{kind}": {
+   "post": {
+    "operationId": "create_own_api_v1_console_whatsapp_templates__kind__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "otp",
+        "link"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Own",
+    "tags": [
+     "Console"
+    ]
+   }
+  },
+  "/api/v1/console/whatsapp/test": {
+   "post": {
+    "operationId": "test_own_api_v1_console_whatsapp_test_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WhatsAppTest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatsAppTestOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Test Own",
+    "tags": [
+     "Console"
     ]
    }
   },
@@ -10790,7 +11127,6 @@
     ]
    },
    "put": {
-    "description": "The token is sealed here and never leaves again. No token on a later save keeps the saved one.",
     "operationId": "save_api_v1_tenants__tenant_id__whatsapp_put",
     "parameters": [
      {
@@ -10851,9 +11187,127 @@
     ]
    }
   },
+  "/api/v1/tenants/{tenant_id}/whatsapp/templates": {
+   "get": {
+    "description": "Asks Meta now. `missing`: no template of that name in that language.",
+    "operationId": "read_api_v1_tenants__tenant_id__whatsapp_templates_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplatesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Read",
+    "tags": [
+     "Admin"
+    ]
+   }
+  },
+  "/api/v1/tenants/{tenant_id}/whatsapp/templates/{kind}": {
+   "post": {
+    "description": "Sends the template to Meta for review under the saved name and language.",
+    "operationId": "create_api_v1_tenants__tenant_id__whatsapp_templates__kind__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tenant_id",
+      "required": true,
+      "schema": {
+       "title": "Tenant Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "kind",
+      "required": true,
+      "schema": {
+       "enum": [
+        "otp",
+        "link"
+       ],
+       "title": "Kind",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TemplateOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create",
+    "tags": [
+     "Admin"
+    ]
+   }
+  },
   "/api/v1/tenants/{tenant_id}/whatsapp/test": {
    "post": {
-    "description": "One code message with a throwaway code, from the company's own saved sender.",
     "operationId": "test_api_v1_tenants__tenant_id__whatsapp_test_post",
     "parameters": [
      {

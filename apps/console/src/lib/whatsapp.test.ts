@@ -42,3 +42,18 @@ describe("the field rules match the server's", () => {
     for (const bad of ["Login Code", "x/y", ""]) expect(TEMPLATE.test(bad)).toBe(false);
   });
 });
+
+describe("templates", () => {
+  it("puts Meta's status in plain words", async () => {
+    const { templateState, templateError } = await import("./whatsapp");
+    expect(templateState("approved")).toMatchObject({ label: "Approved", tone: "good" });
+    expect(templateState("pending")).toMatchObject({ label: "Pending review", tone: "wait" });
+    expect(templateState("rejected", "invalid_format").hint).toMatch(/format/);
+    expect(templateState("rejected", "something_new").hint).toMatch(/rejected/);
+    expect(templateState("missing")).toMatchObject({ label: "Not created", tone: "none" });
+    expect(templateState("pending_deletion").label).toBe("pending deletion");
+    expect(templateError(new ApiError(422, "business_account_required"))?.message).toMatch(/Business Account ID/);
+    expect(templateError(new ApiError(502, "meta_368"))?.message).toBe("Meta refused it (code 368).");
+    expect(templateError(null)).toBeNull();
+  });
+});

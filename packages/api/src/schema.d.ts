@@ -153,6 +153,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/install/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Invited Install
+         * @description The link in a driver's invite message (HLD §30): the app file for whoever holds an open invite code.
+         *     No sign-in exists yet, so it is counted per IP like enrolment; every refusal of a code looks the same.
+         */
+        get: operations["invited_install_api_v1_app_install__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/loads": {
         parameters: {
             query?: never;
@@ -530,6 +551,76 @@ export interface paths {
          */
         put: operations["grant_nearby_api_v1_console_users__user_id__transporter_nearby_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/console/whatsapp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Own */
+        get: operations["read_own_api_v1_console_whatsapp_get"];
+        /** Save Own */
+        put: operations["save_own_api_v1_console_whatsapp_put"];
+        post?: never;
+        /** Remove Own */
+        delete: operations["remove_own_api_v1_console_whatsapp_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/console/whatsapp/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Own */
+        get: operations["read_own_api_v1_console_whatsapp_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/console/whatsapp/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Own */
+        post: operations["create_own_api_v1_console_whatsapp_templates__kind__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/console/whatsapp/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Own */
+        post: operations["test_own_api_v1_console_whatsapp_test_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1083,14 +1174,51 @@ export interface paths {
         };
         /** Read */
         get: operations["read_api_v1_tenants__tenant_id__whatsapp_get"];
-        /**
-         * Save
-         * @description The token is sealed here and never leaves again. No token on a later save keeps the saved one.
-         */
+        /** Save */
         put: operations["save_api_v1_tenants__tenant_id__whatsapp_put"];
         post?: never;
         /** Remove */
         delete: operations["remove_api_v1_tenants__tenant_id__whatsapp_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/whatsapp/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read
+         * @description Asks Meta now. `missing`: no template of that name in that language.
+         */
+        get: operations["read_api_v1_tenants__tenant_id__whatsapp_templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenant_id}/whatsapp/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create
+         * @description Sends the template to Meta for review under the saved name and language.
+         */
+        post: operations["create_api_v1_tenants__tenant_id__whatsapp_templates__kind__post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1105,10 +1233,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Test
-         * @description One code message with a throwaway code, from the company's own saved sender.
-         */
+        /** Test */
         post: operations["test_api_v1_tenants__tenant_id__whatsapp_test_post"];
         delete?: never;
         options?: never;
@@ -2884,6 +3009,11 @@ export interface components {
             transporter_nearby_grant: boolean;
             /** User Id */
             user_id: number;
+            /**
+             * Whatsapp Self
+             * @default false
+             */
+            whatsapp_self: boolean;
         };
         /** MyAward */
         MyAward: {
@@ -3476,6 +3606,32 @@ export interface components {
             /** Role */
             role?: ("owner" | "operator" | "viewer") | null;
         };
+        /**
+         * TemplateOut
+         * @description `status` is Meta's word in small letters (approved, pending, rejected, paused, disabled…) or `missing`.
+         */
+        TemplateOut: {
+            /** Category */
+            category?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "otp" | "link";
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason?: string | null;
+            /** Status */
+            status: string;
+        };
+        /** TemplatesOut */
+        TemplatesOut: {
+            /** Templates */
+            templates: components["schemas"]["TemplateOut"][];
+        };
         /** TenantCreate */
         TenantCreate: {
             /** Name */
@@ -3510,6 +3666,11 @@ export interface components {
              * @default false
              */
             transporter_nearby: boolean;
+            /**
+             * Whatsapp Self
+             * @default false
+             */
+            whatsapp_self: boolean;
         };
         /** TenantPage */
         TenantPage: {
@@ -3535,6 +3696,8 @@ export interface components {
             rate_limit_per_min?: number | null;
             /** Transporter Nearby */
             transporter_nearby?: boolean | null;
+            /** Whatsapp Self */
+            whatsapp_self?: boolean | null;
         };
         /** TrackingIn */
         TrackingIn: {
@@ -3913,6 +4076,8 @@ export interface components {
         };
         /** WhatsAppOut */
         WhatsAppOut: {
+            /** Business Account Id */
+            business_account_id?: string | null;
             /** Codes */
             codes: boolean;
             /** Lang */
@@ -3936,6 +4101,8 @@ export interface components {
         WhatsAppSave: {
             /** Access Token */
             access_token?: string | null;
+            /** Business Account Id */
+            business_account_id?: string | null;
             /**
              * Codes
              * @default false
@@ -4224,6 +4391,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EnrolVerifyOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    invited_install_api_v1_app_install__code__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.android.package-archive": unknown;
+                };
+            };
+            /** @description Not Modified */
+            304: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -4960,6 +5165,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsoleUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_own_api_v1_console_whatsapp_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppOut"];
+                };
+            };
+        };
+    };
+    save_own_api_v1_console_whatsapp_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_own_api_v1_console_whatsapp_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_own_api_v1_console_whatsapp_templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatesOut"];
+                };
+            };
+        };
+    };
+    create_own_api_v1_console_whatsapp_templates__kind__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "otp" | "link";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_own_api_v1_console_whatsapp_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatsAppTest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatsAppTestOut"];
                 };
             };
             /** @description Validation Error */
@@ -6352,6 +6712,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_tenants__tenant_id__whatsapp_templates_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_api_v1_tenants__tenant_id__whatsapp_templates__kind__post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path: {
+                tenant_id: number;
+                kind: "otp" | "link";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplateOut"];
+                };
             };
             /** @description Validation Error */
             422: {

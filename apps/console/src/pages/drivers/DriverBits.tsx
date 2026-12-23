@@ -61,7 +61,7 @@ export function InviteCodeCard({ number, code, expiresAt, company }: InviteProps
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
           {copied ? "Copied" : "Copy code"}
         </Button>
-        <a href={whatsappUrl(number, inviteMessage(company, code))} target="_blank" rel="noreferrer noopener">
+        <a href={whatsappUrl(number, inviteMessage(company, code, window.location.origin))} target="_blank" rel="noreferrer noopener">
           <Button>
             <MessageCircle className="size-4" />
             Send on WhatsApp

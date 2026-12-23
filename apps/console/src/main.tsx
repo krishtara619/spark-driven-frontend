@@ -33,6 +33,7 @@ import { Transporters } from "./pages/Transporters";
 import { TripDetail } from "./pages/TripDetail";
 import { TripNew } from "./pages/TripNew";
 import { Trips } from "./pages/Trips";
+import { WhatsApp } from "./pages/WhatsApp";
 
 const AdminTenants = lazy(() => import("./pages/admin/AdminTenants").then((m) => ({ default: m.AdminTenants })));
 const AdminTenant = lazy(() => import("./pages/admin/AdminTenant").then((m) => ({ default: m.AdminTenant })));
@@ -132,6 +133,7 @@ const router = createBrowserRouter([
           </RequireOwner>
         ),
       },
+      { path: "/whatsapp", element: <WhatsApp /> },
       { path: "/account", element: <Account /> },
       { path: "/admin", element: <Navigate to="/admin/tenants" replace /> },
       { path: "/admin/tenants", element: admin(<AdminTenants />) },

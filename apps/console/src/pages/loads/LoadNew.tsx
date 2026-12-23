@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Map as MapIcon, X } from "lucide-react";
+import { ArrowLeft, LocateFixed, Map as MapIcon, X } from "lucide-react";
 import { type FormEvent, lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -224,6 +224,21 @@ function useSuggestions(from: At, to: At) {
 function PlaceCard({ title, example, place, onChange }: { title: string; example: string; place: LoadPlace; onChange: (p: LoadPlace) => void }) {
   const [map, setMap] = useState(false);
   const [coords, setCoords] = useState("");
+  const [locating, setLocating] = useState<"busy" | "refused" | "unsupported" | null>(null);
+  const useMine = () => {
+    if (!("geolocation" in navigator)) return setLocating("unsupported");
+    setLocating("busy");
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const at = { lat: Number(p.coords.latitude.toFixed(5)), lon: Number(p.coords.longitude.toFixed(5)) };
+        setLocating(null);
+        setCoords(`${at.lat}, ${at.lon}`);
+        onChange({ ...place, at });
+      },
+      () => setLocating("refused"),
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 60_000 },
+    );
+  };
   const change = (patch: Partial<LoadPlace>) => onChange({ ...place, ...patch });
   const pincode = (pin: string) => change({ pincode: pin, state: stateOfPincode(pin.trim()) ?? place.state });
   return (
@@ -250,22 +265,34 @@ function PlaceCard({ title, example, place, onChange }: { title: string; example
         </div>
         <div className="space-y-1 sm:col-span-3">
           <span className="block text-sm font-medium">Position</span>
-          <div className="flex gap-2">
-            <Input
-              aria-label={`${title}: coordinates`}
-              placeholder="Paste 29.68, 76.99"
-              value={coords}
-              aria-invalid={coords !== "" && !place.at}
-              onChange={(e) => {
-                setCoords(e.target.value);
-                change({ at: parseLatLon(e.target.value) });
-              }}
-            />
+          <div className="flex flex-wrap gap-2">
+            <div className="min-w-40 flex-1">
+              <Input
+                aria-label={`${title}: coordinates`}
+                placeholder="Paste 29.68, 76.99"
+                value={coords}
+                aria-invalid={coords !== "" && !place.at}
+                onChange={(e) => {
+                  setCoords(e.target.value);
+                  setLocating(null);
+                  change({ at: parseLatLon(e.target.value) });
+                }}
+              />
+            </div>
+            <Button type="button" tone="ghost" className="shrink-0" disabled={locating === "busy"} onClick={useMine}>
+              <LocateFixed className="size-4" />
+              {locating === "busy" ? "Finding you…" : "My location"}
+            </Button>
             <Button type="button" tone="ghost" className="shrink-0" aria-expanded={map} onClick={() => setMap((m) => !m)}>
               <MapIcon className="size-4" />
               {map ? "Hide map" : "Pick on map"}
             </Button>
           </div>
+          {(locating === "refused" || locating === "unsupported") && (
+            <span role="alert" className="block text-xs text-red-600 dark:text-red-400">
+              {locating === "refused" ? "Location was not shared. Allow it for this site in the browser, or pick on the map." : "This browser cannot share its location. Pick on the map."}
+            </span>
+          )}
           <span className="block text-xs text-muted">{place.at ? "Position set. The trip starts and ends within 1 km of it." : "Needed for the distance and for nearby trucks."}</span>
         </div>
       </div>

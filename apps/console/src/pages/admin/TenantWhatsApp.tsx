@@ -6,36 +6,59 @@ import { Button, Card, ConfirmButton, ErrorNote, Field, Input, MobileInput, Pass
 import { api, unwrap } from "../../lib/api";
 import { dateTime } from "../../lib/format";
 import { PHONE_ID, sendProblem, TEMPLATE, whatsappError } from "../../lib/whatsapp";
+import { WhatsAppTemplates } from "./WhatsAppTemplates";
 
-const BLANK = { phone_number_id: "", access_token: "", otp_template: "", link_template: "", lang: "en", link_in: "button" as "button" | "body", codes: false };
+const BLANK = { phone_number_id: "", business_account_id: "", access_token: "", otp_template: "", link_template: "", lang: "en", link_in: "button" as "button" | "body", codes: false };
 
-/** The company's own WhatsApp sender (HLD §24). Main owner only; the API refuses anyone else. */
-export function TenantWhatsApp({ tenantId }: { tenantId: number }) {
-  const qc = useQueryClient();
+type Body = Omit<typeof BLANK, "access_token" | "business_account_id"> & { access_token: string | null; business_account_id: string | null };
+
+/** The main owner's calls for a company (HLD §24), or the signed-in owner's calls for his own (HLD §28). */
+function calls(tenantId?: number) {
+  if (tenantId == null) {
+    return {
+      key: ["whatsapp", "own"],
+      read: () => unwrap(api.GET("/api/v1/console/whatsapp")),
+      save: (body: Body) => unwrap(api.PUT("/api/v1/console/whatsapp", { body })),
+      remove: () => unwrap(api.DELETE("/api/v1/console/whatsapp")),
+      test: (number: string) => unwrap(api.POST("/api/v1/console/whatsapp/test", { body: { number } })),
+    };
+  }
   const at = { params: { path: { tenant_id: tenantId } } };
-  const key = ["admin", "tenant", tenantId, "whatsapp"];
-  const saved = useQuery({ queryKey: key, queryFn: () => unwrap(api.GET("/api/v1/tenants/{tenant_id}/whatsapp", at)) });
+  return {
+    key: ["admin", "tenant", tenantId, "whatsapp"],
+    read: () => unwrap(api.GET("/api/v1/tenants/{tenant_id}/whatsapp", at)),
+    save: (body: Body) => unwrap(api.PUT("/api/v1/tenants/{tenant_id}/whatsapp", { ...at, body })),
+    remove: () => unwrap(api.DELETE("/api/v1/tenants/{tenant_id}/whatsapp", at)),
+    test: (number: string) => unwrap(api.POST("/api/v1/tenants/{tenant_id}/whatsapp/test", { ...at, body: { number } })),
+  };
+}
+
+/** A company's own WhatsApp sender. Without `tenantId` it is the signed-in owner's own company. The API decides who may. */
+export function TenantWhatsApp({ tenantId }: { tenantId?: number }) {
+  const qc = useQueryClient();
+  const { key, ...call } = calls(tenantId);
+  const saved = useQuery({ queryKey: key, queryFn: call.read });
   const [form, setForm] = useState(BLANK);
   const [number, setNumber] = useState("");
   const s = saved.data;
   useEffect(() => {
-    if (s) setForm({ phone_number_id: s.phone_number_id ?? "", access_token: "", otp_template: s.otp_template, link_template: s.link_template, lang: s.lang, link_in: s.link_in === "body" ? "body" : "button", codes: s.codes });
+    if (s) setForm({ phone_number_id: s.phone_number_id ?? "", business_account_id: s.business_account_id ?? "", access_token: "", otp_template: s.otp_template, link_template: s.link_template, lang: s.lang, link_in: s.link_in === "body" ? "body" : "button", codes: s.codes });
   }, [s]);
   const set = <K extends keyof typeof BLANK>(k: K, v: (typeof BLANK)[K]) => setForm((f) => ({ ...f, [k]: v }));
 
   const save = useMutation({
-    mutationFn: () => unwrap(api.PUT("/api/v1/tenants/{tenant_id}/whatsapp", { ...at, body: { ...form, access_token: form.access_token.trim() || null } })),
+    mutationFn: () => call.save({ ...form, access_token: form.access_token.trim() || null, business_account_id: form.business_account_id || null }),
     onSuccess: (out) => {
       qc.setQueryData(key, out);
       test.reset();
     },
   });
   const remove = useMutation({
-    mutationFn: () => unwrap(api.DELETE("/api/v1/tenants/{tenant_id}/whatsapp", at)),
+    mutationFn: call.remove,
     onSuccess: () => qc.invalidateQueries({ queryKey: key }),
   });
   const test = useMutation({
-    mutationFn: () => unwrap(api.POST("/api/v1/tenants/{tenant_id}/whatsapp/test", { ...at, body: { number: number.trim() } })),
+    mutationFn: () => call.test(number.trim()),
   });
 
   if (saved.isPending) {
@@ -72,7 +95,7 @@ export function TenantWhatsApp({ tenantId }: { tenantId: number }) {
       <p className="mb-4 text-sm text-muted">
         {s.saved
           ? `Saved ${s.updated_at ? dateTime(s.updated_at) : ""}. Login codes and driver links of this company go out from this number.`
-          : "Nothing saved: this company uses the platform's sender, if there is one. Paste the details of its own WhatsApp Business number."}
+          : "Nothing saved yet. Paste the details of the company's own WhatsApp Business number."}
       </p>
       {s.saved && needsToken && <p className="mb-4 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">The saved token can no longer be opened. Paste it again and save.</p>}
 
@@ -82,6 +105,9 @@ export function TenantWhatsApp({ tenantId }: { tenantId: number }) {
         </Field>
         <Field label="Access token" hint={s.token_saved ? "One is saved and is never shown. Leave empty to keep it." : "The permanent system-user token."}>
           <PasswordInput required={needsToken} autoComplete="off" maxLength={2000} placeholder={s.token_saved ? "••••••••  saved" : ""} value={form.access_token} onChange={(e) => set("access_token", e.target.value)} />
+        </Field>
+        <Field label="WhatsApp Business Account ID" hint="Meta → WhatsApp → API setup, beside the phone number ID. Needed only to check and create templates.">
+          <Input inputMode="numeric" pattern="\d{5,32}" maxLength={32} value={form.business_account_id} onChange={(e) => set("business_account_id", e.target.value.trim())} />
         </Field>
         <Field label="Login code template" hint="Authentication template with a copy-code button.">
           <Input required pattern="[a-z0-9_]{1,64}" maxLength={64} value={form.otp_template} onChange={(e) => set("otp_template", e.target.value.trim())} />
@@ -132,6 +158,7 @@ export function TenantWhatsApp({ tenantId }: { tenantId: number }) {
           </div>
         </form>
       )}
+      {s.saved && s.token_saved && <WhatsAppTemplates tenantId={tenantId} hasAccount={!!s.business_account_id} />}
     </Card>
   );
 }

@@ -1,4 +1,4 @@
-import { Building2, CircleUser, Handshake, LogOut, MapPinned, Package, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
+import { Building2, CircleUser, Handshake, LogOut, MapPinned, MessageCircle, Package, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
@@ -19,9 +19,11 @@ const ADMIN_LINKS = [
   { to: "/admin/audit", label: "Audit", Icon: ScrollText },
   { to: "/admin/app", label: "App", Icon: Smartphone },
 ];
-const links = (admin: boolean, owner: boolean, scopes: string[]) => [
+const WHATSAPP_LINK = { to: "/whatsapp", label: "WhatsApp", Icon: MessageCircle };
+const links = (admin: boolean, owner: boolean, scopes: string[], whatsapp: boolean) => [
   ...TENANT_LINKS.filter((l) => scopes.includes(l.scope)),
   ...(owner ? OWNER_LINKS : []),
+  ...(whatsapp ? [WHATSAPP_LINK] : []),
   ...(admin ? ADMIN_LINKS : []),
 ];
 
@@ -44,7 +46,7 @@ export function AppShell() {
             <span className="hidden tracking-tight sm:inline">Spark</span>
           </Link>
           <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-            {links(admin, owner, me?.scopes ?? []).map(({ to, label, Icon }) => (
+            {links(admin, owner, me?.scopes ?? [], me?.whatsapp_self ?? false).map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
                 to={to}

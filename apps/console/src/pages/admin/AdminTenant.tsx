@@ -215,7 +215,7 @@ function Settings({ tenant }: { tenant: Tenant }) {
   const [name, setName] = useState(tenant.name);
   const [limit, setLimit] = useState(tenant.rate_limit_per_min == null ? "" : String(tenant.rate_limit_per_min));
   const update = useMutation({
-    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean; transporter_nearby?: boolean }) =>
+    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean; transporter_nearby?: boolean; whatsapp_self?: boolean }) =>
       unwrap(api.PATCH("/api/v1/tenants/{tenant_id}", { params: { path: { tenant_id: tenant.id } }, body })),
     onSuccess: (t) => {
       qc.setQueryData(["admin", "tenant", tenant.id], t);
@@ -259,6 +259,10 @@ function Settings({ tenant }: { tenant: Tenant }) {
       <div className="mt-4 border-t border-line pt-3">
         <Switch on={tenant.transporter_nearby ?? false} disabled={update.isPending} label="May find transporters nearby" onChange={(on) => update.mutate({ transporter_nearby: on })} />
         <p className="text-xs text-muted">Its owners can search for their own transporters near a point, and can let their own users do the same.</p>
+      </div>
+      <div className="mt-3 border-t border-line pt-3">
+        <Switch on={tenant.whatsapp_self ?? false} disabled={update.isPending} label="May connect its own WhatsApp" onChange={(on) => update.mutate({ whatsapp_self: on })} />
+        <p className="text-xs text-muted">Its owners get a WhatsApp page to save, test and remove the company's sender. Off: only you can, below.</p>
       </div>
       <div className="mt-3">
         <ErrorNote error={update.error} />

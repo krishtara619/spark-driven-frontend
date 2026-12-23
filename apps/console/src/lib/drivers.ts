@@ -18,12 +18,14 @@ export function km(distance: number): string {
 
 export const cleanNumber = (raw: string) => raw.replace(/[^\d+]/g, "");
 
-export function inviteMessage(company: string, code: string): string {
+/** `site` is this website's address: the install link works for the holder of the code, without a sign-in (HLD §30). */
+export function inviteMessage(company: string, code: string, site: string): string {
   return (
     `${company} uses the iSoch Track app to see your truck's location during trips.\n` +
-    `Install the app, open it and enter this code: ${code}\n` +
+    `1. Install the app: ${site.replace(/\/+$/, "")}/api/v1/app/install/${code}\n` +
+    `2. Open it and enter this code: ${code}\n` +
     `You can stop sharing at any time in the app.\n` +
-    `Spark ऐप इंस्टॉल करें, खोलें और ऊपर दिया गया कोड डालें। आप ऐप में कभी भी शेयर करना बंद कर सकते हैं।`
+    `iSoch Track ऐप ऊपर के लिंक से इंस्टॉल करें, खोलें और कोड डालें। आप ऐप में कभी भी शेयर करना बंद कर सकते हैं।`
   );
 }
 

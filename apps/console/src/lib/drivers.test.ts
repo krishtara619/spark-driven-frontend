@@ -28,10 +28,11 @@ describe("drivers", () => {
   });
 
   it("the invite message carries the code and nothing else secret", () => {
-    const msg = inviteMessage("Acme Logistics", "ABCD2345");
-    expect(msg).toContain("ABCD2345");
+    const msg = inviteMessage("Acme Logistics", "ABCD2345", "https://spark.example/");
+    expect(msg).toContain("enter this code: ABCD2345");
     expect(msg).toContain("Acme Logistics");
-    expect(msg.split("ABCD2345").length).toBe(2);
+    expect(msg).toContain("https://spark.example/api/v1/app/install/ABCD2345\n");
+    expect(msg).not.toContain("Spark ऐप");
   });
 
   it("refusals are explained in plain words", () => {
