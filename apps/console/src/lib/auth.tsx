@@ -36,6 +36,19 @@ export function useLogout() {
   });
 }
 
+/** The main owner opens another company's data to read; null goes back. Nothing cached of the company left behind stays. */
+export function useView() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (tenant_id: number | null) => unwrap(api.PUT("/api/v1/console/view", { body: { tenant_id } })),
+    onSuccess: (me: Me) => {
+      qc.setQueryData(ME, me);
+      qc.removeQueries({ type: "inactive" });
+      void qc.resetQueries({ predicate: (q) => q.queryKey[0] !== ME[0] });
+    },
+  });
+}
+
 export const useIsPlatformAdmin = () => useMe().data?.is_platform_admin ?? false;
 export const useIsOwner = () => useMe().data?.role === "owner";
 

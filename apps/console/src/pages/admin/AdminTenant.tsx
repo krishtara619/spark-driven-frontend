@@ -1,11 +1,11 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, ArrowLeft, Check, Copy, KeyRound, ScrollText, ShieldCheck, Truck, UserPlus, Users as UsersIcon } from "lucide-react";
+import { Activity, ArrowLeft, Check, Copy, Eye, KeyRound, ScrollText, ShieldCheck, Truck, UserPlus, Users as UsersIcon } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { Button, Card, ConfirmButton, cx, ErrorNote, Field, Input, PasswordInput, Pager, Select, SkeletonLines, Switch } from "../../components/ui";
 import { api, isStatus, type NewApiKey, type Tenant, unwrap } from "../../lib/api";
-import { useMe } from "../../lib/auth";
+import { useMe, useView } from "../../lib/auth";
 import { dateTime, timeAgo } from "../../lib/format";
 import { teamError } from "../../lib/team";
 import { initials, type PingMood, pingPulse, share } from "../../lib/tenantView";
@@ -83,6 +83,11 @@ export function AdminTenant() {
 
 /** The tenant's name card: teal while it is live, grey once it is switched off, so the state is seen before it is read. */
 function Hero({ tenant: t }: { tenant: Tenant }) {
+  const me = useMe().data;
+  const view = useView();
+  const nav = useNavigate();
+  const pill =
+    "inline-flex min-h-10 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
   return (
     <section
       className={cx(
@@ -112,10 +117,13 @@ function Hero({ tenant: t }: { tenant: Tenant }) {
             <span>Since {since(t.created_at)}</span>
           </p>
         </div>
-        <Link
-          to={`/admin/audit?tenant_id=${t.id}`}
-          className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-white/15 px-4 text-sm font-semibold ring-1 ring-white/25 transition hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
+        {me && me.tenant_id !== t.id && (
+          <button className={cx(pill, "disabled:opacity-60")} disabled={view.isPending} onClick={() => view.mutate(t.id, { onSuccess: () => nav("/trips") })}>
+            <Eye className="size-4" />
+            View this company's data
+          </button>
+        )}
+        <Link to={`/admin/audit?tenant_id=${t.id}`} className={pill}>
           <ScrollText className="size-4" />
           Audit log
         </Link>

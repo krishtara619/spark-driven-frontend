@@ -3230,6 +3230,28 @@
       "title": "User Id",
       "type": "integer"
      },
+     "viewing_tenant_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Viewing Tenant Id"
+     },
+     "viewing_tenant_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Viewing Tenant Name"
+     },
      "whatsapp_self": {
       "default": false,
       "title": "Whatsapp Self",
@@ -6121,6 +6143,47 @@
     "title": "TripInvoice",
     "type": "object"
    },
+   "TripLinkIn": {
+    "additionalProperties": false,
+    "properties": {
+     "token": {
+      "maxLength": 200,
+      "minLength": 20,
+      "pattern": "^[A-Za-z0-9_-]+$",
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "TripLinkIn",
+    "type": "object"
+   },
+   "TripLinkOut": {
+    "properties": {
+     "mine": {
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "vehicle_no": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Vehicle No"
+     }
+    },
+    "required": [
+     "mine"
+    ],
+    "title": "TripLinkOut",
+    "type": "object"
+   },
    "TripOut": {
     "properties": {
      "closed_at": {
@@ -6414,6 +6477,15 @@
        }
       ],
       "title": "Origin"
+     },
+     "to": {
+      "default": "destination",
+      "enum": [
+       "origin",
+       "destination"
+      ],
+      "title": "To",
+      "type": "string"
      }
     },
     "required": [
@@ -6623,6 +6695,29 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ViewIn": {
+    "additionalProperties": false,
+    "description": "The company to look at; null goes back to his own.",
+    "properties": {
+     "tenant_id": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tenant Id"
+     }
+    },
+    "required": [
+     "tenant_id"
+    ],
+    "title": "ViewIn",
     "type": "object"
    },
    "WebhookCreate": {
@@ -7665,6 +7760,60 @@
     ]
    }
   },
+  "/api/v1/app/trip-link": {
+   "post": {
+    "description": "A trip link was opened on this phone (HLD \u00a731): is its trip the one this app shares for?\nOne answer for every \"no\", so a link says nothing about another company's trip.",
+    "operationId": "trip_link_api_v1_app_trip_link_post",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TripLinkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TripLinkOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trip Link",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
   "/api/v1/app/update": {
    "get": {
     "operationId": "check_update_api_v1_app_update_get",
@@ -8411,6 +8560,60 @@
     "summary": "Grant Nearby",
     "tags": [
      "Team"
+    ]
+   }
+  },
+  "/api/v1/console/view": {
+   "put": {
+    "description": "The main owner opens one company's data to read, or goes back to his own with null (HLD \u00a731).",
+    "operationId": "view_api_v1_console_view_put",
+    "parameters": [
+     {
+      "in": "header",
+      "name": "x-admin-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Admin-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ViewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "View",
+    "tags": [
+     "Console"
     ]
    }
   },

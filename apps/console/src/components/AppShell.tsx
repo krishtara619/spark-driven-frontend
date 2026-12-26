@@ -1,8 +1,8 @@
-import { Building2, CircleUser, Handshake, LogOut, MapPinned, MessageCircle, Package, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
+import { Building2, CircleUser, Eye, Handshake, LogOut, MapPinned, MessageCircle, Package, ScrollText, Smartphone, Truck, UserCog, Users } from "lucide-react";
 import { motion } from "motion/react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
-import { useIsOwner, useIsPlatformAdmin, useLogout, useMe } from "../lib/auth";
+import { useIsOwner, useIsPlatformAdmin, useLogout, useMe, useView } from "../lib/auth";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { cx, SPRING } from "./ui";
 
@@ -32,6 +32,8 @@ export function AppShell() {
   const admin = useIsPlatformAdmin();
   const owner = useIsOwner();
   const logout = useLogout();
+  const view = useView();
+  const viewing = me?.viewing_tenant_id ?? null;
   const nav = useNavigate();
   /** Keyed by path, so a new page fades in; a list's filters and pages live in the query and do not replay it. */
   const section = useLocation().pathname;
@@ -46,7 +48,7 @@ export function AppShell() {
             <span className="hidden tracking-tight sm:inline">Spark</span>
           </Link>
           <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
-            {links(admin, owner, me?.scopes ?? [], me?.whatsapp_self ?? false).map(({ to, label, Icon }) => (
+            {links(admin, owner && viewing === null, me?.scopes ?? [], me?.whatsapp_self ?? false).map(({ to, label, Icon }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -89,6 +91,23 @@ export function AppShell() {
             </button>
           </div>
         </div>
+        {viewing !== null && (
+          <div role="status" className="border-t border-amber-500/40 bg-amber-500/15">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-sm">
+              <Eye className="size-4 shrink-0" aria-hidden />
+              <span className="min-w-0 flex-1 basis-48">
+                Viewing <strong className="break-words">{me?.viewing_tenant_name}</strong>. You can read, not change.
+              </span>
+              <button
+                className="min-h-9 shrink-0 rounded-lg border border-amber-600/50 px-3 font-semibold transition hover:bg-amber-500/20 disabled:opacity-60"
+                disabled={view.isPending}
+                onClick={() => view.mutate(null, { onSuccess: () => nav(`/admin/tenants/${viewing}`) })}
+              >
+                Stop viewing
+              </button>
+            </div>
+          </div>
+        )}
       </header>
       <main key={section} className="mx-auto w-full max-w-7xl flex-1 animate-fade px-4 py-5">
         <Outlet />

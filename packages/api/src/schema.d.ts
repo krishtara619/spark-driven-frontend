@@ -312,6 +312,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/trip-link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Trip Link
+         * @description A trip link was opened on this phone (HLD §31): is its trip the one this app shares for?
+         *     One answer for every "no", so a link says nothing about another company's trip.
+         */
+        post: operations["trip_link_api_v1_app_trip_link_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/update": {
         parameters: {
             query?: never;
@@ -550,6 +571,26 @@ export interface paths {
          * @description An owner lets one of his users find transporters nearby, when the company itself may (HLD §21.2).
          */
         put: operations["grant_nearby_api_v1_console_users__user_id__transporter_nearby_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/console/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * View
+         * @description The main owner opens one company's data to read, or goes back to his own with null (HLD §31).
+         */
+        put: operations["view_api_v1_console_view_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3009,6 +3050,10 @@ export interface components {
             transporter_nearby_grant: boolean;
             /** User Id */
             user_id: number;
+            /** Viewing Tenant Id */
+            viewing_tenant_id?: number | null;
+            /** Viewing Tenant Name */
+            viewing_tenant_name?: string | null;
             /**
              * Whatsapp Self
              * @default false
@@ -3904,6 +3949,18 @@ export interface components {
             /** Value */
             value?: number | null;
         };
+        /** TripLinkIn */
+        TripLinkIn: {
+            /** Token */
+            token: string;
+        };
+        /** TripLinkOut */
+        TripLinkOut: {
+            /** Mine */
+            mine: boolean;
+            /** Vehicle No */
+            vehicle_no?: string | null;
+        };
         /** TripOut */
         TripOut: {
             /** Closed At */
@@ -3983,6 +4040,12 @@ export interface components {
             origin?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * To
+             * @default destination
+             * @enum {string}
+             */
+            to: "origin" | "destination";
         };
         /**
          * TripUpdate
@@ -4052,6 +4115,14 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * ViewIn
+         * @description The company to look at; null goes back to his own.
+         */
+        ViewIn: {
+            /** Tenant Id */
+            tenant_id: number | null;
         };
         /** WebhookCreate */
         WebhookCreate: {
@@ -4702,6 +4773,41 @@ export interface operations {
             };
         };
     };
+    trip_link_api_v1_app_trip_link_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripLinkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripLinkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     check_update_api_v1_app_update_get: {
         parameters: {
             query: {
@@ -5165,6 +5271,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConsoleUserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    view_api_v1_console_view_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-admin-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ViewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
             /** @description Validation Error */
