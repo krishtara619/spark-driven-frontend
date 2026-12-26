@@ -312,6 +312,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/app/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Road To The Place
+         * @description The road from where the phone is to the place its trip sends it to; null without a road service (HLD §32).
+         */
+        get: operations["road_to_the_place_api_v1_app_route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/app/trip-link": {
         parameters: {
             query?: never;
@@ -1657,6 +1677,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transporter/trips/{trip_id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Address */
+        get: operations["address_api_v1_transporter_trips__trip_id__address_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transporter/trips/{trip_id}/halts": {
         parameters: {
             query?: never;
@@ -1717,6 +1754,23 @@ export interface paths {
         };
         /** Progress */
         get: operations["progress_api_v1_transporter_trips__trip_id__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transporter/trips/{trip_id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Route */
+        get: operations["route_api_v1_transporter_trips__trip_id__route_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1818,6 +1872,23 @@ export interface paths {
         head?: never;
         /** Update Trip */
         patch: operations["update_trip_api_v1_trips__trip_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/trips/{trip_id}/address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Address */
+        get: operations["address_api_v1_trips__trip_id__address_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/trips/{trip_id}/close": {
@@ -1933,6 +2004,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trips/{trip_id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Route */
+        get: operations["route_api_v1_trips__trip_id__route_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trips/{trip_id}/share": {
         parameters: {
             query?: never;
@@ -1994,6 +2082,11 @@ export interface components {
         AcceptIn: {
             /** Rate */
             rate: number;
+        };
+        /** AddressOut */
+        AddressOut: {
+            /** Address */
+            address?: string | null;
         };
         /** ApiKeyCreate */
         ApiKeyCreate: {
@@ -2807,6 +2900,10 @@ export interface components {
              */
             invite_expires_at: string;
         };
+        /** JourneyOut */
+        JourneyOut: {
+            route?: components["schemas"]["RoadOut"] | null;
+        };
         /** LoadAsk */
         LoadAsk: {
             /** Transporter Ids */
@@ -3553,6 +3650,19 @@ export interface components {
             page_size: number;
             /** Total */
             total: number;
+        };
+        /** RoadOut */
+        RoadOut: {
+            /** Km */
+            km: number;
+            /** Minutes */
+            minutes: number;
+            /** Polyline */
+            polyline: string;
+        };
+        /** RouteOut */
+        RouteOut: {
+            route?: components["schemas"]["RoadOut"] | null;
         };
         /** ShareLinkOut */
         ShareLinkOut: {
@@ -4761,6 +4871,40 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    road_to_the_place_api_v1_app_route_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+            };
+            header?: {
+                authorization?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouteOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -7754,6 +7898,42 @@ export interface operations {
             };
         };
     };
+    address_api_v1_transporter_trips__trip_id__address_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+            };
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     halts_api_v1_transporter_trips__trip_id__halts_get: {
         parameters: {
             query?: {
@@ -7879,6 +8059,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    route_api_v1_transporter_trips__trip_id__route_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyOut"];
                 };
             };
             /** @description Validation Error */
@@ -8213,6 +8426,42 @@ export interface operations {
             };
         };
     };
+    address_api_v1_trips__trip_id__address_get: {
+        parameters: {
+            query: {
+                lat: number;
+                lon: number;
+            };
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     close_trip_api_v1_trips__trip_id__close_post: {
         parameters: {
             query?: never;
@@ -8444,6 +8693,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    route_api_v1_trips__trip_id__route_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-api-key"?: string;
+            };
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyOut"];
                 };
             };
             /** @description Validation Error */

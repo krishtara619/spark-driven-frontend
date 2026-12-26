@@ -5,14 +5,30 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Halt, PathPoint, Position, Trip } from "../lib/api";
 import { bounds, circle, type LngLat } from "../lib/geo";
+import { dateTime } from "../lib/format";
 import { facesLeft, glide, trail } from "../lib/glide";
+import { nearest, pingText, plan, type Road } from "../lib/journey";
 import { haltShapes, tripEnds } from "../lib/progress";
 import { applyTheme, EMPTY, INDIA, STYLE } from "./mapStyle";
 import { useTheme } from "./ThemeSwitch";
 import { loadIcon, TRIP_TRUCKS } from "./truckIcon";
 
 type MapTrip = Pick<Trip, "id"> & Partial<Pick<Trip, "origin" | "destination" | "start_point" | "end_point">>;
-type Props = { trip: MapTrip; path: PathPoint[]; position: Pick<Position, "lat" | "lon"> | null; halts?: Halt[] };
+type Props = {
+  trip: MapTrip;
+  path: PathPoint[];
+  position: (Pick<Position, "lat" | "lon"> & Partial<Pick<Position, "at">>) | null;
+  halts?: Halt[];
+  road?: Road | null;
+  addressOf?: (lat: number, lon: number) => Promise<string | null>;
+};
+type Ping = { title: string; lat: number; lon: number; at?: string | null; address?: string | null };
+
+const CLICKABLE = ["now", "now-halo", "ends", "halts", "path"]; // the halo answers for the truck before its picture is placed
+const PLACES = [
+  ["origin", "O", "#16a34a", "Loading place"],
+  ["destination", "D", "#dc2626", "Unloading place"],
+] as const;
 
 const GLIDE_MS = 2000;
 
@@ -38,12 +54,73 @@ function shapes({ trip, path, position }: Props) {
   };
 }
 
-/** Path, the truck and geofences. The truck glides to each new fix. Fits the view once per trip; later updates move the map only to keep the truck in sight. */
+function placeMarker(letter: string, colour: string, title: string): HTMLButtonElement {
+  const el = document.createElement("button");
+  el.type = "button";
+  el.textContent = letter;
+  el.title = title;
+  el.setAttribute("aria-label", title);
+  el.style.cssText = `width:26px;height:26px;border-radius:9999px;background:#fff;border:3px solid ${colour};color:${colour};font:700 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0`;
+  return el;
+}
+
+/** The small box of a clicked point. Built with textContent only: a place's name is the tenant's own text. */
+function pingBox(ping: Ping, addressOf: Props["addressOf"]): HTMLElement {
+  const box = document.createElement("div");
+  box.style.cssText = "font:12px/1.45 system-ui,sans-serif;color:#0f172a;min-width:190px;max-width:260px";
+  const line = (label: string, value: string, bold = false) => {
+    const row = document.createElement("div");
+    const b = document.createElement("span");
+    b.textContent = label ? `${label}: ` : "";
+    b.style.color = "#64748b";
+    const v = document.createElement("span");
+    v.textContent = value;
+    if (bold) v.style.fontWeight = "700";
+    row.append(b, v);
+    box.append(row);
+    return v;
+  };
+  line("", ping.title, true);
+  const address = line("Address", ping.address ?? (addressOf ? "Looking up…" : "Not available"));
+  line("Latitude", String(+ping.lat.toFixed(7)));
+  line("Longitude", String(+ping.lon.toFixed(7)));
+  if (ping.at) line("Time", dateTime(ping.at));
+  const copy = document.createElement("button");
+  copy.type = "button";
+  copy.textContent = "Copy";
+  copy.style.cssText = "margin-top:6px;padding:3px 10px;border-radius:6px;border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;font:600 12px system-ui,sans-serif;cursor:pointer";
+  let known = ping.address ?? null;
+  const put = (asked: boolean) =>
+    (navigator.clipboard?.writeText(pingText({ address: known, lat: ping.lat, lon: ping.lon })) ?? Promise.reject(new Error("no clipboard"))).then(
+      () => (copy.textContent = "Copied"),
+      () => (copy.textContent = asked ? "Could not copy" : "Copy"),
+    );
+  copy.addEventListener("click", () => void put(true));
+  box.append(copy);
+  if (ping.address != null || !addressOf) {
+    void put(false);
+  } else {
+    void addressOf(ping.lat, ping.lon)
+      .catch(() => null)
+      .then((found) => {
+        known = found;
+        address.textContent = found ?? "Not available";
+        void put(false);
+      });
+  }
+  return box;
+}
+
+/** Path, the planned journey, the truck and geofences. A click on a point shows its address, latitude and longitude. The truck glides to each new fix. Fits the view once per trip; later updates move the map only to keep the truck in sight. */
 export default function TripMap(props: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const fitted = useRef<number | null>(null);
   const truck = useRef<{ at: LngLat | null; left: boolean; frame: number }>({ at: null, left: false, frame: 0 });
+  const latest = useRef(props);
+  latest.current = props;
+  const popup = useRef<maplibregl.Popup | null>(null);
+  const pingOf = useRef<(ping: Ping) => void>(() => undefined);
   const [ready, setReady] = useState(false);
   const theme = useTheme();
 
@@ -52,12 +129,21 @@ export default function TripMap(props: Props) {
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     m.on("load", () => {
       m.addSource("fences", { type: "geojson", data: EMPTY });
+      m.addSource("plan", { type: "geojson", data: EMPTY });
       m.addSource("path", { type: "geojson", data: EMPTY });
       m.addSource("now", { type: "geojson", data: EMPTY });
       m.addSource("halts", { type: "geojson", data: EMPTY });
       m.addSource("ends", { type: "geojson", data: EMPTY });
       m.addLayer({ id: "fences", type: "fill", source: "fences", paint: { "fill-color": "#0f766e", "fill-opacity": 0.12 } });
       m.addLayer({ id: "fences-edge", type: "line", source: "fences", paint: { "line-color": "#0f766e", "line-width": 1.5, "line-dasharray": [2, 2] } });
+      const planLine = { type: "line" as const, source: "plan", layout: { "line-join": "round" as const, "line-cap": "round" as const } };
+      m.addLayer({ ...planLine, id: "plan-road", filter: ["==", ["get", "road"], true], paint: { "line-color": "#94a3b8", "line-width": 5, "line-opacity": 0.9 } });
+      m.addLayer({
+        ...planLine,
+        id: "plan-straight",
+        filter: ["==", ["get", "road"], false],
+        paint: { "line-color": "#94a3b8", "line-width": 3, "line-opacity": 0.9, "line-dasharray": [2, 2] },
+      });
       m.addLayer({
         id: "path",
         type: "line",
@@ -113,11 +199,46 @@ export default function TripMap(props: Props) {
           });
         })
         .catch(() => undefined);
+      for (const layer of CLICKABLE) {
+        m.on("mouseenter", layer, () => (m.getCanvas().style.cursor = "pointer"));
+        m.on("mouseleave", layer, () => (m.getCanvas().style.cursor = ""));
+      }
+      m.on("click", (e) => {
+        const { trip, path, position, halts, addressOf } = latest.current;
+        const pad = 6;
+        const hit = m.queryRenderedFeatures([[e.point.x - pad, e.point.y - pad], [e.point.x + pad, e.point.y + pad]], { layers: CLICKABLE.filter((l) => m.getLayer(l)) });
+        const at: LngLat = [e.lngLat.lng, e.lngLat.lat];
+        const top = CLICKABLE.find((l) => hit.some((f) => f.layer.id === l));
+        let ping: Ping | null = null;
+        if ((top === "now" || top === "now-halo") && position) ping = { title: "Truck now", ...position };
+        if (top === "ends") {
+          const end = hit.find((f) => f.layer.id === "ends")?.properties.which === "start" ? trip.start_point : trip.end_point;
+          if (end) ping = { title: end === trip.start_point ? "Trip started here" : "Trip ended here", ...end };
+        }
+        if (top === "halts") {
+          const halt = nearest(halts ?? [], at);
+          if (halt) ping = { title: halt.ended_at ? "Halt" : "Halted here now", lat: halt.lat, lon: halt.lon, at: halt.started_at };
+        }
+        if (top === "path") {
+          const fix = nearest(path, at);
+          if (fix) ping = { title: "Truck was here", ...fix };
+        }
+        if (ping) showPing(m, ping, addressOf);
+      });
       setReady(true);
     });
+    const showPing = (on: maplibregl.Map, ping: Ping, addressOf: Props["addressOf"]) => {
+      popup.current?.remove();
+      popup.current = new maplibregl.Popup({ closeButton: true, maxWidth: "280px", offset: 12 })
+        .setLngLat([ping.lon, ping.lat])
+        .setDOMContent(pingBox(ping, addressOf))
+        .addTo(on);
+    };
+    pingOf.current = (ping) => showPing(m, ping, latest.current.addressOf);
     map.current = m;
     return () => {
       cancelAnimationFrame(truck.current.frame);
+      popup.current?.remove();
       m.remove();
       map.current = null;
     };
@@ -128,7 +249,31 @@ export default function TripMap(props: Props) {
     if (m && ready) applyTheme(m, theme);
   }, [theme, ready]);
 
-  const { trip, path, position, halts } = props;
+  const { trip, path, position, halts, road } = props;
+  const { origin, destination } = trip;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const markers = PLACES.flatMap(([which, letter, colour, title]) => {
+      const place = which === "origin" ? origin : destination;
+      if (!place) return [];
+      const el = placeMarker(letter, colour, place.label ?? title);
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        pingOf.current({ title, lat: place.lat, lon: place.lon, address: place.label?.trim() || null });
+      });
+      return [new maplibregl.Marker({ element: el }).setLngLat([place.lon, place.lat]).addTo(m)];
+    });
+    return () => markers.forEach((x) => x.remove());
+  }, [origin, destination, ready]);
+
+  const start = trip.start_point;
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const p = plan({ origin, destination, start_point: start }, road);
+    (m.getSource("plan") as GeoJSONSource).setData(p.line.length ? { ...lineOf(p.line), properties: { road: p.road } } : EMPTY);
+  }, [origin, destination, start, road, ready]);
   useEffect(() => {
     const m = map.current;
     if (m && ready) (m.getSource("halts") as GeoJSONSource).setData(haltShapes(halts ?? []));
@@ -170,7 +315,7 @@ export default function TripMap(props: Props) {
     }
 
     if (fitted.current === trip.id) return;
-    const b = bounds([...s.line, ...s.rings.flat(), ...s.now, ...ends.features.map((f) => f.geometry.coordinates)]);
+    const b = bounds([...s.line, ...s.rings.flat(), ...s.now, ...ends.features.map((f) => f.geometry.coordinates), ...plan(trip, null).line]);
     if (b) m.fitBounds(b, { padding: 48, maxZoom: 14, duration: 0 });
     if (b) fitted.current = trip.id;
   }, [trip, path, position, ready]);

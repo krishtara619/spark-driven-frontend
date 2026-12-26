@@ -18,6 +18,23 @@
     "title": "AcceptIn",
     "type": "object"
    },
+   "AddressOut": {
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     }
+    },
+    "title": "AddressOut",
+    "type": "object"
+   },
    "ApiKeyCreate": {
     "properties": {
      "label": {
@@ -2632,6 +2649,22 @@
     "title": "InviteOut",
     "type": "object"
    },
+   "JourneyOut": {
+    "properties": {
+     "route": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RoadOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "JourneyOut",
+    "type": "object"
+   },
    "LoadAsk": {
     "additionalProperties": false,
     "properties": {
@@ -4818,6 +4851,45 @@
      "items"
     ],
     "title": "ReleasePage",
+    "type": "object"
+   },
+   "RoadOut": {
+    "properties": {
+     "km": {
+      "title": "Km",
+      "type": "number"
+     },
+     "minutes": {
+      "title": "Minutes",
+      "type": "integer"
+     },
+     "polyline": {
+      "title": "Polyline",
+      "type": "string"
+     }
+    },
+    "required": [
+     "polyline",
+     "km",
+     "minutes"
+    ],
+    "title": "RoadOut",
+    "type": "object"
+   },
+   "RouteOut": {
+    "properties": {
+     "route": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RoadOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "title": "RouteOut",
     "type": "object"
    },
    "ShareLinkOut": {
@@ -7755,6 +7827,72 @@
      }
     },
     "summary": "Withdraw",
+    "tags": [
+     "Driver app"
+    ]
+   }
+  },
+  "/api/v1/app/route": {
+   "get": {
+    "description": "The road from where the phone is to the place its trip sends it to; null without a road service (HLD \u00a732).",
+    "operationId": "road_to_the_place_api_v1_app_route_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RouteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Road To The Place",
     "tags": [
      "Driver app"
     ]
@@ -12875,6 +13013,80 @@
     ]
    }
   },
+  "/api/v1/transporter/trips/{trip_id}/address": {
+   "get": {
+    "operationId": "address_api_v1_transporter_trips__trip_id__address_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AddressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Address",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
   "/api/v1/transporter/trips/{trip_id}/halts": {
    "get": {
     "operationId": "halts_api_v1_transporter_trips__trip_id__halts_get",
@@ -13124,6 +13336,58 @@
      }
     },
     "summary": "Progress",
+    "tags": [
+     "Transporter portal"
+    ]
+   }
+  },
+  "/api/v1/transporter/trips/{trip_id}/route": {
+   "get": {
+    "operationId": "route_api_v1_transporter_trips__trip_id__route_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "authorization",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Authorization",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JourneyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Route",
     "tags": [
      "Transporter portal"
     ]
@@ -13802,6 +14066,80 @@
     ]
    }
   },
+  "/api/v1/trips/{trip_id}/address": {
+   "get": {
+    "operationId": "address_api_v1_trips__trip_id__address_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lat",
+      "required": true,
+      "schema": {
+       "maximum": 90,
+       "minimum": -90,
+       "title": "Lat",
+       "type": "number"
+      }
+     },
+     {
+      "in": "query",
+      "name": "lon",
+      "required": true,
+      "schema": {
+       "maximum": 180,
+       "minimum": -180,
+       "title": "Lon",
+       "type": "number"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AddressOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Address",
+    "tags": [
+     "Trips"
+    ]
+   }
+  },
   "/api/v1/trips/{trip_id}/close": {
    "post": {
     "operationId": "close_trip_api_v1_trips__trip_id__close_post",
@@ -14248,6 +14586,58 @@
      }
     },
     "summary": "Progress",
+    "tags": [
+     "Trips"
+    ]
+   }
+  },
+  "/api/v1/trips/{trip_id}/route": {
+   "get": {
+    "operationId": "route_api_v1_trips__trip_id__route_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "trip_id",
+      "required": true,
+      "schema": {
+       "title": "Trip Id",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-api-key",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "X-Api-Key",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/JourneyOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Route",
     "tags": [
      "Trips"
     ]

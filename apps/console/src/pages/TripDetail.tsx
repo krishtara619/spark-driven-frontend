@@ -1,11 +1,12 @@
 import { keepPreviousData, useIsFetching, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Check, Copy, Link2, MessageCircle, RefreshCw, Send } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { Link, useParams } from "react-router";
 
 import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, LiveDot, Pager, Skeleton, SkeletonLines, StatusBadge } from "../components/ui";
 import { api, type DriverSession, isStatus, type PathPoint, type Position, type Trip, type TripPoint, unwrap } from "../lib/api";
 import { dateTime, driverMessage, sendFailure, sendRefused, timeAgo, tripLive, whatsappUrl } from "../lib/format";
+import { plan, roadText } from "../lib/journey";
 import { pointWhy, speedText, visitText } from "../lib/progress";
 import { type TripSource, useTripSource } from "../lib/tripSource";
 import { ShareCard } from "./ShareCard";
@@ -84,6 +85,21 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
   const halts = useMapHalts(t);
   const [closing, setClosing] = useState(false);
   const [editing, setEditing] = useState(false);
+  const from = t.origin ?? t.start_point;
+  const journey = plan(t, null).line.length > 0;
+  const road = useQuery({
+    queryKey: [src.key, id, "route", from?.lat, from?.lon, t.destination?.lat, t.destination?.lon],
+    queryFn: () => src.route(id),
+    enabled: journey,
+    staleTime: Infinity,
+    retry: false,
+  });
+  const qc = useQueryClient();
+  const addressOf = useCallback(
+    (lat: number, lon: number) =>
+      qc.fetchQuery({ queryKey: ["address", lat.toFixed(4), lon.toFixed(4)], queryFn: () => src.address(id, lat, lon), staleTime: Infinity }).then((a) => a.address ?? null),
+    [qc, src, id],
+  );
 
   return (
     <div className="stagger space-y-4">
@@ -117,8 +133,13 @@ function TripView({ trip: t, position: pos, path }: { trip: Trip; position: Posi
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Suspense fallback={<Skeleton className="h-[45vh] min-h-72 rounded-2xl md:h-[60vh]" />}>
-            <TripMap trip={t} path={path ?? []} position={pos} halts={halts.data?.items} />
+            <TripMap trip={t} path={path ?? []} position={pos} halts={halts.data?.items} road={road.data?.route} addressOf={addressOf} />
           </Suspense>
+          {journey && !road.isPending && (
+            <p className="mt-2 text-xs text-muted">
+              {road.data?.route ? `Grey line: the road from start to destination, ${roadText(road.data.route)}.` : "Dashed line: straight from start to destination, not the road."} Click a point on the map for its address, latitude and longitude.
+            </p>
+          )}
           {path && path.length >= MAP_PAGE * MAP_MAX_PAGES && (
             <p className="mt-2 text-xs text-muted">Map shows the first {MAP_PAGE * MAP_MAX_PAGES} fixes; the table has them all.</p>
           )}

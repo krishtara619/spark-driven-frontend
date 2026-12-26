@@ -19,6 +19,9 @@ const company = {
     unwrap(api.GET("/api/v1/trips/{trip_id}/path", { params: { ...at(id), query: { page, page_size } } })),
   halts: (id: number, page: number, page_size: number) =>
     unwrap(api.GET("/api/v1/trips/{trip_id}/halts", { params: { ...at(id), query: { page, page_size } } })),
+  route: (id: number) => unwrap(api.GET("/api/v1/trips/{trip_id}/route", { params: at(id) })),
+  address: (id: number, lat: number, lon: number) =>
+    unwrap(api.GET("/api/v1/trips/{trip_id}/address", { params: { ...at(id), query: { lat, lon } } })),
 };
 
 export type TripSource = typeof company;
@@ -35,6 +38,9 @@ export const transporterTrips: TripSource = {
     unwrap(api.GET("/api/v1/transporter/trips/{trip_id}/path", { params: { ...at(id), query: { page, page_size } } })),
   halts: (id, page, page_size) =>
     unwrap(api.GET("/api/v1/transporter/trips/{trip_id}/halts", { params: { ...at(id), query: { page, page_size } } })),
+  route: (id) => unwrap(api.GET("/api/v1/transporter/trips/{trip_id}/route", { params: at(id) })),
+  address: (id, lat, lon) =>
+    unwrap(api.GET("/api/v1/transporter/trips/{trip_id}/address", { params: { ...at(id), query: { lat, lon } } })),
 };
 
 export const TripSourceContext = createContext<TripSource>(company);
