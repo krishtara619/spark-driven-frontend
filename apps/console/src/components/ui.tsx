@@ -20,8 +20,8 @@ export function Button({ tone = "primary", className, ...rest }: ButtonHTMLAttri
         "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition duration-200 ease-out-soft",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-50",
         "enabled:active:scale-[0.97]",
-        tone === "primary" && "bg-brand text-white shadow-sm shadow-brand/30 enabled:hover:-translate-y-px enabled:hover:bg-brand-strong enabled:hover:shadow-md enabled:hover:shadow-brand/30",
-        tone === "ghost" && "border border-line bg-panel enabled:hover:border-brand/40 enabled:hover:bg-surface",
+        tone === "primary" && "bg-linear-to-b from-[#11857b] to-brand text-white shadow-sm shadow-brand/30 inset-shadow-[0_1px_0_rgb(255_255_255/0.18)] enabled:hover:-translate-y-px enabled:hover:from-brand enabled:hover:to-brand-strong enabled:hover:shadow-md enabled:hover:shadow-brand/30",
+        tone === "ghost" && "border border-line bg-panel shadow-xs enabled:hover:border-brand/40 enabled:hover:bg-tint",
         tone === "danger" && "bg-red-700 text-white shadow-sm shadow-red-700/30 enabled:hover:bg-red-800",
         className,
       )}
@@ -34,8 +34,8 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
     <input
       {...rest}
       className={cx(
-        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none transition duration-200",
-        "placeholder:text-muted hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-brand/15",
+        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm shadow-xs outline-none transition duration-200",
+        "placeholder:text-muted/80 hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-brand/15",
         className,
       )}
     />
@@ -92,10 +92,10 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx("rounded-2xl border border-line bg-panel shadow-card", className)}>
+    <section className={cx("overflow-hidden rounded-2xl border border-line bg-panel shadow-card", className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <h2 className="text-sm font-semibold">{title}</h2>
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-linear-to-r from-tint/70 to-transparent px-4 py-3">
+          <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
           {actions}
         </header>
       )}
@@ -108,10 +108,10 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset",
         status === "open"
-          ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
-          : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+          ? "bg-emerald-50 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-400/20"
+          : "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-400/20",
       )}
     >
       <span className={cx("size-1.5 rounded-full", status === "open" ? "bg-emerald-500" : "bg-slate-400")} aria-hidden />
@@ -227,7 +227,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
 }) {
   const id = useId();
   return (
-    <div className="flex rounded-lg border border-line bg-panel p-0.5" role="tablist" aria-label={label}>
+    <div className="flex rounded-lg border border-line bg-surface p-0.5" role="tablist" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.label}
@@ -241,7 +241,7 @@ export function Segmented<T extends string>({ value, options, onChange, label, s
             value === o.value ? "text-ink" : "text-muted hover:text-ink",
           )}
         >
-          {value === o.value && <motion.span layoutId={id} className="absolute inset-0 rounded-md bg-surface shadow-sm" transition={SPRING} />}
+          {value === o.value && <motion.span layoutId={id} className="absolute inset-0 rounded-md bg-panel shadow-sm ring-1 ring-line" transition={SPRING} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -295,7 +295,7 @@ export function Select({ className, ...rest }: SelectHTMLAttributes<HTMLSelectEl
     <select
       {...rest}
       className={cx(
-        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm outline-none transition duration-200",
+        "min-h-10 w-full rounded-lg border border-line bg-panel px-3 text-sm shadow-xs outline-none transition duration-200",
         "hover:border-brand/40 focus:border-brand focus:ring-4 focus:ring-brand/15",
         className,
       )}
@@ -346,9 +346,9 @@ export function Switch({ on, label, disabled, onChange }: { on: boolean; label: 
 
 export function Stat({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-line bg-panel p-4 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift">
-      <div className="text-xs text-muted">{label}</div>
-      <div className="mt-1 text-2xl font-bold tabular-nums">{value}</div>
+    <div className="rounded-2xl border border-line bg-linear-to-br from-panel to-tint p-4 shadow-card transition duration-200 ease-out-soft hover:-translate-y-0.5 hover:shadow-lift">
+      <div className="text-xs font-medium text-muted">{label}</div>
+      <div className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{value}</div>
     </div>
   );
 }

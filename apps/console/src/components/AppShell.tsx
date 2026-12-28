@@ -39,13 +39,13 @@ export function AppShell() {
   const section = useLocation().pathname;
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-10 border-b border-line bg-panel/80 backdrop-blur-md">
+      <header className="sticky top-0 z-10 border-b border-line bg-panel/75 shadow-[0_1px_0_rgb(16_42_67/0.03),0_8px_24px_-20px_rgb(16_42_67/0.35)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:gap-4">
           <Link to="/trips" className="flex items-center gap-2 font-bold text-brand" aria-label="Spark, home">
             <span className="grid size-8 place-items-center rounded-lg bg-linear-to-br from-teal-500 to-brand-strong text-white shadow-sm shadow-brand/40">
               <MapPinned className="size-4.5" />
             </span>
-            <span className="hidden tracking-tight sm:inline">Spark</span>
+            <span className="hidden text-lg tracking-tight sm:inline">Spark</span>
           </Link>
           <nav className="flex gap-1 overflow-x-auto [scrollbar-width:none]">
             {links(admin, owner && viewing === null, me?.scopes ?? [], me?.whatsapp_self ?? false).map(({ to, label, Icon }) => (

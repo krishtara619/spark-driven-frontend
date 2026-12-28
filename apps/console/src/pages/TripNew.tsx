@@ -1,12 +1,14 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
-import { type FormEvent, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { type FormEvent, useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { Button, Card, ErrorNote, Field, Input, MobileInput, VehicleInput } from "../components/ui";
 import { api, unwrap } from "../lib/api";
+import { useCan } from "../lib/auth";
 import { papersBody } from "../lib/papers";
 import { hasPlace, type Place, placeBody } from "../lib/place";
+import { tripFromDriver } from "../lib/tripFromDriver";
 
 const EMPTY = { vehicle_no: "", truck_ref: "", driver_number: "", external_ref: "", driver_name: "", lr_number: "", consignee: "", invoice_number: "" };
 const NO_PLACE: Place = { label: "", lat: "", lon: "", radius_m: "1000" };
@@ -18,6 +20,19 @@ export function TripNew() {
   const qc = useQueryClient();
   const nav = useNavigate();
   const on = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
+
+  const driverId = Number(useSearchParams()[0].get("driver"));
+  const mayReadDrivers = useCan("drivers:read");
+  const driver = useQuery({
+    queryKey: ["driver", driverId],
+    queryFn: () => unwrap(api.GET("/api/v1/drivers/{driver_id}", { params: { path: { driver_id: driverId } } })),
+    enabled: Number.isInteger(driverId) && driverId > 0 && mayReadDrivers,
+    retry: false,
+  });
+  const from = driver.data;
+  useEffect(() => {
+    if (from) setF((s) => ({ ...s, ...tripFromDriver(from) }));
+  }, [from]);
 
   const create = useMutation({
     mutationFn: () =>
@@ -53,6 +68,8 @@ export function TripNew() {
       </Link>
       <form onSubmit={submit}>
         <Card title="New trip">
+          {from && <p className="mb-4 text-sm text-muted">Filled from the driver {from.name}. Change anything before you open the trip.</p>}
+          {driver.isError && <p className="mb-4 text-sm text-muted">The driver's details could not be read; fill them in below.</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Vehicle number">
               <VehicleInput required placeholder="RJ09GF7749" value={f.vehicle_no} onChange={on("vehicle_no")} />

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, KeyRound } from "lucide-react";
+import { ArrowLeft, KeyRound, Truck } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 
@@ -23,6 +23,7 @@ export function DriverDetail() {
   const id = Number(useParams().id);
   const qc = useQueryClient();
   const canWrite = useCan("drivers:write");
+  const canOpenTrip = useCan("trips:write");
   const [invite, setInvite] = useState<Invite | null>(null);
   const driver = useQuery({
     queryKey: ["driver", id],
@@ -67,6 +68,14 @@ export function DriverDetail() {
         <DriverStatus status={d.status} />
         <FreeBadge free={d.available} />
         <span className="text-sm text-muted">{d.number}</span>
+        {canOpenTrip && d.status !== "disabled" && (
+          <Link to={`/trips/new?driver=${d.id}`} className="ml-auto">
+            <Button>
+              <Truck className="size-4" />
+              New trip
+            </Button>
+          </Link>
+        )}
       </div>
       {update.error && <ErrorNote error={new Error(isStatus(update.error, 409) ? "Another driver already has this number." : driverRefused(update.error))} />}
 

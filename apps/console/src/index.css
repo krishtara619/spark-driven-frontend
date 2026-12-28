@@ -10,10 +10,11 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+  --color-tint: var(--tint);
+  --font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -16px rgb(15 23 42 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.05), 0 18px 36px -18px rgb(15 23 42 / 0.28);
+  --shadow-card: 0 1px 2px rgb(16 42 67 / 0.04), 0 12px 28px -20px rgb(16 42 67 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(16 42 67 / 0.05), 0 22px 40px -22px rgb(16 42 67 / 0.32);
   --animate-rise: rise 0.45s var(--ease-out-soft) both;
   --animate-fade: fade 0.3s ease-out both;
   --animate-shimmer: shimmer 1.6s linear infinite;
@@ -37,14 +38,33 @@
 }
 
 /* data-theme is set by public/theme-init.js before paint; the media query only covers a page whose script never ran. */
-:root { --surface: #f6f7f9; --panel: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; color-scheme: light; }
-:root[data-theme="dark"] { --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; color-scheme: dark; }
+/* Light: a cool paper with mint, sky and peach washes. --tint is the soft brand fill of headers and hovers. */
+:root {
+  --surface: #f3f7fb; --panel: #ffffff; --ink: #10233a; --muted: #5a6b82; --line: #e1e8f1; --tint: #eaf6f4;
+  --glow-a: rgb(45 212 191 / 0.2); --glow-b: rgb(96 165 250 / 0.16); --glow-c: rgb(253 186 116 / 0.14);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; --tint: #13263a;
+  --glow-a: rgb(15 118 110 / 0.16); --glow-b: rgb(37 99 235 / 0.09); --glow-c: transparent;
+  color-scheme: dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) { --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; color-scheme: dark; }
+  :root:not([data-theme]) {
+    --surface: #0b1220; --panel: #111a2e; --ink: #e5e7eb; --muted: #94a3b8; --line: #1f2a44; --tint: #13263a;
+    --glow-a: rgb(15 118 110 / 0.16); --glow-b: rgb(37 99 235 / 0.09); --glow-c: transparent;
+    color-scheme: dark;
+  }
 }
 
 html, body, #root { height: 100%; }
 body { @apply bg-surface text-ink font-sans antialiased; }
+::selection { background: color-mix(in srgb, var(--color-brand) 22%, transparent); }
+/* In the base layer, so a utility on the element still wins. */
+@layer base {
+  h1 { letter-spacing: -0.02em; }
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--muted) 40%, transparent) transparent; }
+}
 
 /* A soft brand glow behind every page; fixed, so long pages do not repaint it while scrolling. */
 body::before {
@@ -54,8 +74,9 @@ body::before {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(60rem 30rem at 110% -10%, color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 70%),
-    radial-gradient(40rem 24rem at -10% 0%, color-mix(in srgb, #2563eb 7%, transparent), transparent 70%);
+    radial-gradient(60rem 30rem at 108% -12%, var(--glow-a), transparent 70%),
+    radial-gradient(44rem 26rem at -12% -4%, var(--glow-b), transparent 70%),
+    radial-gradient(40rem 22rem at 50% 112%, var(--glow-c), transparent 70%);
 }
 
 /* Children of a page come in one after another. Past the eighth they arrive together. */

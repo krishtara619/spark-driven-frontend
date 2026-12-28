@@ -1,3 +1,4 @@
+import "@fontsource-variable/plus-jakarta-sans/wght.css";
 import "./index.css";
 
 import { startTheme } from "@spark/theme";
