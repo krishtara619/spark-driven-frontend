@@ -223,7 +223,7 @@ function Settings({ tenant }: { tenant: Tenant }) {
   const [name, setName] = useState(tenant.name);
   const [limit, setLimit] = useState(tenant.rate_limit_per_min == null ? "" : String(tenant.rate_limit_per_min));
   const update = useMutation({
-    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean; transporter_nearby?: boolean; whatsapp_self?: boolean }) =>
+    mutationFn: (body: { name?: string; rate_limit_per_min?: number | null; is_active?: boolean; transporter_nearby?: boolean; whatsapp_self?: boolean; share_origin?: boolean }) =>
       unwrap(api.PATCH("/api/v1/tenants/{tenant_id}", { params: { path: { tenant_id: tenant.id } }, body })),
     onSuccess: (t) => {
       qc.setQueryData(["admin", "tenant", tenant.id], t);
@@ -271,6 +271,10 @@ function Settings({ tenant }: { tenant: Tenant }) {
       <div className="mt-3 border-t border-line pt-3">
         <Switch on={tenant.whatsapp_self ?? false} disabled={update.isPending} label="May connect its own WhatsApp" onChange={(on) => update.mutate({ whatsapp_self: on })} />
         <p className="text-xs text-muted">Its owners get a WhatsApp page to save, test and remove the company's sender. Off: only you can, below.</p>
+      </div>
+      <div className="mt-3 border-t border-line pt-3">
+        <Switch on={tenant.share_origin ?? false} disabled={update.isPending} label="Share links show the loading place" onChange={(on) => update.mutate({ share_origin: on })} />
+        <p className="text-xs text-muted">A customer with a share link also sees where the truck loaded. Off: only the destination and the truck.</p>
       </div>
       <div className="mt-3">
         <ErrorNote error={update.error} />

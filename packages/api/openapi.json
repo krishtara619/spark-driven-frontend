@@ -5006,6 +5006,16 @@
       ],
       "title": "Left At"
      },
+     "origin": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GeofenceOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "position": {
       "anyOf": [
        {
@@ -5334,6 +5344,11 @@
       ],
       "title": "Rate Limit Per Min"
      },
+     "share_origin": {
+      "default": false,
+      "title": "Share Origin",
+      "type": "boolean"
+     },
      "slug": {
       "title": "Slug",
       "type": "string"
@@ -5428,6 +5443,17 @@
        }
       ],
       "title": "Rate Limit Per Min"
+     },
+     "share_origin": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share Origin"
      },
      "transporter_nearby": {
       "anyOf": [

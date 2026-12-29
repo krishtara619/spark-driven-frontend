@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Halt, PathPoint, Position, Trip } from "../lib/api";
 import { bounds, circle, type LngLat } from "../lib/geo";
+import { FLOW_STEP_MS, flowDash, flowLine } from "../lib/flow";
 import { dateTime } from "../lib/format";
 import { facesLeft, glide, trail } from "../lib/glide";
 import { nearest, pingText, plan, type Road } from "../lib/journey";
@@ -21,6 +22,8 @@ type Props = {
   halts?: Halt[];
   road?: Road | null;
   addressOf?: (lat: number, lon: number) => Promise<string | null>;
+  /** False for a trip that is over: the line to the destination stops moving. */
+  live?: boolean;
 };
 type Ping = { title: string; lat: number; lon: number; at?: string | null; address?: string | null };
 
@@ -130,6 +133,7 @@ export default function TripMap(props: Props) {
     m.on("load", () => {
       m.addSource("fences", { type: "geojson", data: EMPTY });
       m.addSource("plan", { type: "geojson", data: EMPTY });
+      m.addSource("flow", { type: "geojson", data: EMPTY });
       m.addSource("path", { type: "geojson", data: EMPTY });
       m.addSource("now", { type: "geojson", data: EMPTY });
       m.addSource("halts", { type: "geojson", data: EMPTY });
@@ -142,8 +146,10 @@ export default function TripMap(props: Props) {
         ...planLine,
         id: "plan-straight",
         filter: ["==", ["get", "road"], false],
-        paint: { "line-color": "#94a3b8", "line-width": 3, "line-opacity": 0.9, "line-dasharray": [2, 2] },
+        paint: { "line-color": "#94a3b8", "line-width": 2, "line-opacity": 0.5 },
       });
+      m.addLayer({ id: "flow-glow", type: "line", source: "flow", layout: { "line-join": "round", "line-cap": "round" }, paint: { "line-color": "#38bdf8", "line-width": 9, "line-blur": 6, "line-opacity": 0.35 } });
+      m.addLayer({ id: "flow", type: "line", source: "flow", layout: { "line-join": "round" }, paint: { "line-color": "#0ea5e9", "line-width": 3, "line-dasharray": flowDash(0), "line-dasharray-transition": { duration: 0 } } });
       m.addLayer({
         id: "path",
         type: "line",
@@ -251,6 +257,7 @@ export default function TripMap(props: Props) {
 
   const { trip, path, position, halts, road } = props;
   const { origin, destination } = trip;
+  const live = props.live !== false && !trip.end_point;
   useEffect(() => {
     const m = map.current;
     if (!m || !ready) return;
@@ -273,7 +280,27 @@ export default function TripMap(props: Props) {
     if (!m || !ready) return;
     const p = plan({ origin, destination, start_point: start }, road);
     (m.getSource("plan") as GeoJSONSource).setData(p.line.length ? { ...lineOf(p.line), properties: { road: p.road } } : EMPTY);
-  }, [origin, destination, start, road, ready]);
+    // A finished trip keeps its straight line dashed, but nothing is laid over a road it has already driven.
+    const ahead = live || !p.road ? flowLine(p.line, position, destination) : [];
+    (m.getSource("flow") as GeoJSONSource).setData(ahead.length ? lineOf(ahead) : EMPTY);
+  }, [origin, destination, start, road, position, live, ready]);
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || !live || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let step = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      if (map.current !== m) return;
+      if (now - last >= FLOW_STEP_MS) {
+        last = now;
+        m.setPaintProperty("flow", "line-dasharray", flowDash(++step));
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [live, ready]);
   useEffect(() => {
     const m = map.current;
     if (m && ready) (m.getSource("halts") as GeoJSONSource).setData(haltShapes(halts ?? []));

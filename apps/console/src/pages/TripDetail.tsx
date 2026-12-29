@@ -232,8 +232,8 @@ function TripView({
       )}
       <ClosureNote trip={t} />
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="grid items-start gap-4 lg:grid-cols-3 lg:grid-rows-[auto_1fr]">
+        <div className="min-w-0 lg:col-span-2">
           <Suspense
             fallback={
               <Skeleton className="h-[45vh] min-h-72 rounded-2xl md:h-[60vh]" />
@@ -282,7 +282,7 @@ function TripView({
             />
           </div>
         </div>
-        <div className="stagger space-y-4">
+        <div className="stagger space-y-4 lg:row-span-2">
           <Card
             title="Current position"
             actions={
@@ -418,13 +418,15 @@ function TripView({
             </dl>
           </Card>
         </div>
+        <div className="min-w-0 space-y-4 lg:col-span-2">
+          <HaltsTable
+            trip={t}
+            lastAt={progress.data?.last_at}
+            stale={!!pos?.stale}
+          />
+          <PathTable tripId={id} />
+        </div>
       </div>
-      <HaltsTable
-        trip={t}
-        lastAt={progress.data?.last_at}
-        stale={!!pos?.stale}
-      />
-      <PathTable tripId={id} />
     </div>
   );
 }

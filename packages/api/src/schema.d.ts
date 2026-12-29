@@ -3699,6 +3699,7 @@ export interface components {
             eta_at?: string | null;
             /** Left At */
             left_at?: string | null;
+            origin?: components["schemas"]["GeofenceOut"] | null;
             position?: components["schemas"]["SharePointOut"] | null;
             /** Remaining Km */
             remaining_km?: number | null;
@@ -3814,6 +3815,11 @@ export interface components {
             name: string;
             /** Rate Limit Per Min */
             rate_limit_per_min?: number | null;
+            /**
+             * Share Origin
+             * @default false
+             */
+            share_origin: boolean;
             /** Slug */
             slug: string;
             /**
@@ -3849,6 +3855,8 @@ export interface components {
             name?: string | null;
             /** Rate Limit Per Min */
             rate_limit_per_min?: number | null;
+            /** Share Origin */
+            share_origin?: boolean | null;
             /** Transporter Nearby */
             transporter_nearby?: boolean | null;
             /** Whatsapp Self */

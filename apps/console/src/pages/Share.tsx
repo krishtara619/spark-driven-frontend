@@ -63,8 +63,9 @@ export function Share() {
 export function SharedView({ trip: t }: { trip: SharedTrip }) {
   const { title, tone } = headline(t);
   const { Icon, look } = TONE[tone];
-  const { destination } = t;
-  const onMap = useMemo(() => ({ id: 0, destination }), [destination]);
+  const { origin, destination } = t;
+  const onMap = useMemo(() => ({ id: 0, origin, destination }), [origin, destination]);
+  const places = [origin?.label && `from ${origin.label}`, destination?.label && `to ${destination.label}`].filter(Boolean).join(" ");
   const facts: [string, string][] = [
     ...(t.eta_at && !t.arrived_at ? [["Expected", `about ${etaText(t.eta_at)}`] as [string, string]] : []),
     ...(t.remaining_km && !t.arrived_at ? [["Left to go", `about ${km(t.remaining_km)}`] as [string, string]] : []),
@@ -81,7 +82,7 @@ export function SharedView({ trip: t }: { trip: SharedTrip }) {
             {title}
           </span>
           <span className="font-mono text-lg font-bold tracking-wide">{t.vehicle_no}</span>
-          {destination?.label && <span className="min-w-0 text-sm break-words text-muted">to {destination.label}</span>}
+          {places && <span className="min-w-0 text-sm break-words text-muted">{places}</span>}
         </div>
         <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {facts.map(([label, value]) => (
@@ -93,7 +94,7 @@ export function SharedView({ trip: t }: { trip: SharedTrip }) {
         </dl>
       </Card>
       <Suspense fallback={<Skeleton className="h-[45vh] min-h-72 rounded-2xl md:h-[60vh]" />}>
-        <TripMap trip={onMap} path={NO_PATH} position={t.position ?? null} />
+        <TripMap trip={onMap} path={NO_PATH} position={t.position ?? null} live={t.status === "open" && !t.arrived_at} />
       </Suspense>
       <p className="text-xs text-muted">The time and distance are estimates from a straight line, not from the road. This page updates by itself.</p>
     </>
