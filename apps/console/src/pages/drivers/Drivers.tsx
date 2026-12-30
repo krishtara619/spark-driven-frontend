@@ -1,13 +1,40 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, Search, UserPlus, X } from "lucide-react";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Map, MapPin, Search, UserPlus, X } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
-import { type Picked, TransporterPicker } from "../../components/TransporterPicker";
-import { Button, Card, cx, EmptyState, ErrorNote, Field, Input, MobileInput, Pager, Reveal, rowIn, Segmented, SkeletonRows, VehicleInput } from "../../components/ui";
+import {
+  type Picked,
+  TransporterPicker,
+} from "../../components/TransporterPicker";
+import {
+  Button,
+  Card,
+  cx,
+  EmptyState,
+  ErrorNote,
+  Field,
+  Input,
+  MobileInput,
+  Pager,
+  Reveal,
+  rowIn,
+  Segmented,
+  SkeletonRows,
+  VehicleInput,
+} from "../../components/ui";
 import { api, type DriverInvited, unwrap } from "../../lib/api";
 import { useCan } from "../../lib/auth";
-import { cleanNumber, driverRefused, existingDriverId } from "../../lib/drivers";
+import {
+  cleanNumber,
+  driverRefused,
+  existingDriverId,
+} from "../../lib/drivers";
 import { timeAgo } from "../../lib/format";
 import { DriverStatus, FreeBadge, InviteCode, PresenceDot } from "./DriverBits";
 
@@ -51,7 +78,15 @@ export function Drivers() {
     queryFn: () =>
       unwrap(
         api.GET("/api/v1/drivers", {
-          params: { query: { status: status || undefined, available: free || undefined, q: q || undefined, page, page_size: PAGE_SIZE } },
+          params: {
+            query: {
+              status: status || undefined,
+              available: free || undefined,
+              q: q || undefined,
+              page,
+              page_size: PAGE_SIZE,
+            },
+          },
         }),
       ),
     placeholderData: keepPreviousData,
@@ -63,6 +98,12 @@ export function Drivers() {
     <div className="stagger space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-xl font-bold">Drivers</h1>
+        <Link to="/drivers/nearby?all=1&free=0">
+          <Button tone="ghost">
+            <Map className="size-4" />
+            All on map
+          </Button>
+        </Link>
         <Link to="/drivers/nearby">
           <Button tone="ghost">
             <MapPin className="size-4" />
@@ -85,12 +126,29 @@ export function Drivers() {
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
-            <Input className="pl-9" placeholder="Name, number, vehicle or transporter" value={text} onChange={(e) => setText(e.target.value)} aria-label="Search drivers" />
+            <Input
+              className="pl-9"
+              placeholder="Name, number, vehicle or transporter"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              aria-label="Search drivers"
+            />
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <Segmented label="Status" size="sm" value={status} options={STATUSES} onChange={(v) => set({ status: v })} />
+            <Segmented
+              label="Status"
+              size="sm"
+              value={status}
+              options={STATUSES}
+              onChange={(v) => set({ status: v })}
+            />
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" className="size-4 accent-brand" checked={free} onChange={(e) => set({ free: e.target.checked ? "1" : "" })} />
+              <input
+                type="checkbox"
+                className="size-4 accent-brand"
+                checked={free}
+                onChange={(e) => set({ free: e.target.checked ? "1" : "" })}
+              />
               Free for load
             </label>
           </div>
@@ -102,9 +160,17 @@ export function Drivers() {
             <SkeletonRows />
           ) : rows.length === 0 ? (
             q || status || free ? (
-              <EmptyState animation="radar" title="No drivers match" hint="Try another search or filter." />
+              <EmptyState
+                animation="radar"
+                title="No drivers match"
+                hint="Try another search or filter."
+              />
             ) : (
-              <EmptyState animation="truck" title="No drivers yet" hint="Invite your first driver. They join with a code in the Spark app." />
+              <EmptyState
+                animation="truck"
+                title="No drivers yet"
+                hint="Invite your first driver. They join with a code in the Spark app."
+              />
             )
           ) : (
             <>
@@ -118,22 +184,37 @@ export function Drivers() {
                     <th className="py-2 font-medium">Last seen</th>
                   </tr>
                 </thead>
-                <tbody className={cx(drivers.isPlaceholderData && "opacity-60")}>
+                <tbody
+                  className={cx(drivers.isPlaceholderData && "opacity-60")}
+                >
                   {rows.map((d, i) => (
-                    <tr key={d.id} style={rowIn(i)} className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface" onClick={() => nav(`/drivers/${d.id}`)}>
+                    <tr
+                      key={d.id}
+                      style={rowIn(i)}
+                      className="row-in cursor-pointer border-b border-line transition-colors last:border-0 hover:bg-surface"
+                      onClick={() => nav(`/drivers/${d.id}`)}
+                    >
                       <td className="py-2.5 pr-3">
                         <span className="flex items-center gap-2">
                           <PresenceDot driver={d} />
                           <span>
-                            <Link to={`/drivers/${d.id}`} className="block font-semibold" onClick={(e) => e.stopPropagation()}>
+                            <Link
+                              to={`/drivers/${d.id}`}
+                              className="block font-semibold"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               {d.name}
                             </Link>
-                            <span className="block text-xs text-muted">{d.number}</span>
+                            <span className="block text-xs text-muted">
+                              {d.number}
+                            </span>
                           </span>
                         </span>
                       </td>
                       <td className="py-2.5 pr-3">{d.vehicle_no ?? "–"}</td>
-                      <td className="py-2.5 pr-3 text-muted">{d.transporter_ref ?? "–"}</td>
+                      <td className="py-2.5 pr-3 text-muted">
+                        {d.transporter_ref ?? "–"}
+                      </td>
                       <td className="py-2.5 pr-3">
                         <span className="flex flex-wrap gap-1">
                           <DriverStatus status={d.status} />
@@ -146,15 +227,26 @@ export function Drivers() {
                 </tbody>
               </table>
 
-              <ul className={cx("divide-y divide-line md:hidden", drivers.isPlaceholderData && "opacity-60")}>
+              <ul
+                className={cx(
+                  "divide-y divide-line md:hidden",
+                  drivers.isPlaceholderData && "opacity-60",
+                )}
+              >
                 {rows.map((d, i) => (
                   <li key={d.id} style={rowIn(i)} className="row-in">
-                    <Link to={`/drivers/${d.id}`} className="flex items-center gap-3 py-3 transition-colors active:bg-surface">
+                    <Link
+                      to={`/drivers/${d.id}`}
+                      className="flex items-center gap-3 py-3 transition-colors active:bg-surface"
+                    >
                       <PresenceDot driver={d} />
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold">{d.name}</span>
                         <span className="block truncate text-xs text-muted">
-                          {[d.vehicle_no, d.transporter_ref].filter(Boolean).join(" · ") || d.number} · seen {timeAgo(d.last_location?.at)}
+                          {[d.vehicle_no, d.transporter_ref]
+                            .filter(Boolean)
+                            .join(" · ") || d.number}{" "}
+                          · seen {timeAgo(d.last_location?.at)}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1">
@@ -167,7 +259,14 @@ export function Drivers() {
               </ul>
             </>
           )}
-          {drivers.data && <Pager page={page} pageSize={PAGE_SIZE} total={drivers.data.total} onPage={(p) => set({ page: p })} />}
+          {drivers.data && (
+            <Pager
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={drivers.data.total}
+              onPage={(p) => set({ page: p })}
+            />
+          )}
         </div>
       </Card>
     </div>
@@ -181,7 +280,8 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
   const [owner, setOwner] = useState<Picked>(null);
   const [done, setDone] = useState<DriverInvited | null>(null);
   const qc = useQueryClient();
-  const on = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setF((s) => ({ ...s, [k]: e.target.value }));
+  const on = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) =>
+    setF((s) => ({ ...s, [k]: e.target.value }));
   const invite = useMutation({
     mutationFn: () =>
       unwrap(
@@ -189,7 +289,8 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
           body: {
             number: cleanNumber(f.number),
             name: f.name.trim(),
-            vehicle_no: f.vehicle_no.trim().toUpperCase().replace(/\s+/g, "") || null,
+            vehicle_no:
+              f.vehicle_no.trim().toUpperCase().replace(/\s+/g, "") || null,
             transporter_id: owner?.id ?? null,
           },
         }),
@@ -205,7 +306,12 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
   };
   const existing = existingDriverId(invite.error);
   const close = (
-    <button type="button" className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink" aria-label="Close" onClick={onClose}>
+    <button
+      type="button"
+      className="rounded-lg p-1.5 text-muted hover:bg-surface hover:text-ink"
+      aria-label="Close"
+      onClick={onClose}
+    >
       <X className="size-4" />
     </button>
   );
@@ -214,7 +320,11 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
     return (
       <Card title={`${done.name} invited`} actions={close}>
         <div className="space-y-3">
-          <InviteCode number={done.number} code={done.invite_code} expiresAt={done.invite_expires_at} />
+          <InviteCode
+            number={done.number}
+            code={done.invite_code}
+            expiresAt={done.invite_expires_at}
+          />
           <div className="flex flex-wrap gap-2">
             <Link to={`/drivers/${done.id}`}>
               <Button tone="ghost">Open driver</Button>
@@ -240,23 +350,47 @@ function InviteDriver({ onClose }: { onClose: () => void }) {
     <form onSubmit={submit}>
       <Card title="Invite a driver" actions={close}>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Driver mobile" hint="The number of the phone the driver will use">
-            <MobileInput required value={f.number} onChange={on("number")} autoFocus />
+          <Field
+            label="Driver mobile"
+            hint="The number of the phone the driver will use"
+          >
+            <MobileInput
+              required
+              value={f.number}
+              onChange={on("number")}
+              autoFocus
+            />
           </Field>
           <Field label="Name">
-            <Input required maxLength={120} value={f.name} onChange={on("name")} />
+            <Input
+              required
+              maxLength={120}
+              value={f.name}
+              onChange={on("name")}
+            />
           </Field>
-          <Field label="Vehicle number" hint="Optional: the truck the driver usually drives">
+          <Field
+            label="Vehicle number"
+            hint="Optional: the truck the driver usually drives"
+          >
             <VehicleInput value={f.vehicle_no} onChange={on("vehicle_no")} />
           </Field>
-          <Field label="Transporter" hint="Optional: he then sees this driver when he signs in">
+          <Field
+            label="Transporter"
+            hint="Optional: he then sees this driver when he signs in"
+          >
             <TransporterPicker value={owner} onChange={setOwner} />
           </Field>
         </div>
         <div className="mt-4 space-y-3">
-          {invite.error && <ErrorNote error={new Error(driverRefused(invite.error))} />}
+          {invite.error && (
+            <ErrorNote error={new Error(driverRefused(invite.error))} />
+          )}
           {existing !== null && (
-            <Link to={`/drivers/${existing}`} className="text-sm text-brand underline-offset-2 hover:underline">
+            <Link
+              to={`/drivers/${existing}`}
+              className="text-sm text-brand underline-offset-2 hover:underline"
+            >
               Open the existing driver
             </Link>
           )}
